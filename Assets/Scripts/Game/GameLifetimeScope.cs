@@ -1,5 +1,6 @@
 using Core;
 using Core.Ad;
+using Core.Boosts;
 using Core.Currency;
 using Core.Ship;
 using Core.Waiting;
@@ -32,6 +33,7 @@ namespace Galaxy.Game
         [SerializeField] private AdOverflowOffer _overflowOffer;
         [SerializeField] private GameOverPopup _gameOverPopup;
         [SerializeField] private BoosterHolder _boosterHolder;
+        [SerializeField] private BoosterBuyPopup _boosterBuyPopup;
         [SerializeField] private ExitButton _exitButton;
 
         protected override void Configure(IContainerBuilder builder)
@@ -53,6 +55,8 @@ namespace Galaxy.Game
             builder.RegisterComponent(_exitButton);
 
             builder.RegisterInstance(_gameSessionSettings);
+
+            builder.Register<BoosterBuyPopup>(_ => _boosterBuyPopup, Lifetime.Singleton);
 
             builder.Register<ShipsController>(Lifetime.Scoped).AsSelf().As<IShipsController>();
             builder.Register<GameSessionHandler>(Lifetime.Scoped).AsSelf().As<IGameSessionHandler>().As<IStartable>();

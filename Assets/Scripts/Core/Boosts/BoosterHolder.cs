@@ -13,45 +13,81 @@ public class BoosterHolder : MonoBehaviour
     [SerializeField] private BoosterBuyPopup _buyPopup;
 
     private BoosterUsageController _controller;
+    private IBoosterPanel _panel;
 
     public BoosterUsageController Controller => _controller;
 
     public void Init(IShipsController ships, IWaitingZonesController waitingZones,
         EnemyMap enemyMap, GamePauseService pauseService,
-        IBoosterInventoryService inventory, IBoosterPurchaseService purchase, BoosterCatalogSO catalog)
+        IBoosterInventoryService inventory, IBoosterPurchaseService purchase, BoosterCatalogSO catalog,
+        BoosterBuyPopup buyPopup = null)
     {
-        if (_buyPopup == null)
-            _buyPopup = FindObjectOfType<BoosterBuyPopup>(true);
+        SetBuyPopup(buyPopup);
 
         var context = new BoosterContext(ships, waitingZones, enemyMap, pauseService, this);
         _controller = new BoosterUsageController(catalog, purchase, context, inventory);
-        _controller.PurchaseRequested += OnPurchaseRequested;
+
+        BindPanel(_controller);
+    }
+    
+    public void InitShop(IBoosterPurchaseService purchase, IBoosterInventoryService inventory,
+        BoosterBuyPopup buyPopup = null)
+    {
+        SetBuyPopup(buyPopup);
+
+        UnbindPanel();
+
+        _controller = null;
+        BindPanel(new BoosterShopController(purchase, inventory));
+    }
+
+    public void SetBuyPopup(BoosterBuyPopup buyPopup)
+    {
+        if (buyPopup != null)
+            _buyPopup = buyPopup;
+    }
+
+    private void BindPanel(IBoosterPanel panel)
+    {
+        _panel = panel;
+
+        if (_panel != null)
+            _panel.PurchaseRequested += OnPurchaseRequested;
 
         if (_boosters == null)
             return;
 
         for (var index = 0; index < _boosters.Count; index++)
-            _boosters[index]?.Init(_controller);
+            _boosters[index]?.Init(_panel);
     }
 
     private void OnDestroy()
     {
-        if (_controller == null)
+        UnbindPanel();
+    }
+
+    private void UnbindPanel()
+    {
+        if (_panel == null)
             return;
 
-        _controller.PurchaseRequested -= OnPurchaseRequested;
-        _controller.Dispose();
-        _controller = null;
+        _panel.PurchaseRequested -= OnPurchaseRequested;
+        _panel.Dispose();
+        _panel = null;
     }
 
     private void OnPurchaseRequested(BoosterType type)
     {
-        if (_controller == null || _buyPopup == null)
+        if (_panel == null)
             return;
 
-        // The click reaches this point only when the purchase is possible, so the button is
-        // enabled; TryPurchase re-checks everything anyway.
-        _buyPopup.Show(_controller.GetPrice(type), true,
-            () => _controller.TryPurchase(type));
+        if (_buyPopup == null)
+        {
+            _panel.TryPurchase(type);
+            return;
+        }
+
+        _buyPopup.Show(_panel.GetPrice(type), _panel.CanClick(type),
+            () => _panel?.TryPurchase(type));
     }
 }

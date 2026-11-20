@@ -17,19 +17,14 @@ namespace Core.Boosts
         [SerializeField] private GameObject _activeRoot;
         [SerializeField, Min(0.05f)] private float _refreshInterval = 0.25f;
 
-        private BoosterUsageController _controller;
+        private IBoosterPanel _panel;
         private float _nextRefreshTime;
 
         public BoosterType Type => _boosterType;
 
-        private void Awake()
-        {
-           
-        }
-
         private void Update()
         {
-            if (_controller == null)
+            if (_panel == null)
                 return;
 
             if (Time.unscaledTime < _nextRefreshTime)
@@ -39,12 +34,12 @@ namespace Core.Boosts
             Refresh();
         }
 
-        public void Init(BoosterUsageController controller)
+        public void Init(IBoosterPanel panel)
         {
-            if (_controller != null)
-                _controller.StateChanged -= OnStateChanged;
+            if (_panel != null)
+                _panel.StateChanged -= OnStateChanged;
 
-            _controller = controller;
+            _panel = panel;
 
             if (_button != null)
             {
@@ -52,8 +47,8 @@ namespace Core.Boosts
                 _button.onClick.AddListener(OnClick);
             }
 
-            if (_controller != null)
-                _controller.StateChanged += OnStateChanged;
+            if (_panel != null)
+                _panel.StateChanged += OnStateChanged;
 
             Refresh();
         }
@@ -63,13 +58,13 @@ namespace Core.Boosts
             if (_button != null)
                 _button.onClick.RemoveListener(OnClick);
 
-            if (_controller != null)
-                _controller.StateChanged -= OnStateChanged;
+            if (_panel != null)
+                _panel.StateChanged -= OnStateChanged;
         }
 
         private void OnClick()
         {
-            _controller?.Click(_boosterType);
+            _panel?.Click(_boosterType);
         }
 
         private void OnStateChanged(BoosterType type)
@@ -80,10 +75,10 @@ namespace Core.Boosts
 
         private void Refresh()
         {
-            if (_controller == null)
+            if (_panel == null)
                 return;
 
-            var count = _controller.GetCount(_boosterType);
+            var count = _panel.GetCount(_boosterType);
             var hasStock = count > 0;
 
             if (_countRoot != null)
@@ -96,13 +91,13 @@ namespace Core.Boosts
                 _priceRoot.SetActive(!hasStock);
 
             if (_priceText != null)
-                _priceText.text = _controller.GetPrice(_boosterType).ToString();
+                _priceText.text = _panel.GetPrice(_boosterType).ToString();
 
             if (_activeRoot != null)
-                _activeRoot.SetActive(_controller.IsWaitingTarget(_boosterType) && _controller.CanClick(_boosterType));
+                _activeRoot.SetActive(_panel.IsWaitingTarget(_boosterType) && _panel.CanClick(_boosterType));
 
             if (_button != null)
-                _button.interactable = _controller.CanClick(_boosterType);
+                _button.interactable = _panel.CanClick(_boosterType);
         }
     }
 }

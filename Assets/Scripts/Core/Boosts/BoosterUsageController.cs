@@ -12,7 +12,7 @@ namespace Core.Boosts
     /// <see cref="IBoosterPurchaseService"/>; this class only owns target selection and
     /// interaction with the current board, so it belongs to the scene scope.
     /// </summary>
-    public sealed class BoosterUsageController : IDisposable
+    public sealed class BoosterUsageController : IBoosterPanel, IDisposable
     {
         private readonly Dictionary<BoosterType, IBooster> _boosters =
             new Dictionary<BoosterType, IBooster>();

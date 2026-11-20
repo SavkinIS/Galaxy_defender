@@ -1,6 +1,6 @@
 using System;
+using Core.Boosts;
 using Core.Currency;
-using Galaxy.Lobby.Routing;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,8 +13,12 @@ namespace Galaxy.Lobby.Screens
         [SerializeField] private Button _changeToSettings;
         [SerializeField] private Button _changeToShop;
         [SerializeField] private SoftCurrencyView _softCurrencyView;
-
+        [SerializeField] private BoosterHolder _boosterHolder;
+        [SerializeField] private BoosterBuyPopup _boosterBuyPopup;
+        
         public SoftCurrencyView SoftCurrencyView=> _softCurrencyView;
+        public BoosterHolder BoosterHolder => _boosterHolder;
+        public BoosterBuyPopup BoosterBuyPopup => _boosterBuyPopup;
         
         private Action _changeToGameCallback;
         private Action _openShopCallback;

@@ -31,6 +31,7 @@ namespace Galaxy.Game
         private readonly IBoosterInventoryService _boosterInventory;
         private readonly IBoosterPurchaseService _boosterPurchase;
         private readonly BoosterCatalogSO _boosterCatalog;
+        private readonly BoosterBuyPopup _boosterBuyPopup;
 
         private BoosterUsageController _boostersController;
 
@@ -41,7 +42,8 @@ namespace Galaxy.Game
             EnemyMap enemyMap,
             GamePauseService pauseService, IBoosterInventoryService boosterInventory,
             IBoosterPurchaseService boosterPurchase,
-            BoosterCatalogSO boosterCatalog)
+            BoosterCatalogSO boosterCatalog,
+            BoosterBuyPopup boosterBuyPopup)
         {
             _shipsController = shipsController;
             _waitingZonesController = waitingZones;
@@ -59,6 +61,7 @@ namespace Galaxy.Game
             _boosterInventory = boosterInventory;
             _boosterPurchase = boosterPurchase;
             _boosterCatalog = boosterCatalog;
+            _boosterBuyPopup = boosterBuyPopup;
 
             Log.Info("GameEntryPoint initialized");
         }
@@ -82,7 +85,7 @@ namespace Galaxy.Game
                 return;
 
             _boosterHolder.Init(_shipsController, _waitingZonesController,
-                _enemyMap, _pauseService, _boosterInventory, _boosterPurchase, _boosterCatalog);
+                _enemyMap, _pauseService, _boosterInventory, _boosterPurchase, _boosterCatalog, _boosterBuyPopup);
 
             _boostersController = _boosterHolder.Controller;
             _boostersController?.RefreshAll();

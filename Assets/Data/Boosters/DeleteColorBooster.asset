@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _price: 100
   _startCount: 3
-  _maxCount: 3
+  _maxCount: 50
   _icon: {fileID: 21300000, guid: 597ca4e7f933a4a628030df593962fe4, type: 3}

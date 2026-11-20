@@ -1,4 +1,6 @@
+using Core.Boosts;
 using Core.Currency;
+using Galaxy.Infrastructure.Boosters;
 using Galaxy.Infrastructure.Routing;
 using Galaxy.Lobby.Routing;
 using Galaxy.Lobby.Screens;
@@ -12,20 +14,31 @@ namespace Galaxy.Lobby.Presenters
         private readonly LobbyStateMachine _lobbyStateMachine;
         private readonly IGlobalRouter _globalRouter;
         private readonly ISoftCurrencyService _currencyService;
+        private readonly IBoosterPurchaseService _boosterPurchase;
+        private readonly IBoosterInventoryService _boosterInventory;
 
         public MainMenuPresenter(MainMenuScreen mainMenuScreen,
             LobbyStateMachine lobbyStateMachine, IGlobalRouter globalRouter,
-            ISoftCurrencyService currencyService)
+            ISoftCurrencyService currencyService,
+            IBoosterPurchaseService boosterPurchase,
+            IBoosterInventoryService boosterInventory)
         {
             _mainMenuScreen = mainMenuScreen;
             _lobbyStateMachine = lobbyStateMachine;
             _globalRouter = globalRouter;
             _currencyService = currencyService;
+            _boosterPurchase = boosterPurchase;
+            _boosterInventory = boosterInventory;
         }
 
         public void Initialize()
         {
             _mainMenuScreen.Initialize(ChangeToGame, OpenShop, OpenSetting);
+
+            // Boosters in the main menu are for buying only: the holder shows the owned
+            // count and a click opens the purchase flow instead of using the booster.
+            _mainMenuScreen.BoosterHolder?.InitShop(_boosterPurchase, _boosterInventory,
+                _mainMenuScreen.BoosterBuyPopup);
         }
 
         public void Activate()
