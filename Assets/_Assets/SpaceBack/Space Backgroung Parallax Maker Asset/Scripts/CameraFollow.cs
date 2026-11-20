@@ -13,8 +13,6 @@ namespace Mkey
         public bool ClampPosition;
         public BoxCollider2D ClampField;  // camera motion field
 
-        [SerializeField]
-        private GameObject player;
         private Camera m_camera;
         private float camVertSize;
         private float camHorSize;
@@ -30,7 +28,7 @@ namespace Mkey
         #region regular
         void Awake()
         {
-            if(!player)  player = GameObject.FindGameObjectWithTag("Player");
+          
             margin = new Vector2(3, 3);
             smooth = new Vector2(1, 1);
 
@@ -38,18 +36,10 @@ namespace Mkey
             Instance = this;
         }
 
-        private void Start()
-        {
-            TouchPad.Instance.ScreenDragEvent += TrackTouchDrag;
-        }
-
         void LateUpdate()
         {
             switch (track)
             {
-                case TrackMode.Player:
-                    TrackPlayer();
-                    break;
                 case TrackMode.Mouse:
                     TrackMouseMotion();
                     break;
@@ -72,21 +62,12 @@ namespace Mkey
         /// <summary>
         /// Return true if Player out of X margin
         /// </summary>
-        private bool OutOfXMargin
-        {
-            get { return Mathf.Abs(transform.position.x - player.transform.position.x) > margin.x; }
-        }
+        private bool OutOfXMargin = false;
 
         /// <summary>
         /// Return true if Player out of Y margin
         /// </summary>
-        private bool OutOfYMargin
-        {
-            get
-            {
-                return Mathf.Abs(transform.position.y - player.transform.position.y) > margin.y;
-            }
-        }
+        private bool OutOfYMargin = false;
 
         /// <summary>
         /// Camera follow mouse cursor position
@@ -99,26 +80,7 @@ namespace Mkey
             ClampCameraPosInField();
         }
 
-        /// <summary>
-        /// Camera follow Player Gameobject position
-        /// </summary>
-        private void TrackPlayer()
-        {
-            if (!player)
-            {
-                return;
-            }
-            float targetX = transform.position.x;
-            float targetY = transform.position.y;
-
-            if (OutOfXMargin)
-                targetX = Mathf.Lerp(transform.position.x, player.transform.position.x, smooth.x * Time.deltaTime);
-
-            if (OutOfYMargin)
-                targetY = Mathf.Lerp(transform.position.y, player.transform.position.y, smooth.y * Time.deltaTime);
-            transform.position = new Vector3(targetX, targetY, transform.position.z);
-            ClampCameraPosInField();
-        }
+       
 
         /// <summary>
         /// Camera rotate to mouse cursor position
