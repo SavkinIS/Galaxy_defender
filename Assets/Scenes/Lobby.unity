@@ -625,68 +625,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 78754756}
   m_CullTransparentMesh: 1
---- !u!1001 &121877546
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 4479635645552247766, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_Name
-      value: ParallaxGroup
-      objectReference: {fileID: 0}
-    - target: {fileID: 4935277102326374170, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4935277102326374170, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4935277102326374170, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4935277102326374170, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4935277102326374170, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4935277102326374170, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4935277102326374170, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4935277102326374170, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4935277102326374170, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4935277102326374170, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
---- !u!61 &121877547 stripped
-BoxCollider2D:
-  m_CorrespondingSourceObject: {fileID: 3489539009147600789, guid: d673b9e56aeb549bfb1740387003fa6f, type: 3}
-  m_PrefabInstance: {fileID: 121877546}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &145100050
 GameObject:
   m_ObjectHideFlags: 0
@@ -1370,11 +1308,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1446530946}
-  - {fileID: 1168514325}
   - {fileID: 77161107}
   - {fileID: 145406454}
   - {fileID: 944530100}
   - {fileID: 1333405616}
+  - {fileID: 1168514325}
   m_Father: {fileID: 1410757843}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -4501,6 +4439,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1129386603826511614, guid: 25c7e001401d54f52ab3412bf97478f3, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1384685091453096183, guid: 25c7e001401d54f52ab3412bf97478f3, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -5881,12 +5823,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 1147965835}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d035afbb3e6e92b4f93666baf1471afc, type: 3}
+  m_Script: {fileID: 11500000, guid: b7c1e4a2d9f34a6e8c5b0d7f1a2c3e4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  track: 1
-  ClampPosition: 0
-  ClampField: {fileID: 121877547}
+  _maxOffset: 2
+  _followSpeed: 5
 --- !u!1 &1155314441
 GameObject:
   m_ObjectHideFlags: 0
@@ -10886,7 +10827,6 @@ PrefabInstance:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 121877546}
   - {fileID: 1147965838}
   - {fileID: 191091012}
   - {fileID: 2027634331}

@@ -4,6 +4,7 @@ using Core.Currency;
 using Core.Store;
 using Galaxy.Bootstrap;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Parallax;
 using Galaxy.Infrastructure.Platform;
 using Galaxy.Infrastructure.Routing;
 using UnityEngine;
@@ -15,6 +16,8 @@ public class RootLifetimeScope : LifetimeScope
     [SerializeField] private LoadingCurtain _loadingCurtain;
     [SerializeField] private BoosterCatalogSO _boosterCatalog;
     [SerializeField] private StoreCatalogSO _storeCatalog;
+    [SerializeField] private ParallaxViewHolder _parallaxViewHolder;
+    [SerializeField] private ParallaxSettingSO _parallaxSetting;
 
     protected override void Configure(IContainerBuilder builder)
     {
@@ -32,6 +35,7 @@ public class RootLifetimeScope : LifetimeScope
 
         RegisterBoosterCatalog(builder);
         RegisterStore(builder);
+        RegisterParallax(builder);
 
         builder.Register<BoosterPurchaseService>(Lifetime.Singleton).AsSelf().As<IBoosterPurchaseService>();
 
@@ -48,6 +52,10 @@ public class RootLifetimeScope : LifetimeScope
         builder.RegisterBuildCallback(container =>
         {
             container.Resolve<LoadingCurtain>();
+
+            if (_parallaxViewHolder != null)
+                container.Resolve<ParallaxViewHolder>();
+
             container.Resolve<SaveOnExitHandler>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             container.Resolve<SoftCurrencyCheat>();
@@ -95,5 +103,34 @@ public class RootLifetimeScope : LifetimeScope
 #endif
 
         builder.Register<StorePurchaseService>(Lifetime.Singleton).AsSelf().As<IStorePurchaseService>();
+    }
+
+    private void RegisterParallax(IContainerBuilder builder)
+    {
+        ParallaxSettingSO setting = _parallaxSetting != null
+            ? _parallaxSetting
+            : Resources.Load<ParallaxSettingSO>("ParallaxCatalog");
+
+        if (setting == null)
+        {
+            Log.Error("[RootLifetimeScope] ParallaxSettingSO is missing. Assign it in the inspector " +
+                      "or place the asset at Assets/Resources/ParallaxCatalog.asset");
+            setting = ScriptableObject.CreateInstance<ParallaxSettingSO>();
+        }
+
+        builder.RegisterInstance(setting);
+
+        if (_parallaxViewHolder == null)
+        {
+            Log.Error("[RootLifetimeScope] ParallaxViewHolder prefab is missing. Assign " +
+                      "Assets/Prefabs/Parallax/Parallaxes.prefab in the inspector");
+            return;
+        }
+
+        builder.RegisterComponentInNewPrefab(_parallaxViewHolder, Lifetime.Singleton)
+            .DontDestroyOnLoad()
+            .Build();
+
+        builder.Register<ParallaxSystem>(Lifetime.Singleton).As<IParallaxSystem>().As<IStartable>();
     }
 }

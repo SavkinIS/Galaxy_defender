@@ -2,8 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
-
+using UnityEngine.UI;/*
 namespace Mkey
 {
     public enum Mode { IOS, STANDALONE, ANDROID, WEBGL }
@@ -101,3 +100,5 @@ namespace Mkey
         }
     }
 }
+
+*/

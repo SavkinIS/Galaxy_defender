@@ -1,7 +1,7 @@
 ﻿using UnityEditor;
 
 using UnityEngine;
-namespace Mkey
+namespace Galaxy.Infrastructure.Parallax
 {
     [CustomEditor(typeof(SpriteParallax))]
     public class SpriteParallaxEditor : Editor

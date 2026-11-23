@@ -1,5 +1,6 @@
 using System;
 using Core.Ad;
+using Galaxy.Infrastructure.Parallax;
 using Galaxy.Infrastructure.Routing;
 using VContainer;
 using VContainer.Unity;
@@ -18,13 +19,15 @@ namespace Core
         private GameTimeHandler _gameTimeHandler;
         private GamePauseService _pauseService;
         private IGlobalRouter _globalRouter;
+        private IParallaxSystem _parallaxSystem;
         private WinPopup _winPopUp;
         private GameOverPopup _gameOverPopUp;
         private ExitButton _exitButton;
 
         [Inject]
         public void Construct(GameSessionSettingsSO settings, GamePauseService pauseService,
-            WinPopup winPopup, IGlobalRouter globalRouter, GameOverPopup gameOverPopup, ExitButton exitButton)
+            WinPopup winPopup, IGlobalRouter globalRouter, GameOverPopup gameOverPopup, ExitButton exitButton,
+            IParallaxSystem parallaxSystem)
         {
             float parkingEmptyTimeScale = settings != null
                 ? settings.AcceleratedTimeScale
@@ -37,6 +40,7 @@ namespace Core
                 _pauseService);
 
             _globalRouter = globalRouter;
+            _parallaxSystem = parallaxSystem;
             _winPopUp = winPopup;
             _gameOverPopUp = gameOverPopup;
             _exitButton = exitButton;
@@ -61,6 +65,7 @@ namespace Core
 
             State = GameSessionState.Won;
             _gameTimeHandler.Reset();
+            _parallaxSystem?.MarkLevelWon();
             BattleCompleted?.Invoke();
         }
 

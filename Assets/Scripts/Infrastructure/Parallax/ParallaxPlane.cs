@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Mkey
+namespace Galaxy.Infrastructure.Parallax
 {
     public class ParallaxPlane : MonoBehaviour
     {
