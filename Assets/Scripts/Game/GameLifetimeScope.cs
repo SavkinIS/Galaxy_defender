@@ -5,8 +5,8 @@ using Core.Currency;
 using Core.Ship;
 using Core.Waiting;
 using Galaxy.Game.Ship;
+using Galaxy.Infrastructure.UI.Presenters;
 using UnityEngine;
-using UnityEngine.Serialization;
 using VContainer;
 using VContainer.Unity;
 
@@ -57,6 +57,9 @@ namespace Galaxy.Game
             builder.RegisterInstance(_gameSessionSettings);
 
             builder.Register<BoosterBuyPopup>(_ => _boosterBuyPopup, Lifetime.Singleton);
+
+            builder.Register<SoftCurrencyPresenter>(Lifetime.Scoped)
+                .AsSelf().As<IStartable>();
 
             builder.Register<ShipsController>(Lifetime.Scoped).AsSelf().As<IShipsController>();
             builder.Register<GameSessionHandler>(Lifetime.Scoped).AsSelf().As<IGameSessionHandler>().As<IStartable>();

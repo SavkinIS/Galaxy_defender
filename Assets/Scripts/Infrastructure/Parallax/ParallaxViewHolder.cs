@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Galaxy.Infrastructure.Parallax
 {
-    /// <summary>
-    /// Container of every parallax background. It is created once by the root scope from its
-    /// prefab, survives scene changes and keeps all backgrounds disabled except the active one.
-    /// </summary>
     public sealed class ParallaxViewHolder : MonoBehaviour
     {
         [SerializeField] private List<SpriteParallax> _parallaxes = new List<SpriteParallax>();
@@ -28,7 +24,6 @@ namespace Galaxy.Infrastructure.Parallax
             return index >= 0 && index < _parallaxes.Count;
         }
 
-        /// <summary>Fills the list from children when it was not set in the inspector.</summary>
         public void Collect()
         {
             _parallaxes.RemoveAll(parallax => parallax == null);
@@ -37,7 +32,6 @@ namespace Galaxy.Infrastructure.Parallax
                 _parallaxes.AddRange(GetComponentsInChildren<SpriteParallax>(true));
         }
 
-        /// <summary>Enables exactly one background and disables every other one.</summary>
         public void Show(int index)
         {
             if (!IsValidIndex(index))
@@ -47,18 +41,25 @@ namespace Galaxy.Infrastructure.Parallax
                 return;
             }
 
-            if (_activeIndex == index)
+            SpriteParallax parallax = _parallaxes[index];
+
+            if (_activeIndex == index && parallax.gameObject.activeSelf)
                 return;
 
             DisableAll();
 
-            SpriteParallax parallax = _parallaxes[index];
             if (!parallax.gameObject.activeSelf)
                 parallax.gameObject.SetActive(true);
 
             parallax.OnShown();
 
             _activeIndex = index;
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if (gameObject.activeSelf != visible)
+                gameObject.SetActive(visible);
         }
 
         public void HideAll()
@@ -77,8 +78,7 @@ namespace Galaxy.Infrastructure.Parallax
                     _parallaxes[i].SetSpeedMultiplier(multiplier);
             }
         }
-
-        /// <summary>Switches every background to the given motion source.</summary>
+        
         public void SetMotionSource(ParallaxMotionSource source)
         {
             Collect();
@@ -90,7 +90,6 @@ namespace Galaxy.Infrastructure.Parallax
             }
         }
 
-        /// <summary>Sets the constant scroll used by <see cref="ParallaxMotionSource.AutoScroll"/>.</summary>
         public void SetAutoScroll(Vector2 direction, float speed)
         {
             Collect();
