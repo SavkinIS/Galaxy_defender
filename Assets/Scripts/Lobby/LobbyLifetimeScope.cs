@@ -1,3 +1,4 @@
+using Galaxy.Infrastructure.Localization;
 using Galaxy.Infrastructure.UI.Presenters;
 using Galaxy.Lobby.Presenters;
 using Galaxy.Lobby.Routing;
@@ -32,8 +33,9 @@ namespace Galaxy.Lobby
             builder.Register<ShopState>(Lifetime.Scoped).As<ILobbyState>();
             builder.Register<SettingState>(Lifetime.Scoped).As<ILobbyState>();
             builder.Register<SoftCurrencyPresenter>(Lifetime.Scoped).AsSelf().As<IStartable>();
-            
-        
+
+            builder.RegisterComponentInHierarchy<LocalizedText>();
+
             builder.RegisterEntryPoint<LobbyEntryPoint>();
         }
     }

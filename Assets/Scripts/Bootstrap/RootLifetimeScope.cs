@@ -3,11 +3,14 @@ using Core.Boosts;
 using Core.Currency;
 using Core.Store;
 using Galaxy.Bootstrap;
+using Galaxy.Infrastructure.Audio;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Localization;
 using Galaxy.Infrastructure.Parallax;
 using Galaxy.Infrastructure.Platform;
 using Galaxy.Infrastructure.Routing;
 using UnityEngine;
+using UnityEngine.Audio;
 using VContainer;
 using VContainer.Unity;
 
@@ -18,6 +21,8 @@ public class RootLifetimeScope : LifetimeScope
     [SerializeField] private StoreCatalogSO _storeCatalog;
     [SerializeField] private ParallaxViewHolder _parallaxViewHolder;
     [SerializeField] private ParallaxSettingSO _parallaxSetting;
+    [SerializeField] private AudioMixer _audioMixer;
+    [SerializeField] private LocalizationTableSO _localizationTable;
 
     protected override void Configure(IContainerBuilder builder)
     {
@@ -36,6 +41,8 @@ public class RootLifetimeScope : LifetimeScope
         RegisterBoosterCatalog(builder);
         RegisterStore(builder);
         RegisterParallax(builder);
+        RegisterAudio(builder);
+        RegisterLocalization(builder);
 
         builder.Register<BoosterPurchaseService>(Lifetime.Singleton).AsSelf().As<IBoosterPurchaseService>();
 
@@ -132,5 +139,36 @@ public class RootLifetimeScope : LifetimeScope
             .Build();
 
         builder.Register<ParallaxSystem>(Lifetime.Singleton).As<IParallaxSystem>().As<IStartable>();
+    }
+
+    private void RegisterAudio(IContainerBuilder builder)
+    {
+        // The mixer is optional: without it the service still owns the values
+        // and exposes them through events for any audio source in the game.
+        builder.Register<IAudioService>(
+                container => new AudioService(container.Resolve<ISaveService>(), _audioMixer),
+                Lifetime.Singleton);
+
+        if (_audioMixer == null)
+            Log.Info("[RootLifetimeScope] AudioMixer is not assigned. " +
+                     "Volumes will be stored but not applied to mixer groups.");
+    }
+
+    private void RegisterLocalization(IContainerBuilder builder)
+    {
+        LocalizationTableSO table = _localizationTable != null
+            ? _localizationTable
+            : Resources.Load<LocalizationTableSO>("LocalizationTable");
+
+        if (table == null)
+        {
+            Log.Info("[RootLifetimeScope] LocalizationTableSO is missing. " +
+                     "Texts will fall back to their keys. Place the asset at " +
+                     "Assets/Resources/LocalizationTable.asset");
+            table = ScriptableObject.CreateInstance<LocalizationTableSO>();
+        }
+
+        builder.RegisterInstance(table);
+        builder.Register<LocalizationService>(Lifetime.Singleton).AsSelf().As<ILocalizationService>();
     }
 }
