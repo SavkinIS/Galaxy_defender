@@ -39,26 +39,66 @@ public class EnemyMap : MonoBehaviour
     private int _width;
     private int _height;
     private int[] _volleyOrder;
-
-    /// <summary>
-    /// Sweep order for <see cref="TryDestroyAnyCell"/>. Set it from code or from the inspector to
-    /// compare the ring sweep with the plain row walk without touching the volley booster.
-    /// </summary>
+   
     public VolleySweep Sweep
     {
         get => _volleySweep;
         set => _volleySweep = value;
     }
 
+    public LevelDataSO LevelData => _levelData;
+
     private void Awake()
     {
+        Build();
+    }
+    
+    public bool ApplyLevelData(LevelDataSO levelData)
+    {
+        if (levelData == null)
+        {
+            Log.Error("[EnemyMap] Level data is missing");
+            return false;
+        }
+
+        var sceneCells = _cells?.Count ?? 0;
+        var expectedCells = levelData.Width * levelData.Height;
+
+        if (expectedCells <= 0 || sceneCells != expectedCells)
+        {
+            Log.Error($"[EnemyMap] Level '{levelData.name}' is {levelData.Width}x{levelData.Height} " +
+                      $"({expectedCells} cells), but the scene has {sceneCells}. Layout not applied.");
+            return false;
+        }
+
+        _levelData = levelData;
+        Build();
+        return true;
+    }
+
+    private void Build()
+    {
+        if (_levelData == null)
+        {
+            Log.Error("[EnemyMap] No level data assigned");
+            return;
+        }
+
         _width = _levelData.Width;
         _height = _levelData.Height;
         _cellLinks = new CellLink[_width * _height];
+        _volleyOrder = null;
 
         for (var index = 0; index < _cells.Count; index++)
         {
             var cell = _cells[index];
+
+            if (cell.X < 0 || cell.X >= _width || cell.Y < 0 || cell.Y >= _height)
+            {
+                Log.Error($"[EnemyMap] Cell {cell.X},{cell.Y} is outside the {_width}x{_height} grid");
+                continue;
+            }
+
             var data = _levelData.GetCell(cell.X, cell.Y);
 
             cell.SetColor(_levelData.GetColor(data.ColorIndex), data.HasColor);
@@ -149,7 +189,6 @@ public class EnemyMap : MonoBehaviour
 
         int cellIndex;
 
-        // Точки коннектора задают вход с границы, поэтому достаточно конца цепочки.
         if (direction.x == 1 && direction.y == 0 && startCellIndex.x == 0)
             cellIndex = _firstInRows[startCellIndex.y];
         else if (direction.x == -1 && direction.y == 0 && startCellIndex.x == _width - 1)
@@ -201,17 +240,10 @@ public class EnemyMap : MonoBehaviour
             _cellLinks[cell.Up].Down = cell.Down;
         else
             _lastInColumns[targetCellIndex.x] = cell.Down;
-
-        // Обновляем индекс до Disable: OnDisable может запустить следующий запрос.
+      
         cell.Cell.Disable();
     }
-
-    /// <summary>
-    /// Destroys the next active block of the given color. The order depends on
-    /// <see cref="VolleySweep"/>: <see cref="VolleySweep.Rings"/> sweeps the perimeter and then
-    /// closes in towards the centre, <see cref="VolleySweep.Rows"/> walks row by row as before.
-    /// Blocks buried inside a chain are valid targets here, unlike <see cref="TryGetTargetCellIndex"/>.
-    /// </summary>
+   
     public bool TryDestroyAnyCell(int colorIndex)
     {
         if (_cellLinks == null || _cellLinks.Length == 0)
@@ -237,10 +269,6 @@ public class EnemyMap : MonoBehaviour
         return false;
     }
 
-    /// <summary>
-    /// Builds the ring-by-ring order once: the ring index grows towards the centre, and inside a
-    /// ring cells are sorted by the angle around the centre, so the sweep runs like a circle.
-    /// </summary>
     private void BuildVolleyOrder()
     {
         var total = _width * _height;

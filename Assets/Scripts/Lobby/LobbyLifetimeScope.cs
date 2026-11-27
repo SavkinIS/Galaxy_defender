@@ -34,8 +34,9 @@ namespace Galaxy.Lobby
             builder.Register<SettingState>(Lifetime.Scoped).As<ILobbyState>();
             builder.Register<SoftCurrencyPresenter>(Lifetime.Scoped).AsSelf().As<IStartable>();
 
-            builder.RegisterComponentInHierarchy<LocalizedText>();
-
+           // builder.RegisterComponentInHierarchy<LocalizedText>();
+            
+           
             builder.RegisterEntryPoint<LobbyEntryPoint>();
         }
     }

@@ -3,8 +3,10 @@ using Core.Boosts;
 using Core.Currency;
 using Core.Store;
 using Galaxy.Bootstrap;
+using Galaxy.Data.Levels;
 using Galaxy.Infrastructure.Audio;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Levels;
 using Galaxy.Infrastructure.Localization;
 using Galaxy.Infrastructure.Parallax;
 using Galaxy.Infrastructure.Platform;
@@ -23,6 +25,7 @@ public class RootLifetimeScope : LifetimeScope
     [SerializeField] private ParallaxSettingSO _parallaxSetting;
     [SerializeField] private AudioMixer _audioMixer;
     [SerializeField] private LocalizationTableSO _localizationTable;
+    [SerializeField] private LevelCatalogSO _levelCatalog;
 
     protected override void Configure(IContainerBuilder builder)
     {
@@ -43,6 +46,7 @@ public class RootLifetimeScope : LifetimeScope
         RegisterParallax(builder);
         RegisterAudio(builder);
         RegisterLocalization(builder);
+        RegisterLevels(builder);
 
         builder.Register<BoosterPurchaseService>(Lifetime.Singleton).AsSelf().As<IBoosterPurchaseService>();
 
@@ -143,8 +147,6 @@ public class RootLifetimeScope : LifetimeScope
 
     private void RegisterAudio(IContainerBuilder builder)
     {
-        // The mixer is optional: without it the service still owns the values
-        // and exposes them through events for any audio source in the game.
         builder.Register<IAudioService>(
                 container => new AudioService(container.Resolve<ISaveService>(), _audioMixer),
                 Lifetime.Singleton);
@@ -170,5 +172,25 @@ public class RootLifetimeScope : LifetimeScope
 
         builder.RegisterInstance(table);
         builder.Register<LocalizationService>(Lifetime.Singleton).AsSelf().As<ILocalizationService>();
+    }
+
+    private void RegisterLevels(IContainerBuilder builder)
+    {
+        LevelCatalogSO catalog = _levelCatalog != null
+            ? _levelCatalog
+            : Resources.Load<LevelCatalogSO>("LevelCatalog");
+
+        if (catalog == null)
+        {
+            Log.Error("[RootLifetimeScope] LevelCatalogSO is missing. Assign it in the inspector " +
+                      "or place the asset at Assets/Resources/LevelCatalog.asset");
+            catalog = ScriptableObject.CreateInstance<LevelCatalogSO>();
+        }
+
+        builder.RegisterInstance(catalog);
+
+        builder.Register<GameLaunchContext>(Lifetime.Singleton).AsSelf().As<IGameLaunchContext>();
+        builder.Register<LevelProgressService>(Lifetime.Singleton).AsSelf().As<ILevelProgressService>();
+        builder.Register<EnemySelector>(Lifetime.Singleton).AsSelf().As<IEnemySelector>();
     }
 }

@@ -4,8 +4,10 @@ using Core.Ad;
 using Core.Boosts;
 using Core.Ship;
 using Core.Waiting;
+using Galaxy.Data.Levels;
 using Galaxy.Game.Ship;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Levels;
 using UnityEngine;
 using VContainer.Unity;
 
@@ -32,8 +34,13 @@ namespace Galaxy.Game
         private readonly IBoosterPurchaseService _boosterPurchase;
         private readonly BoosterCatalogSO _boosterCatalog;
         private readonly BoosterBuyPopup _boosterBuyPopup;
+        private readonly IGameLaunchContext _launchContext;
+        private readonly ILevelProgressService _progressService;
+        private readonly IEnemySelector _enemySelector;
+        private readonly LevelCatalogSO _levelCatalog;
 
         private BoosterUsageController _boostersController;
+        private int _currentLevel = 1;
 
         public GameEntryPoint(IShipsController shipsController,
             IWaitingZonesController waitingZones, IGameSessionHandler sessionHandler, PlayerInput playerInput,
@@ -43,7 +50,11 @@ namespace Galaxy.Game
             GamePauseService pauseService, IBoosterInventoryService boosterInventory,
             IBoosterPurchaseService boosterPurchase,
             BoosterCatalogSO boosterCatalog,
-            BoosterBuyPopup boosterBuyPopup)
+            BoosterBuyPopup boosterBuyPopup,
+            IGameLaunchContext launchContext,
+            ILevelProgressService progressService,
+            IEnemySelector enemySelector,
+            LevelCatalogSO levelCatalog)
         {
             _shipsController = shipsController;
             _waitingZonesController = waitingZones;
@@ -62,12 +73,18 @@ namespace Galaxy.Game
             _boosterPurchase = boosterPurchase;
             _boosterCatalog = boosterCatalog;
             _boosterBuyPopup = boosterBuyPopup;
+            _launchContext = launchContext;
+            _progressService = progressService;
+            _enemySelector = enemySelector;
+            _levelCatalog = levelCatalog;
 
             Log.Info("GameEntryPoint initialized");
         }
 
         public void Start()
         {
+            ApplyLevel();
+
             _puzzle.ConfigureGeneration(_waitingZonesController.Capacity,
                 _battleShipMover.Points, _enemyCellConnector);
 
@@ -77,6 +94,70 @@ namespace Galaxy.Game
 
             Subscribe();
             Log.Info("GameEntryPoint Started");
+        }
+        
+        private void ApplyLevel()
+        {
+            var hasLaunchLevel = _launchContext != null && _launchContext.HasLevel;
+
+            _currentLevel = hasLaunchLevel
+                ? _launchContext.Level
+                : _progressService.CurrentLevel;
+
+            var profile = LevelBandResolver.Resolve(_currentLevel);
+            var seed = hasLaunchLevel ? _launchContext.Seed : profile.Seed;
+
+            Log.Info($"[Level] {profile}");
+
+            ApplyEnemy(profile, seed);
+            ApplyDifficulty(profile);
+        }
+
+        private void ApplyEnemy(LevelProfile profile, int seed)
+        {
+            if (_levelCatalog == null || _levelCatalog.Count == 0)
+            {
+                Log.Warn("[Level] Enemy catalog is empty, the layout from the scene is used");
+                return;
+            }
+
+            var index = _enemySelector.ResolveTypeIndex(profile.Level, seed,
+                _levelCatalog.Count, _progressService.LastEnemyTypeIndex);
+
+            var levelData = _levelCatalog.Get(index);
+
+            if (levelData == null)
+            {
+                Log.Error($"[Level] No level data at index {index}");
+                return;
+            }
+
+            if (!_enemyMap.ApplyLevelData(levelData))
+                return;
+
+            _puzzle.ApplyLevelData(levelData);
+            _progressService.SetLastEnemyTypeIndex(index);
+
+            Log.Info($"[Level] enemy {index} '{levelData.name}'");
+        }
+
+        private void ApplyDifficulty(LevelProfile profile)
+        {
+            var current = _puzzle.CurrentGenerationSettings;
+
+            if (current != null && current.Difficulty == profile.Difficulty)
+            {
+                Log.Info($"[Level] difficulty {profile.Difficulty} from the scene settings");
+                return;
+            }
+
+            var baseline = current != null
+                ? current
+                : PuzzleGenerationSettingsSO.CreateRuntimeDefault();
+
+            _puzzle.ApplyGenerationSettings(baseline.CreateRuntimeCopy(profile.Difficulty));
+
+            Log.Info($"[Level] difficulty {profile.Difficulty} from a runtime copy");
         }
 
         private void InitBoosters()
@@ -121,6 +202,9 @@ namespace Galaxy.Game
 
         private void OnBattleCompleted()
         {
+            if (_progressService.CompleteLevel(_currentLevel))
+                Log.Info($"[Level] completed {_currentLevel}, next is {_progressService.CurrentLevel}");
+
             int reward = _sessionSettings != null
                 ? _sessionSettings.WinReward
                 : GameSessionSettingsSO.DefaultWinReward;

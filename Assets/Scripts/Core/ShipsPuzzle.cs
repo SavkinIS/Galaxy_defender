@@ -27,6 +27,21 @@ public class ShipsPuzzle : MonoBehaviour
     public List<ShipData> LaunchTape  => _launchTape;
     public Dictionary<ShipData, ShipView> CreatedShips => _parkingGrid.CreatedShips;
     public int RequestedWaitingSlots => GenerationSettings.ResolvedWaitingSlots;
+    public LevelDataSO LevelData => _levelData;
+    public PuzzleGenerationSettingsSO CurrentGenerationSettings => GenerationSettings;
+
+    
+    public void ApplyLevelData(LevelDataSO levelData)
+    {
+        if (levelData != null)
+            _levelData = levelData;
+    }
+
+   public void ApplyGenerationSettings(PuzzleGenerationSettingsSO settings)
+    {
+        if (settings != null)
+            _generationSettings = settings;
+    }
     
     public void ConfigureGeneration(int availableWaitingSlots,
         IReadOnlyList<PathPoint> battlePoints, EnemyCellConnector connector)

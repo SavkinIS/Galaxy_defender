@@ -85,6 +85,22 @@ public sealed class PuzzleGenerationSettingsSO : ScriptableObject
         settings._largeShipAmmo = DefaultLargeShipAmmo;
         return settings;
     }
+    
+    public PuzzleGenerationSettingsSO CreateRuntimeCopy(PuzzleDifficulty difficulty)
+    {
+        var copy = CreateInstance<PuzzleGenerationSettingsSO>();
+
+        copy._difficulty = NormalizeDifficulty(difficulty);
+        copy._waitingSlots = _waitingSlots;
+        copy._smallShipSize = _smallShipSize;
+        copy._mediumShipSize = _mediumShipSize;
+        copy._largeShipSize = _largeShipSize;
+        copy._smallShipAmmo = _smallShipAmmo;
+        copy._mediumShipAmmo = _mediumShipAmmo;
+        copy._largeShipAmmo = _largeShipAmmo;
+
+        return copy;
+    }
 
     private void OnValidate()
     {

@@ -1,6 +1,7 @@
 using Core.Boosts;
 using Core.Currency;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Levels;
 using Galaxy.Infrastructure.Routing;
 using Galaxy.Lobby.Routing;
 using Galaxy.Lobby.Screens;
@@ -16,12 +17,16 @@ namespace Galaxy.Lobby.Presenters
         private readonly ISoftCurrencyService _currencyService;
         private readonly IBoosterPurchaseService _boosterPurchase;
         private readonly IBoosterInventoryService _boosterInventory;
+        private readonly IGameLaunchContext _launchContext;
+        private readonly ILevelProgressService _progressService;
 
         public MainMenuPresenter(MainMenuScreen mainMenuScreen,
             LobbyStateMachine lobbyStateMachine, IGlobalRouter globalRouter,
             ISoftCurrencyService currencyService,
             IBoosterPurchaseService boosterPurchase,
-            IBoosterInventoryService boosterInventory)
+            IBoosterInventoryService boosterInventory,
+            IGameLaunchContext launchContext,
+            ILevelProgressService progressService)
         {
             _mainMenuScreen = mainMenuScreen;
             _lobbyStateMachine = lobbyStateMachine;
@@ -29,14 +34,14 @@ namespace Galaxy.Lobby.Presenters
             _currencyService = currencyService;
             _boosterPurchase = boosterPurchase;
             _boosterInventory = boosterInventory;
+            _launchContext = launchContext;
+            _progressService = progressService;
         }
 
         public void Initialize()
         {
             _mainMenuScreen.Initialize(ChangeToGame, OpenShop, OpenSetting);
-
-            // Boosters in the main menu are for buying only: the holder shows the owned
-            // count and a click opens the purchase flow instead of using the booster.
+         
             _mainMenuScreen.BoosterHolder?.InitShop(_boosterPurchase, _boosterInventory,
                 _mainMenuScreen.BoosterBuyPopup);
         }
@@ -53,6 +58,7 @@ namespace Galaxy.Lobby.Presenters
         
         private void ChangeToGame()
         {
+            _launchContext.SetLevel(_progressService.CurrentLevel);
             _globalRouter.ChangeScene(SceneId.Game);
         }
 

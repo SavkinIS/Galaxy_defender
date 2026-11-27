@@ -53,3 +53,6 @@ MonoBehaviour:
   _storeCatalog: {fileID: 11400000, guid: 3ab7c02c1507648ce81bfe70f532b72c, type: 2}
   _parallaxViewHolder: {fileID: 4635440378809199979, guid: a421a71c6c4534e1d88085c9e62aacda, type: 3}
   _parallaxSetting: {fileID: 11400000, guid: 4c7bf4dc3cc83471a908d719251eb943, type: 2}
+  _audioMixer: {fileID: 0}
+  _localizationTable: {fileID: 0}
+  _levelCatalog: {fileID: 11400000, guid: 890d6ee5052ce41329c3e70dc83ee978, type: 2}
