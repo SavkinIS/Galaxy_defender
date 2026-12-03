@@ -1,3 +1,4 @@
+using System;
 using Galaxy.Infrastructure.Localization;
 using Galaxy.Infrastructure.UI.Presenters;
 using Galaxy.Lobby.Presenters;
@@ -26,7 +27,7 @@ namespace Galaxy.Lobby
             builder.RegisterComponent(_shopScreen.SoftCurrencyView).Keyed("Shop");
             
             builder.Register<LobbyStateMachine>(Lifetime.Scoped);
-            builder.Register<MainMenuPresenter>(Lifetime.Scoped).AsSelf().As<IInitializable>();
+            builder.Register<MainMenuPresenter>(Lifetime.Scoped).AsSelf().As<IInitializable>().As<IDisposable>();
             builder.Register<ShopPresenter>(Lifetime.Scoped).AsSelf().As<IInitializable>();
             builder.Register<SettingPresenter>(Lifetime.Scoped).AsSelf().As<IInitializable>();
             builder.Register<MainMenuState>(Lifetime.Scoped).As<ILobbyState>();

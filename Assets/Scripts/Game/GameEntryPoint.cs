@@ -38,6 +38,7 @@ namespace Galaxy.Game
         private readonly ILevelProgressService _progressService;
         private readonly IEnemySelector _enemySelector;
         private readonly LevelCatalogSO _levelCatalog;
+        private readonly GenerationSettingsCatalogSO _generationSettingsCatalog;
 
         private BoosterUsageController _boostersController;
         private int _currentLevel = 1;
@@ -54,7 +55,8 @@ namespace Galaxy.Game
             IGameLaunchContext launchContext,
             ILevelProgressService progressService,
             IEnemySelector enemySelector,
-            LevelCatalogSO levelCatalog)
+            LevelCatalogSO levelCatalog,
+            GenerationSettingsCatalogSO generationSettingsCatalog)
         {
             _shipsController = shipsController;
             _waitingZonesController = waitingZones;
@@ -77,6 +79,7 @@ namespace Galaxy.Game
             _progressService = progressService;
             _enemySelector = enemySelector;
             _levelCatalog = levelCatalog;
+            _generationSettingsCatalog = generationSettingsCatalog;
 
             Log.Info("GameEntryPoint initialized");
         }
@@ -143,6 +146,20 @@ namespace Galaxy.Game
 
         private void ApplyDifficulty(LevelProfile profile)
         {
+            if (_generationSettingsCatalog != null &&
+                _generationSettingsCatalog.TryGet(profile.Difficulty, out var preset))
+            {
+                if (ReferenceEquals(_puzzle.CurrentGenerationSettings, preset))
+                {
+                    Log.Info($"[Level] difficulty {profile.Difficulty} already applied from '{preset.name}'");
+                    return;
+                }
+
+                _puzzle.ApplyGenerationSettings(preset);
+                Log.Info($"[Level] difficulty {profile.Difficulty} from catalog preset '{preset.name}'");
+                return;
+            }
+
             var current = _puzzle.CurrentGenerationSettings;
 
             if (current != null && current.Difficulty == profile.Difficulty)

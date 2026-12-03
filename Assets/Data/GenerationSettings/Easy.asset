@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _difficulty: 2
   _waitingSlots:
-    _minimum: 4
-    _maximum: 7
+    _minimum: 6
+    _maximum: 6
   _smallShipSize: 1
   _mediumShipSize: 2
   _largeShipSize: 3

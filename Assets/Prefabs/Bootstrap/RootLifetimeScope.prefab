@@ -56,3 +56,4 @@ MonoBehaviour:
   _audioMixer: {fileID: 0}
   _localizationTable: {fileID: 0}
   _levelCatalog: {fileID: 11400000, guid: 890d6ee5052ce41329c3e70dc83ee978, type: 2}
+  _generationSettingsCatalog: {fileID: 11400000, guid: 4d62b4efe52184097be39d9da63dba3a, type: 2}

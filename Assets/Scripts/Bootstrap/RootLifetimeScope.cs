@@ -26,6 +26,7 @@ public class RootLifetimeScope : LifetimeScope
     [SerializeField] private AudioMixer _audioMixer;
     [SerializeField] private LocalizationTableSO _localizationTable;
     [SerializeField] private LevelCatalogSO _levelCatalog;
+    [SerializeField] private GenerationSettingsCatalogSO _generationSettingsCatalog;
 
     protected override void Configure(IContainerBuilder builder)
     {
@@ -188,6 +189,20 @@ public class RootLifetimeScope : LifetimeScope
         }
 
         builder.RegisterInstance(catalog);
+
+        GenerationSettingsCatalogSO generationSettings = _generationSettingsCatalog != null
+            ? _generationSettingsCatalog
+            : Resources.Load<GenerationSettingsCatalogSO>("GenerationSettingsCatalog");
+
+        if (generationSettings == null)
+        {
+            Log.Warn("[RootLifetimeScope] GenerationSettingsCatalogSO is missing. " +
+                     "Run Tools/Galaxy/Rebuild Generation Settings Catalog, then place the asset at " +
+                     "Assets/Resources/GenerationSettingsCatalog.asset");
+            generationSettings = ScriptableObject.CreateInstance<GenerationSettingsCatalogSO>();
+        }
+
+        builder.RegisterInstance(generationSettings);
 
         builder.Register<GameLaunchContext>(Lifetime.Singleton).AsSelf().As<IGameLaunchContext>();
         builder.Register<LevelProgressService>(Lifetime.Singleton).AsSelf().As<ILevelProgressService>();
