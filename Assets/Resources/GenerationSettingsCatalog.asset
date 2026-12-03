@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3222df23c428549258e45e2a4f43cde0, type: 3}
+  m_Name: GenerationSettingsCatalog
+  m_EditorClassIdentifier: 
+  _entries:
+  - _difficulty: 1
+    _settings: {fileID: 11400000, guid: 989e4872056394f47b22c1491bea5296, type: 2}
+  - _difficulty: 2
+    _settings: {fileID: 11400000, guid: b03f14ba3a27340ef804fac833450246, type: 2}
+  - _difficulty: 3
+    _settings: {fileID: 11400000, guid: 9c05f2db7dee4473cb36b1f53a75e32e, type: 2}
+  - _difficulty: 4
+    _settings: {fileID: 11400000, guid: 1cf4078a3d6874a029a512bd81b485ed, type: 2}
+  - _difficulty: 5
+    _settings: {fileID: 11400000, guid: 5baf1360f8e4f49eb89e3d00f3a7df09, type: 2}
