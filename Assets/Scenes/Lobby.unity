@@ -1389,6 +1389,8 @@ MonoBehaviour:
   _softCurrencyView: {fileID: 1446530947}
   _boosterHolder: {fileID: 944530101}
   _boosterBuyPopup: {fileID: 1333405617}
+  _levelText: {fileID: 0}
+  _difficultyText: {fileID: 0}
 --- !u!1 &352121582
 GameObject:
   m_ObjectHideFlags: 0
@@ -5462,6 +5464,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _canvasGroup: {fileID: 1001958049}
   _toMainMenuBtn: {fileID: 2102340217}
+  _musicSlider: {fileID: 0}
+  _sfxSlider: {fileID: 0}
+  _ruButton: {fileID: 0}
+  _enButton: {fileID: 0}
+  _trButton: {fileID: 0}
+  _languageLabel: {fileID: 0}
 --- !u!225 &1001958049
 CanvasGroup:
   m_ObjectHideFlags: 0

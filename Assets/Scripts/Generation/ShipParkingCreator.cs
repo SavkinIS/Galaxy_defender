@@ -70,8 +70,6 @@ public class ShipParkingCreator : MonoBehaviour
     {
         switch (difficulty)
         {
-            case PuzzleDifficulty.Medium:
-                return new List<int> { MediumShipSize, LargeShipSize, SmallShipSize };
             case PuzzleDifficulty.Hard:
             case PuzzleDifficulty.Hardcore:
                 return new List<int> { SmallShipSize, MediumShipSize, LargeShipSize };
