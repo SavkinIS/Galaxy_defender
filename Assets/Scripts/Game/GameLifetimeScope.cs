@@ -2,6 +2,7 @@ using Core;
 using Core.Ad;
 using Core.Boosts;
 using Core.Currency;
+using Core.Effects;
 using Core.Ship;
 using Core.Waiting;
 using Galaxy.Game.Ship;
@@ -62,6 +63,7 @@ namespace Galaxy.Game
                 .AsSelf().As<IStartable>();
 
             builder.Register<ShipsController>(Lifetime.Scoped).AsSelf().As<IShipsController>();
+            builder.Register<ShipShotFx>(Lifetime.Singleton).AsSelf().As<IStartable>();
             builder.Register<GameSessionHandler>(Lifetime.Scoped).AsSelf().As<IGameSessionHandler>().As<IStartable>();
             builder.Register<WaitingZonesController>(Lifetime.Scoped).AsSelf().As<IWaitingZonesController>();
 

@@ -141,7 +141,7 @@ namespace Core.Ship
 
         public bool TryShoot(PathPoint point)
         {
-            if (!IsNoEmpty || !_shootProvider.TryShoot(point, _shipData.ColorIndex))
+            if (!IsNoEmpty || !_shootProvider.TryShoot(point, _shipData.ColorIndex, Transform))
                 return false;
 
             Shoot();
@@ -152,18 +152,13 @@ namespace Core.Ship
         {
             IsVolleyFinished = false;
 
-            // A ship may still be flying into a zone: without this it would arrive after the
-            // volley started and overwrite the volley state with WaitingState.
             StopWaitingMovement();
             _stateMachine.ChangeState(typeof(VolleyState));
         }
 
-        /// <summary>
-        /// Hits any block of the ship color, even one buried inside a chain.
-        /// </summary>
         public bool TryVolleyShoot()
         {
-            if (!IsNoEmpty || !_shootProvider.TryVolleyShoot(_shipData.ColorIndex))
+            if (!IsNoEmpty || !_shootProvider.TryVolleyShoot(_shipData.ColorIndex, Transform))
                 return false;
 
             Shoot();

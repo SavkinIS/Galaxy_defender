@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Core.Effects;
 using Core.Waiting;
 using Galaxy.Game.Ship;
 using UnityEngine;
@@ -19,6 +20,7 @@ namespace Core.Ship
         private EnemyMap _enemyMap;
         private EnemyCellConnector _enemyCellConnector;
         private ShipShooterProvider _shootProvider;
+        private ShipShotFx _shotFx;
         private IWaitingZonesController _waitingZones;
         private IGameSessionHandler _gameSession;
 
@@ -50,7 +52,7 @@ namespace Core.Ship
         [Inject]
         public void Construct(ShipsPuzzle shipsPuzzle, ShipParkingMover shipParkingMover,
             BattleShipMover shipBattleMover, EnemyMap enemyMap, EnemyCellConnector enemyCellConnector,
-            IWaitingZonesController waitingZones, IGameSessionHandler gameSession)
+            IWaitingZonesController waitingZones, IGameSessionHandler gameSession, ShipShotFx shotFx)
         {
             _shipsPuzzle = shipsPuzzle;
             _shipParkingMover =  shipParkingMover;
@@ -59,8 +61,9 @@ namespace Core.Ship
             _enemyCellConnector = enemyCellConnector;
             _waitingZones = waitingZones;
             _gameSession = gameSession;
+            _shotFx = shotFx;
 
-            _shootProvider = new ShipShooterProvider(_enemyMap, _enemyCellConnector);
+            _shootProvider = new ShipShooterProvider(_enemyMap, _enemyCellConnector, _shotFx, OnShotResolved);
         }
         
         public void MouseClicked(Vector2 screenPosition)
@@ -106,6 +109,8 @@ namespace Core.Ship
         }
 
         public bool HasFreeBattleSlot => _gameSession.IsRunning && _activeShips.Count < _battleSlots;
+
+        public bool HasPendingShots => _shootProvider != null && _shootProvider.HasPendingShots;
 
         public void IncreaseBattleSlots(int delta)
         {
@@ -244,6 +249,9 @@ namespace Core.Ship
             if (!_initialized || _ships == null)
                 return false;
 
+            if (_shootProvider != null && _shootProvider.HasPendingShots)
+                return false;
+
             foreach (Ship ship in _ships.Values)
             {
                 if (ship != null && ship.IsNoEmpty)
@@ -252,6 +260,11 @@ namespace Core.Ship
 
             // The last ship may still be fighting: the battle ends only after it leaves.
             return _activeShips.Count == 0;
+        }
+
+        private void OnShotResolved()
+        {
+            CheckBattleCompletion();
         }
 
         private bool CanLeaveParking(Ship ship)

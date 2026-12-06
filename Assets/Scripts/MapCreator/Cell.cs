@@ -9,6 +9,8 @@ public class Cell : MonoBehaviour
     public int Y => _y;
     public int X => _x;
     public bool IsActive => gameObject.activeSelf;
+    public Color Color { get; private set; }
+    public MeshRenderer VisualRenderer => _meshRenderer;
 
     public void SetIndex(int x, int y)
     {
@@ -20,7 +22,8 @@ public class Cell : MonoBehaviour
     {
         if (_meshRenderer == null)
             throw new NullReferenceException();
-        
+
+        Color = color;
         _meshRenderer.material.color = color;
 
         if (hasColor)

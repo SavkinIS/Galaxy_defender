@@ -25,6 +25,7 @@ public class EnemyMap : MonoBehaviour
         public Cell Cell;
         public int ColorIndex;
         public bool IsActive;
+        public bool IsTargeted;
         public int Left;
         public int Right;
         public int Down;
@@ -183,27 +184,93 @@ public class EnemyMap : MonoBehaviour
     {
         targetCellIndex = (-1, -1);
 
+        if (!TryResolveTargetIndex(startCellIndex, direction, colorIndex, out var cellIndex))
+            return false;
+
+        targetCellIndex = (cellIndex % _width, cellIndex / _width);
+        return true;
+    }
+
+    public bool TryTakeTargetCell((int x, int y) startCellIndex, (int x, int y) direction,
+        int colorIndex, out Cell cell, out (int x, int y) targetCellIndex)
+    {
+        cell = null;
+        targetCellIndex = (-1, -1);
+
+        if (!TryResolveTargetIndex(startCellIndex, direction, colorIndex, out var cellIndex))
+            return false;
+
+        if (_cellLinks[cellIndex].Cell == null)
+            return false;
+
+        _cellLinks[cellIndex].IsTargeted = true;
+        cell = _cellLinks[cellIndex].Cell;
+        targetCellIndex = (cellIndex % _width, cellIndex / _width);
+        return true;
+    }
+
+    public bool TryTakeAnyCell(int colorIndex, out Cell cell, out (int x, int y) targetCellIndex)
+    {
+        cell = null;
+        targetCellIndex = (-1, -1);
+
+        if (_cellLinks == null || _cellLinks.Length == 0)
+            return false;
+
+        var useRings = _volleySweep == VolleySweep.Rings;
+
+        if (useRings && (_volleyOrder == null || _volleyOrder.Length != _cellLinks.Length))
+            BuildVolleyOrder();
+
+        for (var offset = 0; offset < _cellLinks.Length; offset++)
+        {
+            var index = useRings ? _volleyOrder[offset] : offset;
+
+            if (!_cellLinks[index].IsActive || _cellLinks[index].IsTargeted ||
+                _cellLinks[index].ColorIndex != colorIndex)
+                continue;
+
+            if (_cellLinks[index].Cell == null)
+                continue;
+
+            _cellLinks[index].IsTargeted = true;
+            cell = _cellLinks[index].Cell;
+            targetCellIndex = (index % _width, index / _width);
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool TryResolveTargetIndex((int x, int y) startCellIndex,
+        (int x, int y) direction, int colorIndex, out int cellIndex)
+    {
+        cellIndex = -1;
+
         if (startCellIndex.x < 0 || startCellIndex.x >= _width ||
             startCellIndex.y < 0 || startCellIndex.y >= _height)
             return false;
 
-        int cellIndex;
+        int resolved;
 
         if (direction.x == 1 && direction.y == 0 && startCellIndex.x == 0)
-            cellIndex = _firstInRows[startCellIndex.y];
+            resolved = _firstInRows[startCellIndex.y];
         else if (direction.x == -1 && direction.y == 0 && startCellIndex.x == _width - 1)
-            cellIndex = _lastInRows[startCellIndex.y];
+            resolved = _lastInRows[startCellIndex.y];
         else if (direction.x == 0 && direction.y == 1 && startCellIndex.y == 0)
-            cellIndex = _firstInColumns[startCellIndex.x];
+            resolved = _firstInColumns[startCellIndex.x];
         else if (direction.x == 0 && direction.y == -1 && startCellIndex.y == _height - 1)
-            cellIndex = _lastInColumns[startCellIndex.x];
+            resolved = _lastInColumns[startCellIndex.x];
         else
             return false;
 
-        if (cellIndex < 0 || _cellLinks[cellIndex].ColorIndex != colorIndex)
+        if (resolved < 0 || !_cellLinks[resolved].IsActive || _cellLinks[resolved].IsTargeted)
             return false;
 
-        targetCellIndex = (cellIndex % _width, cellIndex / _width);
+        if (_cellLinks[resolved].ColorIndex != colorIndex)
+            return false;
+
+        cellIndex = resolved;
         return true;
     }
 
@@ -220,6 +287,7 @@ public class EnemyMap : MonoBehaviour
             return;
 
         _cellLinks[cellIndex].IsActive = false;
+        _cellLinks[cellIndex].IsTargeted = false;
 
         if (cell.Left >= 0)
             _cellLinks[cell.Left].Right = cell.Right;

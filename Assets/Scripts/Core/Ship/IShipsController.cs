@@ -8,6 +8,7 @@ namespace Core.Ship
         int BattleSlots { get; }
         bool HasShipsOnParking { get; }
         bool HasFreeBattleSlot { get; }
+        bool HasPendingShots { get; }
         bool TryEnterBattle(Ship ship, bool ignoreSlotLimit = false);
         void ReleaseBattleSlot(Ship ship);
         void IncreaseBattleSlots(int delta);

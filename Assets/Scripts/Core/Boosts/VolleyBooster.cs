@@ -6,12 +6,13 @@ namespace Core.Boosts
 {
     /// <summary>
     /// Pauses the board and lets every ship from the waiting zones shoot its ammo at the blocks of
-    /// its own color, one ship after another, ignoring whether a block is exposed. When the volley
-    /// is over the ships leave and the battle end is checked once.
+    /// its own color, ignoring whether a block is exposed. All ships fire at the same time: targets
+    /// are reserved one by one, so no two rockets chase the same block. When the volley is over the
+    /// ships leave and the battle end is checked once.
     /// </summary>
     public sealed class VolleyBooster : BoosterBase
     {
-        private const int MaxFramesPerShip = 60 * 10;
+        private const int MaxVolleyFrames = 60 * 10;
 
         public VolleyBooster(VolleyBoosterConfigSO config, BoosterContext context)
             : base(config, context)
@@ -44,25 +45,37 @@ namespace Core.Boosts
 
             var targets = CollectTargets(ships);
 
+            // Every ship starts its own volley in the same frame: the ships are independent and the
+            // target reservation inside EnemyMap makes sure no two rockets pick the same block.
             for (var index = 0; index < targets.Count; index++)
+                targets[index].StartVolley();
+
+            var frames = 0;
+            while (AnyVolleyRunning(targets) || ships.HasPendingShots)
             {
-                var ship = targets[index];
-                ship.StartVolley();
+                // Safety net: a stuck volley must not leave the board paused forever.
+                if (frames++ > MaxVolleyFrames)
+                    break;
 
-                var frames = 0;
-                while (!ship.IsVolleyFinished)
-                {
-                    // Safety net: a stuck volley must not leave the board paused forever.
-                    if (frames++ > MaxFramesPerShip)
-                        break;
-
-                    yield return null;
-                }
+                yield return null;
             }
 
             Context.PauseService?.Resume();
             ships.SuspendBattleCompletion(false);
             ships.CheckBattleCompletion();
+        }
+
+        private static bool AnyVolleyRunning(List<Core.Ship.Ship> targets)
+        {
+            for (var index = 0; index < targets.Count; index++)
+            {
+                var ship = targets[index];
+
+                if (ship != null && !ship.IsVolleyFinished)
+                    return true;
+            }
+
+            return false;
         }
 
         private List<Core.Ship.Ship> CollectTargets(IShipsController ships)
