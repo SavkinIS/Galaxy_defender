@@ -152,6 +152,9 @@ public class RootLifetimeScope : LifetimeScope
                 container => new AudioService(container.Resolve<ISaveService>(), _audioMixer),
                 Lifetime.Singleton);
 
+        builder.Register<SfxLibrary>(Lifetime.Singleton);
+        builder.Register<SfxPlayer>(Lifetime.Singleton).AsSelf().As<ISfxPlayer>();
+
         if (_audioMixer == null)
             Log.Info("[RootLifetimeScope] AudioMixer is not assigned. " +
                      "Volumes will be stored but not applied to mixer groups.");

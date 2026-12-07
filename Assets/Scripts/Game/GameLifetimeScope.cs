@@ -75,7 +75,7 @@ namespace Galaxy.Game
                 .AsSelf().As<IStartable>();
 
             builder.Register<ShipsController>(Lifetime.Scoped).AsSelf().As<IShipsController>();
-            builder.Register<ShipShotFx>(Lifetime.Singleton).AsSelf().As<IStartable>();
+            builder.Register<ShipShotFx>(Lifetime.Singleton).AsSelf();
             builder.Register<GameSessionHandler>(Lifetime.Scoped).AsSelf().As<IGameSessionHandler>().As<IStartable>();
             builder.Register<WaitingZonesController>(Lifetime.Scoped).AsSelf().As<IWaitingZonesController>();
 
