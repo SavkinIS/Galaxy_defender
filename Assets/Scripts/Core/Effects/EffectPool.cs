@@ -1,33 +1,53 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Core.Effects
 {
-    /// <summary>
-    /// Reuses short-lived effect objects instead of creating and destroying them per shot.
-    /// </summary>
-    public sealed class EffectPool : IDisposable
+    public sealed class EffectPool : MonoBehaviour
     {
-        private readonly Transform _parent;
-        private readonly Func<GameObject> _factory;
+        [SerializeField] private PooledEffect _prefab;
+        [SerializeField] private int _prewarm = 8;
+
         private readonly Stack<PooledEffect> _idle = new();
         private readonly List<PooledEffect> _created = new();
-        private bool _disposed;
+        private bool _initialized;
 
-        public EffectPool(Transform parent, Func<GameObject> factory)
+        public bool HasPrefab => _prefab != null;
+
+        private void Awake()
         {
-            _parent = parent;
-            _factory = factory;
+            Initialize();
+        }
+
+        public void Initialize()
+        {
+            if (_initialized)
+                return;
+
+            _initialized = true;
+
+            if (_prefab == null)
+            {
+                Log.Error($"[{nameof(EffectPool)}] '{name}' has no effect prefab assigned");
+                return;
+            }
+
+            for (var index = 0; index < _prewarm; index++)
+            {
+                var effect = CreateInstance();
+
+                if (effect == null)
+                    return;
+
+                _idle.Push(effect);
+            }
         }
 
         public PooledEffect Rent(Vector3 position)
         {
-            if (_disposed)
-                return null;
+            Initialize();
 
-            var effect = _idle.Count > 0 ? _idle.Pop() : Create();
+            var effect = Acquire();
 
             if (effect == null)
                 return null;
@@ -43,46 +63,52 @@ namespace Core.Effects
             if (effect == null)
                 return;
 
-            if (_disposed)
-            {
-                Object.Destroy(effect.gameObject);
-                return;
-            }
-
             effect.gameObject.SetActive(false);
+
+            if (this == null || !isActiveAndEnabled)
+                return;
+
             _idle.Push(effect);
         }
 
-        public void Dispose()
+        private PooledEffect Acquire()
         {
-            _disposed = true;
-            _idle.Clear();
+            while (_idle.Count > 0)
+            {
+                var idle = _idle.Pop();
 
+                if (idle != null)
+                    return idle;
+            }
+
+            return CreateInstance();
+        }
+
+        private PooledEffect CreateInstance()
+        {
+            if (_prefab == null)
+                return null;
+
+            var instance = Instantiate(_prefab, transform);
+            instance.name = _prefab.name;
+            instance.Bind(Return);
+            instance.gameObject.SetActive(false);
+            _created.Add(instance);
+
+            return instance;
+        }
+
+        private void OnDestroy()
+        {
             for (var index = 0; index < _created.Count; index++)
             {
                 if (_created[index] != null)
-                    Object.Destroy(_created[index].gameObject);
+                    Destroy(_created[index].gameObject);
             }
 
             _created.Clear();
-        }
-
-        private PooledEffect Create()
-        {
-            var instance = _factory?.Invoke();
-
-            if (instance == null)
-                return null;
-
-            instance.transform.SetParent(_parent, false);
-
-            if (!instance.TryGetComponent(out PooledEffect effect))
-                effect = instance.AddComponent<PooledEffect>();
-
-            effect.Bind(this);
-            _created.Add(effect);
-
-            return effect;
+            _idle.Clear();
+            _initialized = false;
         }
     }
 }

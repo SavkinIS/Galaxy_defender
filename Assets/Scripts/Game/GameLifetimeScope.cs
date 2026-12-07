@@ -25,6 +25,12 @@ namespace Galaxy.Game
         [SerializeField] private EnemyCellConnector _enemyCellConnector;
         [SerializeField] private WaitingZonesHandler _waitingZones;
 
+        [Space] [Header("Effects")] [SerializeField]
+        private EffectPool _projectilePool;
+
+        [SerializeField] private EffectPool _muzzleFlashPool;
+        [SerializeField] private EffectPool _impactFlashPool;
+        [SerializeField] private EffectPool _impactSparksPool;
 
         [Space] [Header("UI")] [SerializeField]
         private WinPopup _winPopup;
@@ -46,6 +52,12 @@ namespace Galaxy.Game
             builder.RegisterComponent(_battleShipMover);
             builder.RegisterComponent(_enemyCellConnector);
             builder.RegisterComponent(_waitingZones);
+
+            builder.RegisterInstance(new EffectPoolSet(
+                _projectilePool,
+                _muzzleFlashPool,
+                _impactFlashPool,
+                _impactSparksPool));
 
             builder.RegisterComponent(_softCurrencyView);
             builder.RegisterComponent(_winPopup);

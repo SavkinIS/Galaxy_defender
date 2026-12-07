@@ -1,21 +1,56 @@
+using System;
 using DG.Tweening;
 using UnityEngine;
 
 namespace Core.Effects
 {
-    /// <summary>
-    /// Marks an effect object as reusable. It returns to its pool after a delay measured in
-    /// unscaled time, so the effect finishes even while the battle is paused by a booster.
-    /// </summary>
+    
     public sealed class PooledEffect : MonoBehaviour
     {
-        private EffectPool _pool;
+        [SerializeField] private EffectTint _tint;
+        [SerializeField] private ProjectileMover _mover;
+        [SerializeField] private ParticleBurst _burst;
+
+        private Action<PooledEffect> _release;
         private float _releaseTime;
         private bool _scheduled;
 
-        public void Bind(EffectPool pool)
+        public bool CanMove => _mover != null;
+
+        public void Bind(Action<PooledEffect> release)
         {
-            _pool = pool;
+            _release = release;
+        }
+
+        public void SetSize(float diameter)
+        {
+            transform.localScale = Vector3.one * Mathf.Max(0.001f, diameter);
+        }
+
+        public void SetColor(Color color, float radius)
+        {
+            _tint?.Apply(color, radius);
+        }
+
+        public void FadeOut(Color color, float duration)
+        {
+            _tint?.FadeOut(color, duration);
+        }
+
+        public void PlayBurst(Color color, float radius)
+        {
+            _burst?.Play(color, radius);
+        }
+
+        public void Launch(Vector3 end, float radius, Action onArrive)
+        {
+            if (_mover == null)
+            {
+                onArrive?.Invoke();
+                return;
+            }
+
+            _mover.Launch(end, radius, onArrive);
         }
 
         public void PrepareForReuse()
@@ -25,20 +60,9 @@ namespace Core.Effects
 
             DOTween.Kill(transform);
 
-            var renderers = GetComponentsInChildren<Renderer>(true);
-
-            for (var index = 0; index < renderers.Length; index++)
-            {
-                DOTween.Kill(renderers[index]);
-
-                if (renderers[index] is TrailRenderer trail)
-                    trail.Clear();
-            }
-
-            var particles = GetComponentsInChildren<ParticleSystem>(true);
-
-            for (var index = 0; index < particles.Length; index++)
-                particles[index].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            _mover?.Stop();
+            _tint?.ResetState();
+            _burst?.ResetState();
         }
 
         public void ReleaseAfter(float seconds)
@@ -51,8 +75,8 @@ namespace Core.Effects
         {
             _scheduled = false;
 
-            if (_pool != null)
-                _pool.Return(this);
+            if (_release != null)
+                _release.Invoke(this);
             else
                 Destroy(gameObject);
         }
