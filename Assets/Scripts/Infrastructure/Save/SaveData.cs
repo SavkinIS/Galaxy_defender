@@ -12,7 +12,8 @@ public class SaveData
     public Dictionary<BoosterType, int> Boosters = new();
     public long FirstLaunchUtc;
     public long LastDailyRewardUtc;
-    public int LastEnemyTypeIndex = -1; 
+    public int LastEnemyTypeIndex = -1;
+    public int LastEnemyTypeIndexLevel;
     public bool TutorialCompleted;
     public float MusicVolume = 1f;
     public float SfxVolume = 1f;

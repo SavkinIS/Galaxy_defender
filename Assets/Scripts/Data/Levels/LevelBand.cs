@@ -62,7 +62,14 @@ namespace Galaxy.Data.Levels
 
                 default:
                     band = LevelBand.Normal;
-                    difficulty = cycleIndex <= 2 ? PuzzleDifficulty.Training : PuzzleDifficulty.Medium;
+
+                    if (cycleIndex <= 2)
+                        difficulty = PuzzleDifficulty.Training;
+                    else if (cycleIndex <= 4)
+                        difficulty = PuzzleDifficulty.Easy;
+                    else
+                        difficulty = PuzzleDifficulty.Medium;
+
                     break;
             }
 

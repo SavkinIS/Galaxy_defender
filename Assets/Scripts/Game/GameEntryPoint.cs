@@ -124,8 +124,14 @@ namespace Galaxy.Game
                 return;
             }
 
+            // На переигровке того же уровня правило "враг не равен предыдущему"
+            // применять нельзя: иначе повторный вход даёт другого врага.
+            var lastIndex = _progressService.LastEnemyTypeIndexLevel == profile.Level
+                ? -1
+                : _progressService.LastEnemyTypeIndex;
+
             var index = _enemySelector.ResolveTypeIndex(profile.Level, seed,
-                _levelCatalog.Count, _progressService.LastEnemyTypeIndex);
+                _levelCatalog.Count, lastIndex);
 
             var levelData = _levelCatalog.Get(index);
 
@@ -139,7 +145,7 @@ namespace Galaxy.Game
                 return;
 
             _puzzle.ApplyLevelData(levelData);
-            _progressService.SetLastEnemyTypeIndex(index);
+            _progressService.SetLastEnemyTypeIndex(profile.Level, index);
 
             Log.Info($"[Level] enemy {index} '{levelData.name}'");
         }
@@ -219,12 +225,18 @@ namespace Galaxy.Game
 
         private void OnBattleCompleted()
         {
-            if (_progressService.CompleteLevel(_currentLevel))
-                Log.Info($"[Level] completed {_currentLevel}, next is {_progressService.CurrentLevel}");
+            var isFirstCompletion = _progressService.CompleteLevel(_currentLevel);
 
-            int reward = _sessionSettings != null
-                ? _sessionSettings.WinReward
-                : GameSessionSettingsSO.DefaultWinReward;
+            if (isFirstCompletion)
+                Log.Info($"[Level] completed {_currentLevel}, next is {_progressService.CurrentLevel}");
+            else
+                Log.Info($"[Level] {_currentLevel} already completed, no reward");
+
+            int reward = isFirstCompletion
+                ? (_sessionSettings != null
+                    ? _sessionSettings.WinReward
+                    : GameSessionSettingsSO.DefaultWinReward)
+                : 0;
 
             _winPopup?.Show(reward);
         }

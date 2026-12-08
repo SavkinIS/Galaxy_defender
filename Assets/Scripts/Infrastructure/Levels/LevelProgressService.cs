@@ -8,11 +8,13 @@ namespace Galaxy.Infrastructure.Levels
        
         int LastEnemyTypeIndex { get; }
 
+        int LastEnemyTypeIndexLevel { get; }
+
         event Action<int> LevelChanged;
 
         bool CompleteLevel(int completedLevel);
 
-        void SetLastEnemyTypeIndex(int index);
+        void SetLastEnemyTypeIndex(int level, int index);
     }
 
     public sealed class LevelProgressService : ILevelProgressService
@@ -37,6 +39,8 @@ namespace Galaxy.Infrastructure.Levels
 
         public int LastEnemyTypeIndex => Save.LastEnemyTypeIndex;
 
+        public int LastEnemyTypeIndexLevel => Save.LastEnemyTypeIndexLevel;
+
         public event Action<int> LevelChanged;
 
         public bool CompleteLevel(int completedLevel)
@@ -51,12 +55,13 @@ namespace Galaxy.Infrastructure.Levels
             return true;
         }
 
-        public void SetLastEnemyTypeIndex(int index)
+        public void SetLastEnemyTypeIndex(int level, int index)
         {
-            if (Save.LastEnemyTypeIndex == index)
+            if (Save.LastEnemyTypeIndex == index && Save.LastEnemyTypeIndexLevel == level)
                 return;
 
             Save.LastEnemyTypeIndex = index;
+            Save.LastEnemyTypeIndexLevel = level;
             _saveService.Save();
         }
     }

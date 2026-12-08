@@ -18,6 +18,7 @@ namespace Core.Ad
 
         private ISoftCurrencyService _currency;
         private int _reward;
+        private bool _hasReward;
         private bool _isDoubled;
         private bool _isShowing;
         private Action _returnToLobbyCallback;
@@ -35,6 +36,7 @@ namespace Core.Ad
         public void Show(int reward)
         {
             _reward = Mathf.Max(0, reward);
+            _hasReward = _reward > 0;
             _isDoubled = false;
             _isShowing = true;
 
@@ -110,6 +112,9 @@ namespace Core.Ad
 
         private void Grant(int amount)
         {
+            if (amount <= 0)
+                return;
+
             _currency?.Add(amount);
         }
 
@@ -117,6 +122,14 @@ namespace Core.Ad
         {
             if (_rewardText == null)
                 return;
+
+            if (!_hasReward)
+            {
+                _rewardText.gameObject.SetActive(false);
+                return;
+            }
+
+            _rewardText.gameObject.SetActive(true);
 
             int shownReward = _isDoubled ? _reward * 2 : _reward;
             _rewardText.text = string.Format(_rewardFormat, shownReward);
@@ -127,7 +140,7 @@ namespace Core.Ad
             if (_doubleButton == null)
                 return;
 
-            _doubleButton.gameObject.SetActive(!_isDoubled);
+            _doubleButton.gameObject.SetActive(_hasReward && !_isDoubled);
         }
 
         private void SetVisible(bool isVisible)
