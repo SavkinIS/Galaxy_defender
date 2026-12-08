@@ -20,5 +20,5 @@ MonoBehaviour:
   _mediumShipSize: 2
   _largeShipSize: 3
   _smallShipAmmo: 8
-  _mediumShipAmmo: 16
-  _largeShipAmmo: 24
+  _mediumShipAmmo: 15
+  _largeShipAmmo: 25

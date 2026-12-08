@@ -60,6 +60,12 @@ namespace Core.Effects
 
             _configured = true;
 
+            // duration нельзя менять у играющей системы: добавленный в Awake
+            // ParticleSystem стартует сразу (playOnAwake по умолчанию), поэтому
+            // останавливаем и очищаем перед записью настроек.
+            if (_particles.isPlaying || _particles.particleCount > 0)
+                _particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
             var main = _particles.main;
             main.playOnAwake = false;
             main.loop = false;
