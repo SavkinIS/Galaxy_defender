@@ -95,9 +95,7 @@ public class PathSpriteHolder : MonoBehaviour
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        // Список собирается в OnEnable/CollectChangers, здесь его не пересобираем:
-        // порядок элементов задаёт группы и правится вручную в инспекторе.
-        if (_groupSize < 1)
+       if (_groupSize < 1)
             _groupSize = 1;
 
         if (_delay < 0f)
