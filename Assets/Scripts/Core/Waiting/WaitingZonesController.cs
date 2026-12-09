@@ -89,6 +89,8 @@ namespace Core.Waiting
 
             _totalSlots = slotsToConsider;
 
+            waitingZonesHandler.SetVisibleCount(slotsToConsider);
+
             for (int i = 0; i < slotsToConsider; i++)
             {
                 WaitingZoneView view = zoneViews[i];
@@ -100,9 +102,7 @@ namespace Core.Waiting
                 zones.Add(zone);
                 _viewToZone[view] = zone;
 
-                view.gameObject.SetActive(true);
                 view.SetLocked(isLocked);
-
             }
 
             _zones = zones.ToArray();

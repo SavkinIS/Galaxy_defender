@@ -116,6 +116,7 @@ namespace Core.Ad
             _isVisible = false;
 
             GetPopupRoot().SetActive(false);
+            gameObject.SetActive(false);
 
             _pauseService?.Resume();
         }

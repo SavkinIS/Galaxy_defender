@@ -14,9 +14,22 @@ namespace Core.Waiting
         public Transform Transform => _transform;
         public Transform ShipPosition => _shipPosition;
 
+        /// <summary>Зона включилась или отключилась (объект или сам компонент).</summary>
+        public static event Action<WaitingZoneView, bool> VisibilityChanged;
+
         private void Awake()
         {
             _transform = transform;
+        }
+
+        private void OnEnable()
+        {
+            VisibilityChanged?.Invoke(this, true);
+        }
+
+        private void OnDisable()
+        {
+            VisibilityChanged?.Invoke(this, false);
         }
 
         public void PlaceShip(Transform ship)
