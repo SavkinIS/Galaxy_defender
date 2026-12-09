@@ -1,4 +1,5 @@
 using System;
+using Core;
 using Galaxy.Infrastructure.Ads;
 using TMPro;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace Core.Ad
         [SerializeField] private Button _declineButton;
 
         private IAdsService _ads;
+        private GamePauseService _pauseService;
         private Action _onAccepted;
         private Action _onDeclined;
         private bool _isVisible;
@@ -22,13 +24,21 @@ namespace Core.Ad
         public abstract AdRequestType Type { get; }
 
         [Inject]
-        public void Construct(IAdsService ads)
+        public void Construct(IAdsService ads, GamePauseService pauseService)
         {
             _ads = ads;
+            _pauseService = pauseService;
         }
 
         public void Show(Action onAccepted, Action onDeclined = null)
         {
+            if (_isVisible)
+            {
+                Log.Warn($"[{GetType().Name}] Already shown, request ignored");
+                onDeclined?.Invoke();
+                return;
+            }
+
             if (_acceptButton == null || _declineButton == null || _ads == null)
             {
                 onDeclined?.Invoke();
@@ -51,6 +61,8 @@ namespace Core.Ad
 
             GetPopupRoot().SetActive(true);
             gameObject.SetActive(true);
+
+            _pauseService?.Pause();
         }
 
         private void Awake()
@@ -69,6 +81,9 @@ namespace Core.Ad
 
             if (_declineButton != null)
                 _declineButton.onClick.RemoveListener(Decline);
+
+            if (_isVisible)
+                _pauseService?.Resume();
         }
 
         private void Accept()
@@ -101,6 +116,8 @@ namespace Core.Ad
             _isVisible = false;
 
             GetPopupRoot().SetActive(false);
+
+            _pauseService?.Resume();
         }
 
         private GameObject GetPopupRoot()
