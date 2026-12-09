@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Core.Effects;
 using Core.Waiting;
 using Galaxy.Game.Ship;
+using Galaxy.Infrastructure.Ads;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -23,6 +24,7 @@ namespace Core.Ship
         private ShipShotFx _shotFx;
         private IWaitingZonesController _waitingZones;
         private IGameSessionHandler _gameSession;
+        private IAdsService _ads;
 
         private List<Ship> _activeShips =  new List<Ship>();
         private int _remainingParkingShips;
@@ -52,7 +54,8 @@ namespace Core.Ship
         [Inject]
         public void Construct(ShipsPuzzle shipsPuzzle, ShipParkingMover shipParkingMover,
             BattleShipMover shipBattleMover, EnemyMap enemyMap, EnemyCellConnector enemyCellConnector,
-            IWaitingZonesController waitingZones, IGameSessionHandler gameSession, ShipShotFx shotFx)
+            IWaitingZonesController waitingZones, IGameSessionHandler gameSession, ShipShotFx shotFx,
+            IAdsService ads)
         {
             _shipsPuzzle = shipsPuzzle;
             _shipParkingMover =  shipParkingMover;
@@ -62,14 +65,14 @@ namespace Core.Ship
             _waitingZones = waitingZones;
             _gameSession = gameSession;
             _shotFx = shotFx;
+            _ads = ads;
 
             _shootProvider = new ShipShooterProvider(_enemyMap, _enemyCellConnector, _shotFx, OnShotResolved);
         }
         
         public void MouseClicked(Vector2 screenPosition)
         {
-            var adController = ADController.Instance;
-            if (adController != null && adController.IsShowing)
+            if (_ads != null && _ads.IsShowing)
                 return;
 
             if (!_gameSession.IsRunning || _activeShips.Count >= _battleSlots)

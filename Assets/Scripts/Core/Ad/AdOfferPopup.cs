@@ -1,7 +1,9 @@
 using System;
+using Galaxy.Infrastructure.Ads;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VContainer;
 
 namespace Core.Ad
 {
@@ -12,43 +14,43 @@ namespace Core.Ad
         [SerializeField] private Button _acceptButton;
         [SerializeField] private Button _declineButton;
 
+        private IAdsService _ads;
         private Action _onAccepted;
         private Action _onDeclined;
+        private bool _isVisible;
 
-        internal bool IsConfigured => _acceptButton != null && _declineButton != null;
-        
         public abstract AdRequestType Type { get; }
+
+        [Inject]
+        public void Construct(IAdsService ads)
+        {
+            _ads = ads;
+        }
 
         public void Show(Action onAccepted, Action onDeclined = null)
         {
-            ADController adController = ADController.Instance;
-            if (adController == null)
+            if (_acceptButton == null || _declineButton == null || _ads == null)
             {
                 onDeclined?.Invoke();
                 return;
             }
 
-            adController.ShowRewardedAd(Type, onAccepted, onDeclined);
-        }
+            if (!_ads.IsRewardedReady)
+            {
+                Log.Info($"[{GetType().Name}] Rewarded is not ready");
+                onDeclined?.Invoke();
+                return;
+            }
 
-        internal void Present(string message, Action onAccepted, Action onDeclined)
-        {
             _onAccepted = onAccepted;
             _onDeclined = onDeclined;
+            _isVisible = true;
 
             if (_messageText != null)
-                _messageText.text = message;
+                _messageText.text = GetMessage(Type);
 
-            gameObject.SetActive(true);
             GetPopupRoot().SetActive(true);
-        }
-
-        internal void Dismiss()
-        {
-            _onAccepted = null;
-            _onDeclined = null;
-            GetPopupRoot().SetActive(false);
-            gameObject.SetActive(false);
+            gameObject.SetActive(true);
         }
 
         private void Awake()
@@ -71,17 +73,52 @@ namespace Core.Ad
 
         private void Accept()
         {
-            _onAccepted?.Invoke();
+            if (!_isVisible || _ads == null)
+                return;
+
+            Action onAccepted = _onAccepted;
+            Action onDeclined = _onDeclined;
+
+            Hide();
+            _ads.ShowRewarded(onAccepted, onDeclined);
         }
 
         private void Decline()
         {
-            _onDeclined?.Invoke();
+            if (!_isVisible)
+                return;
+
+            Action onDeclined = _onDeclined;
+
+            Hide();
+            onDeclined?.Invoke();
+        }
+
+        private void Hide()
+        {
+            _onAccepted = null;
+            _onDeclined = null;
+            _isVisible = false;
+
+            GetPopupRoot().SetActive(false);
         }
 
         private GameObject GetPopupRoot()
         {
             return _popupRoot != null ? _popupRoot : gameObject;
+        }
+
+        private static string GetMessage(AdRequestType type)
+        {
+            switch (type)
+            {
+                case AdRequestType.UnlockZone:
+                    return "Посмотреть рекламу, чтобы разблокировать зону ожидания?";
+                case AdRequestType.Overflow:
+                    return "Зоны ожидания переполнены. Посмотреть рекламу, чтобы открыть дополнительное место?";
+                default:
+                    return "Посмотреть рекламу?";
+            }
         }
     }
 }

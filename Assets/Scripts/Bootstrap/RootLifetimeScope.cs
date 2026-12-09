@@ -4,6 +4,7 @@ using Core.Currency;
 using Core.Store;
 using Galaxy.Bootstrap;
 using Galaxy.Data.Levels;
+using Galaxy.Infrastructure.Ads;
 using Galaxy.Infrastructure.Audio;
 using Galaxy.Infrastructure.Boosters;
 using Galaxy.Infrastructure.Levels;
@@ -44,6 +45,7 @@ public class RootLifetimeScope : LifetimeScope
 
         RegisterBoosterCatalog(builder);
         RegisterStore(builder);
+        RegisterAds(builder);
         RegisterParallax(builder);
         RegisterAudio(builder);
         RegisterLocalization(builder);
@@ -115,6 +117,11 @@ public class RootLifetimeScope : LifetimeScope
 #endif
 
         builder.Register<StorePurchaseService>(Lifetime.Singleton).AsSelf().As<IStorePurchaseService>();
+    }
+
+    private void RegisterAds(IContainerBuilder builder)
+    {
+        builder.Register<YandexAdsService>(Lifetime.Singleton).AsSelf().As<IAdsService>();
     }
 
     private void RegisterParallax(IContainerBuilder builder)

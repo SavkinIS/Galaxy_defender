@@ -1,6 +1,7 @@
 using System;
 using Core.Boosts;
 using Galaxy.Data.Levels;
+using Galaxy.Infrastructure.Ads;
 using Galaxy.Infrastructure.Boosters;
 using Galaxy.Infrastructure.Levels;
 using Galaxy.Infrastructure.Localization;
@@ -21,6 +22,7 @@ namespace Galaxy.Lobby.Presenters
         private readonly IGameLaunchContext _launchContext;
         private readonly ILevelProgressService _progressService;
         private readonly ILocalizationService _localization;
+        private readonly IAdsService _ads;
 
         public MainMenuPresenter(MainMenuScreen mainMenuScreen,
             LobbyStateMachine lobbyStateMachine, IGlobalRouter globalRouter,
@@ -28,7 +30,8 @@ namespace Galaxy.Lobby.Presenters
             IBoosterInventoryService boosterInventory,
             IGameLaunchContext launchContext,
             ILevelProgressService progressService,
-            ILocalizationService localization)
+            ILocalizationService localization,
+            IAdsService ads)
         {
             _mainMenuScreen = mainMenuScreen;
             _lobbyStateMachine = lobbyStateMachine;
@@ -38,6 +41,7 @@ namespace Galaxy.Lobby.Presenters
             _launchContext = launchContext;
             _progressService = progressService;
             _localization = localization;
+            _ads = ads;
         }
 
         public void Initialize()
@@ -57,6 +61,7 @@ namespace Galaxy.Lobby.Presenters
 
         public void Activate()
         {
+            _ads?.ShowInterstitial();
             RefreshLevelInfo();
             _mainMenuScreen.Show();
         }

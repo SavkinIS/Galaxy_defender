@@ -1,0 +1,146 @@
+using System;
+using Core.Store;
+using UnityEngine;
+using YG;
+
+namespace Galaxy.Infrastructure.Ads
+{
+    public sealed class YandexAdsService : IAdsService, IDisposable
+    {
+        private readonly IStorePurchaseService _store;
+
+        private Action _onRewarded;
+        private Action _onClosed;
+        private bool _pending;
+        private bool _rewardGranted;
+
+        public YandexAdsService(IStorePurchaseService store)
+        {
+            _store = store;
+            YG2.onRewardAdv += HandleReward;
+            YG2.onCloseRewardedAdv += HandleRewardedClosed;
+            YG2.onErrorRewardedAdv += HandleRewardedError;
+            YG2.onOpenAnyAdv += HandleAnyAdvOpened;
+            YG2.onCloseAnyAdv += HandleAnyAdvClosed;
+        }
+
+
+        public bool IsShowing => _pending || YG2.nowAdsShow;
+        public bool IsRewardedReady => YG2.isSDKEnabled && !YG2.nowAdsShow && !_pending;
+        
+        public void ShowRewarded(Action onRewarded, Action onClosed = null)
+        {
+            if (_pending)
+            {
+                Log.Warn("[Ads] Rewarded request is already active");
+                onClosed?.Invoke();
+                return;
+            }
+            
+            if (_store != null && _store.HasNoAds)
+            {
+                Log.Info("[Ads] NoAds is active, reward granted without showing");
+                onRewarded?.Invoke();
+                return;
+            }
+            
+            if (!YG2.isSDKEnabled || YG2.nowAdsShow)
+            {
+                Log.Warn($"[Ads] Rewarded skipped. sdk={YG2.isSDKEnabled}, showing={YG2.nowAdsShow}");
+                onClosed?.Invoke();
+                return;
+            }
+            
+            _pending = true;
+            _rewardGranted = false;
+            _onRewarded = onRewarded;
+            _onClosed = onClosed;
+            YG2.RewardedAdvShow(string.Empty);
+        }
+
+        public void ShowInterstitial()
+        {
+            if (_store != null && _store.HasNoAds)
+                return;
+            
+            if (!YG2.isSDKEnabled || YG2.nowAdsShow)
+                return;
+            
+            if (!YG2.isTimerAdvCompleted)
+                return;
+            
+            YG2.InterstitialAdvShow();
+        }
+
+        public void Dispose()
+        {
+            YG2.onRewardAdv -= HandleReward;
+            YG2.onCloseRewardedAdv -= HandleRewardedClosed;
+            YG2.onErrorRewardedAdv -= HandleRewardedError;
+            YG2.onOpenAnyAdv -= HandleAnyAdvOpened;
+            YG2.onCloseAnyAdv -= HandleAnyAdvClosed;
+        }
+
+        private static void HandleAnyAdvOpened()
+        {
+            AudioListener.pause = true;
+        }
+
+        private static void HandleAnyAdvClosed()
+        {
+            AudioListener.pause = false;
+        }
+        
+        private void HandleReward(string id)
+        {
+            if (!_pending || _rewardGranted)
+                return;
+            _rewardGranted = true;
+            Action onRewarded = _onRewarded;
+            _onRewarded = null;
+            onRewarded?.Invoke();
+        }
+        private void HandleRewardedClosed()
+        {
+            if (!_pending)
+                return;
+            bool rewarded = _rewardGranted;
+            Action onClosed = _onClosed;
+            ResetPending();
+            if (!rewarded)
+            {
+                Log.Info("[Ads] Rewarded closed without reward");
+                onClosed?.Invoke();
+            }
+        }
+        
+        private void HandleRewardedError()
+        {
+            if (!_pending)
+                return;
+            Action onClosed = _onClosed;
+            ResetPending();
+            Log.Warn("[Ads] Rewarded error");
+            onClosed?.Invoke();
+        }
+        
+        private void ResetPending()
+        {
+            _pending = false;
+            _rewardGranted = false;
+            _onRewarded = null;
+            _onClosed = null;
+        }
+        
+        public void CancelPending()
+        {
+            if (!_pending)
+                return;
+            
+            Action onClosed = _onClosed;
+            ResetPending();
+            Log.Warn("[Ads] Pending request cancelled");
+            onClosed?.Invoke();
+        }
+    }
+}

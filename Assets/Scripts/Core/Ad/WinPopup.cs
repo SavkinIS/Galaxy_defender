@@ -1,8 +1,8 @@
 using System;
 using Core.Currency;
+using Galaxy.Infrastructure.Ads;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using VContainer;
 
@@ -17,6 +17,7 @@ namespace Core.Ad
         [SerializeField] private Button _doubleButton;
 
         private ISoftCurrencyService _currency;
+        private IAdsService _ads;
         private int _reward;
         private bool _hasReward;
         private bool _isDoubled;
@@ -28,9 +29,10 @@ namespace Core.Ad
         public bool IsShowing => _isShowing;
 
         [Inject]
-        public void Construct(ISoftCurrencyService currency)
+        public void Construct(ISoftCurrencyService currency, IAdsService ads)
         {
             _currency = currency;
+            _ads = ads;
         }
 
         public void Show(int reward)
@@ -74,14 +76,10 @@ namespace Core.Ad
 
         private void DoubleReward()
         {
-            if (!_isShowing || _isDoubled)
+            if (!_isShowing || _isDoubled || _ads == null)
                 return;
 
-            ADController adController = ADController.Instance;
-            if (adController == null)
-                return;
-
-            adController.ShowRewardedAd(AdRequestType.DoubleReward, OnDoubleRewardAccepted);
+            _ads.ShowRewarded(OnDoubleRewardAccepted);
         }
 
         
@@ -95,7 +93,7 @@ namespace Core.Ad
             RefreshReward();
             RefreshDoubleButton();
             
-            _returnToLobbyCallback.Invoke();
+            _returnToLobbyCallback?.Invoke();
         }
 
         private void Finish()
@@ -107,7 +105,7 @@ namespace Core.Ad
             SetVisible(false);
             Finished?.Invoke();
 
-            _returnToLobbyCallback.Invoke();
+            _returnToLobbyCallback?.Invoke();
         }
 
         private void Grant(int amount)

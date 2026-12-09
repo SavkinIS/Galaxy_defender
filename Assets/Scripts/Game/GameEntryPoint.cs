@@ -6,6 +6,7 @@ using Core.Ship;
 using Core.Waiting;
 using Galaxy.Data.Levels;
 using Galaxy.Game.Ship;
+using Galaxy.Infrastructure.Ads;
 using Galaxy.Infrastructure.Boosters;
 using Galaxy.Infrastructure.Levels;
 using UnityEngine;
@@ -39,6 +40,7 @@ namespace Galaxy.Game
         private readonly IEnemySelector _enemySelector;
         private readonly LevelCatalogSO _levelCatalog;
         private readonly GenerationSettingsCatalogSO _generationSettingsCatalog;
+        private readonly IAdsService _ads;
 
         private BoosterUsageController _boostersController;
         private int _currentLevel = 1;
@@ -56,7 +58,8 @@ namespace Galaxy.Game
             ILevelProgressService progressService,
             IEnemySelector enemySelector,
             LevelCatalogSO levelCatalog,
-            GenerationSettingsCatalogSO generationSettingsCatalog)
+            GenerationSettingsCatalogSO generationSettingsCatalog,
+            IAdsService ads)
         {
             _shipsController = shipsController;
             _waitingZonesController = waitingZones;
@@ -80,6 +83,7 @@ namespace Galaxy.Game
             _enemySelector = enemySelector;
             _levelCatalog = levelCatalog;
             _generationSettingsCatalog = generationSettingsCatalog;
+            _ads = ads;
 
             Log.Info("GameEntryPoint initialized");
         }
@@ -123,9 +127,7 @@ namespace Galaxy.Game
                 Log.Warn("[Level] Enemy catalog is empty, the layout from the scene is used");
                 return;
             }
-
-            // На переигровке того же уровня правило "враг не равен предыдущему"
-            // применять нельзя: иначе повторный вход даёт другого врага.
+            
             var lastIndex = _progressService.LastEnemyTypeIndexLevel == profile.Level
                 ? -1
                 : _progressService.LastEnemyTypeIndex;
@@ -243,6 +245,7 @@ namespace Galaxy.Game
 
         public void Dispose()
         {
+            _ads?.CancelPending();
             UnSubscribe();
             Log.Info("GameEntryPoint Dispose");
         }

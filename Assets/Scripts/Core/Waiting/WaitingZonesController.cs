@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using Core;
 using Core.Ad;
+using Galaxy.Infrastructure.Ads;
 using VContainer;
 
 namespace Core.Waiting
@@ -19,6 +19,7 @@ namespace Core.Waiting
         private int _totalSlots;
         private AdUnlockZoneOffer _unlockZoneOffer;
         private AdOverflowOffer _overflowOffer;
+        private IAdsService _ads;
 
         public int Capacity => _totalSlots;
 
@@ -67,12 +68,14 @@ namespace Core.Waiting
             ShipsPuzzle puzzle,
             AdUnlockZoneOffer unlockZoneOffer,
             AdOverflowOffer overflowOffer,
-            WaitingZonesHandler waitingZonesHandler)
+            WaitingZonesHandler waitingZonesHandler,
+            IAdsService ads)
         {
             var zoneViews = waitingZonesHandler.Zones;
             _gameSession = gameSession;
             _unlockZoneOffer = unlockZoneOffer;
             _overflowOffer = overflowOffer;
+            _ads = ads;
             var zones = new List<WaitingZone>();
 
             int requestedSlots = puzzle.RequestedWaitingSlots > 0
@@ -107,8 +110,7 @@ namespace Core.Waiting
 
         public void MouseClicked(Vector2 screenPosition)
         {
-            var adController = ADController.Instance;
-            if (adController != null && adController.IsShowing)
+            if (_ads != null && _ads.IsShowing)
                 return;
 
             if (!RaycastLaunch.TryGetClickedObject<WaitingZoneView>(screenPosition, out var view))
@@ -116,8 +118,7 @@ namespace Core.Waiting
 
             if (!_viewToZone.TryGetValue(view, out var zone) || !zone.IsLocked)
                 return;
-
-            // The player clicked a locked zone: offer a rewarded ad to unlock it.
+            
             if (_unlockZoneOffer != null)
                 _unlockZoneOffer.Show(() => UnlockZone(zone));
         }
