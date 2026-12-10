@@ -2,15 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Block order used by the volley booster. Kept switchable so both sweeps can be compared.
-/// </summary>
 public enum VolleySweep
 {
-    /// <summary>Perimeter first, then ring by ring towards the centre.</summary>
+   
     Rings = 0,
-
-    /// <summary>Plain row-by-row walk, the original behaviour.</summary>
     Rows = 1
 }
 

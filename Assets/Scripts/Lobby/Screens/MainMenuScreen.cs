@@ -1,6 +1,7 @@
 using System;
 using Core.Boosts;
 using Core.Currency;
+using Galaxy.Data.Levels;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,7 +18,7 @@ namespace Galaxy.Lobby.Screens
         [SerializeField] private BoosterHolder _boosterHolder;
         [SerializeField] private BoosterBuyPopup _boosterBuyPopup;
         [SerializeField] private TMP_Text _levelText;
-        [SerializeField] private TMP_Text _difficultyText;
+        [SerializeField] private DifficultyView _difficultyView;
         
         public SoftCurrencyView SoftCurrencyView=> _softCurrencyView;
         public BoosterHolder BoosterHolder => _boosterHolder;
@@ -49,13 +50,13 @@ namespace Galaxy.Lobby.Screens
             gameObject.SetActive(false);
         }
 
-        public void SetLevelInfo(string levelLabel, string difficultyLabel)
+        public void SetLevelInfo(string levelLabel, string difficultyLabel, LevelBand band)
         {
             if (_levelText != null)
                 _levelText.text = levelLabel;
 
-            if (_difficultyText != null)
-                _difficultyText.text = difficultyLabel;
+            if (_difficultyView != null)
+                _difficultyView.SetDifficulty(band, difficultyLabel);
         }
 
         public void Initialize(Action changeToGameCallback, Action openShopCallback, Action openSettingCallback)

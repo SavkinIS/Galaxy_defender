@@ -6,6 +6,8 @@ namespace Core.Ship
     public interface IShipsController
     {
         int BattleSlots { get; }
+        int ShipsInBattle { get; }
+        event Action<int, int> BattleShipsChanged;
         bool HasShipsOnParking { get; }
         bool HasFreeBattleSlot { get; }
         bool HasPendingShots { get; }

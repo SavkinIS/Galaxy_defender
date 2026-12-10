@@ -34,6 +34,10 @@ namespace Core.Ship
 
         public int BattleSlots => _battleSlots;
 
+        public int ShipsInBattle => _activeShips?.Count ?? 0;
+
+        public event Action<int, int> BattleShipsChanged;
+
         public bool HasShipsOnParking
         {
             get
@@ -107,6 +111,7 @@ namespace Core.Ship
 
             _activeShips.Add(ship);
             _waitingZones.ReleaseShip(ship.Transform);
+            NotifyBattleShipsChanged();
             UpdateTimeAcceleration();
             return true;
         }
@@ -121,13 +126,17 @@ namespace Core.Ship
                 return;
 
             _battleSlots += delta;
+            NotifyBattleShipsChanged();
             UpdateTimeAcceleration();
         }
 
         public void ReleaseBattleSlot(Ship ship)
         {
             if (_activeShips.Remove(ship))
+            {
+                NotifyBattleShipsChanged();
                 UpdateTimeAcceleration();
+            }
         }
 
         public void TryReserveWaitingZone(Ship ship, Action<Transform> onReserved, Action onFailed = null)
@@ -143,7 +152,10 @@ namespace Core.Ship
         public void OnShipCompleted(Ship ship)
         {
             _waitingZones.ReleaseShip(ship.Transform);
-            _activeShips.Remove(ship);
+
+            if (_activeShips.Remove(ship))
+                NotifyBattleShipsChanged();
+
             UpdateTimeAcceleration();
             CheckBattleCompletion();
         }
@@ -173,8 +185,12 @@ namespace Core.Ship
         public void OnShipWaiting(Ship ship)
         {
             _waitingZones.PlaceShip(ship.Transform);
+
             if (_activeShips.Remove(ship))
+            {
+                NotifyBattleShipsChanged();
                 UpdateTimeAcceleration();
+            }
         }
 
         public bool TryGetShip(Transform shipTransform, out Ship ship)
@@ -240,6 +256,11 @@ namespace Core.Ship
             return removable.Count;
         }
 
+        private void NotifyBattleShipsChanged()
+        {
+            BattleShipsChanged?.Invoke(ShipsInBattle, _battleSlots);
+        }
+
         private void UpdateTimeAcceleration()
         {
             _gameSession.UpdateTimeAcceleration(
@@ -282,22 +303,23 @@ namespace Core.Ship
             Dictionary<ShipData, ShipView> createdShips = _shipsPuzzle.CreatedShips;
             _ships = new Dictionary<ShipView, Ship>();
 
-            if (createdShips == null)
-                return;
-
-            foreach (var createdShip in createdShips)
+            if (createdShips != null)
             {
-                if (createdShip.Value != null && createdShip.Key != null)
-                    _ships[createdShip.Value] = new Ship(
-                        createdShip.Key,
-                        createdShip.Value,
-                        _shipParkingMover,
-                        _shipsPuzzle.ReleaseShipCells,
-                        _shipBattleMover, _shootProvider, this);
+                foreach (var createdShip in createdShips)
+                {
+                    if (createdShip.Value != null && createdShip.Key != null)
+                        _ships[createdShip.Value] = new Ship(
+                            createdShip.Key,
+                            createdShip.Value,
+                            _shipParkingMover,
+                            _shipsPuzzle.ReleaseShipCells,
+                            _shipBattleMover, _shootProvider, this);
+                }
             }
 
             _remainingParkingShips = _ships.Count;
             _initialized = true;
+            NotifyBattleShipsChanged();
         }
     }
 }

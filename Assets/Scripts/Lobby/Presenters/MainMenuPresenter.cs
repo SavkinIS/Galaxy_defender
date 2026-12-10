@@ -83,7 +83,7 @@ namespace Galaxy.Lobby.Presenters
             string levelLabel = string.Format(levelFormat, level);
             string difficultyLabel = LocalizedOr(DifficultyKey(profile.Band), DifficultyFallback(profile.Band));
 
-            _mainMenuScreen.SetLevelInfo(levelLabel, difficultyLabel);
+            _mainMenuScreen.SetLevelInfo(levelLabel, difficultyLabel, profile.Band);
         }
 
         private static string DifficultyKey(LevelBand band)

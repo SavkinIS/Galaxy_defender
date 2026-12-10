@@ -42,6 +42,7 @@ namespace Galaxy.Game
         [SerializeField] private BoosterHolder _boosterHolder;
         [SerializeField] private BoosterBuyPopup _boosterBuyPopup;
         [SerializeField] private ExitButton _exitButton;
+        [SerializeField] private ShipCounterView _shipCounterView;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -66,6 +67,9 @@ namespace Galaxy.Game
             builder.RegisterComponent(_gameOverPopup);
             builder.RegisterComponent(_boosterHolder);
             builder.RegisterComponent(_exitButton);
+
+            if (_shipCounterView != null)
+                builder.RegisterComponent(_shipCounterView);
 
             builder.RegisterInstance(_gameSessionSettings);
 
