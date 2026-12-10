@@ -25,6 +25,7 @@ namespace Core.Ship
         private IWaitingZonesController _waitingZones;
         private IGameSessionHandler _gameSession;
         private IAdsService _ads;
+        private IInputLockService _inputLock;
 
         private List<Ship> _activeShips =  new List<Ship>();
         private int _remainingParkingShips;
@@ -37,6 +38,12 @@ namespace Core.Ship
         public int ShipsInBattle => _activeShips?.Count ?? 0;
 
         public event Action<int, int> BattleShipsChanged;
+
+        public event Action<Ship> ShipClicked;
+
+        public event Action<Ship> ShipSentToBattle;
+
+        public event Action<Ship> ShipEnteredWaiting;
 
         public bool HasShipsOnParking
         {
@@ -59,7 +66,7 @@ namespace Core.Ship
         public void Construct(ShipsPuzzle shipsPuzzle, ShipParkingMover shipParkingMover,
             BattleShipMover shipBattleMover, EnemyMap enemyMap, EnemyCellConnector enemyCellConnector,
             IWaitingZonesController waitingZones, IGameSessionHandler gameSession, ShipShotFx shotFx,
-            IAdsService ads)
+            IAdsService ads, IInputLockService inputLock)
         {
             _shipsPuzzle = shipsPuzzle;
             _shipParkingMover =  shipParkingMover;
@@ -70,12 +77,16 @@ namespace Core.Ship
             _gameSession = gameSession;
             _shotFx = shotFx;
             _ads = ads;
+            _inputLock = inputLock;
 
             _shootProvider = new ShipShooterProvider(_enemyMap, _enemyCellConnector, _shotFx, OnShotResolved);
         }
         
         public void MouseClicked(Vector2 screenPosition)
         {
+            if (_inputLock != null && _inputLock.IsLocked)
+                return;
+
             if (_ads != null && _ads.IsShowing)
                 return;
 
@@ -88,6 +99,9 @@ namespace Core.Ship
                 {
                     if (_ships.TryGetValue(shipView, out var ship))
                     {
+                        if (ship != null && ship.IsOnParking)
+                            ShipClicked?.Invoke(ship);
+
                         if (ship != null && ship.IsOnParking && CanLeaveParking(ship)
                             && TryEnterBattle(ship))
                         {
@@ -113,6 +127,8 @@ namespace Core.Ship
             _waitingZones.ReleaseShip(ship.Transform);
             NotifyBattleShipsChanged();
             UpdateTimeAcceleration();
+
+            ShipSentToBattle?.Invoke(ship);
             return true;
         }
 
@@ -191,6 +207,8 @@ namespace Core.Ship
                 NotifyBattleShipsChanged();
                 UpdateTimeAcceleration();
             }
+
+            ShipEnteredWaiting?.Invoke(ship);
         }
 
         public bool TryGetShip(Transform shipTransform, out Ship ship)

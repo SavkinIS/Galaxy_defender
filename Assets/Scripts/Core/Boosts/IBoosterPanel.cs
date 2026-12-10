@@ -10,6 +10,7 @@ namespace Core.Boosts
 
         int GetCount(BoosterType type);
         int GetPrice(BoosterType type);
+        bool IsAvailable(BoosterType type);
         bool IsWaitingTarget(BoosterType type);
         bool CanClick(BoosterType type);
         void Click(BoosterType type);

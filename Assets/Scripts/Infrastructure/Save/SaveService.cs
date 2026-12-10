@@ -43,6 +43,9 @@ public class SaveService  : ISaveService
    }
    private void Migrate(SaveData data)
    {
+      if (data.Version < 3 && data.TutorialCompleted)
+         data.TutorialMask = (int)Galaxy.Infrastructure.Tutorial.TutorialBlock.All;
+
       if (data.Version < SaveData.CurrentVersion)
          data.Version = SaveData.CurrentVersion;
    }

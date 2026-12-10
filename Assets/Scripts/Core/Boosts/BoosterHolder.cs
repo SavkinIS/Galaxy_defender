@@ -5,6 +5,8 @@ using Core.Ship;
 using Core.Waiting;
 using Galaxy.Data.Infrastructure;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Levels;
+using Galaxy.Infrastructure.Tutorial;
 using UnityEngine;
 
 public class BoosterHolder : MonoBehaviour
@@ -20,12 +22,14 @@ public class BoosterHolder : MonoBehaviour
     public void Init(IShipsController ships, IWaitingZonesController waitingZones,
         EnemyMap enemyMap, GamePauseService pauseService,
         IBoosterInventoryService inventory, IBoosterPurchaseService purchase, BoosterCatalogSO catalog,
-        BoosterBuyPopup buyPopup = null)
+        BoosterBuyPopup buyPopup = null, IInputLockService inputLock = null,
+        ILevelProgressService progress = null, ITutorialProgress tutorialProgress = null)
     {
         SetBuyPopup(buyPopup);
 
-        var context = new BoosterContext(ships, waitingZones, enemyMap, pauseService, this);
-        _controller = new BoosterUsageController(catalog, purchase, context, inventory);
+        var context = new BoosterContext(ships, waitingZones, enemyMap, pauseService, this, inputLock);
+        _controller = new BoosterUsageController(catalog, purchase, context, inventory,
+            progress, tutorialProgress);
 
         BindPanel(_controller);
     }

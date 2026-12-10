@@ -31,6 +31,11 @@ namespace Core.Boosts
             return _purchase != null ? _purchase.GetPrice(type) : 0;
         }
 
+        public bool IsAvailable(BoosterType type)
+        {
+            return _purchase != null && _purchase.IsAvailable(type);
+        }
+
         public bool IsWaitingTarget(BoosterType type)
         {
             return false;

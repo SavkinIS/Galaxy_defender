@@ -40,7 +40,7 @@ namespace Core.Boosts
             if (ships == null)
                 yield break;
 
-            Context.PauseService?.Pause();
+            Context.PauseService?.Pause(this);
             ships.SuspendBattleCompletion(true);
 
             var targets = CollectTargets(ships);
@@ -60,7 +60,7 @@ namespace Core.Boosts
                 yield return null;
             }
 
-            Context.PauseService?.Resume();
+            Context.PauseService?.Resume(this);
             ships.SuspendBattleCompletion(false);
             ships.CheckBattleCompletion();
         }

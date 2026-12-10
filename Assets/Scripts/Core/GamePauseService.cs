@@ -1,17 +1,16 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Core
 {
-    /// <summary>
-    /// Single owner of <see cref="Time.timeScale"/>. Game speed (time acceleration) only reports
-    /// the desired scale here, so a pause can never be overwritten by the acceleration logic.
-    /// </summary>
     public sealed class GamePauseService
     {
+        private readonly HashSet<object> _owners = new HashSet<object>();
+
         private float _desiredTimeScale = 1f;
 
-        public bool IsPaused { get; private set; }
+        public bool IsPaused => _owners.Count > 0;
 
         public event Action<bool> PauseChanged;
 
@@ -25,22 +24,34 @@ namespace Core
             Time.timeScale = _desiredTimeScale;
         }
 
-        public void Pause()
+        public void Pause(object owner)
         {
-            if (IsPaused)
+            if (owner == null)
                 return;
 
-            IsPaused = true;
+            var wasPaused = IsPaused;
+
+            if (!_owners.Add(owner))
+                return;
+
+            if (wasPaused)
+                return;
+
             Time.timeScale = 0f;
             PauseChanged?.Invoke(true);
         }
 
-        public void Resume()
+        public void Resume(object owner)
         {
-            if (!IsPaused)
+            if (owner == null)
                 return;
 
-            IsPaused = false;
+            if (!_owners.Remove(owner))
+                return;
+
+            if (IsPaused)
+                return;
+
             Time.timeScale = _desiredTimeScale;
             PauseChanged?.Invoke(false);
         }
@@ -50,7 +61,9 @@ namespace Core
             if (!IsPaused)
                 return;
 
-            Resume();
+            _owners.Clear();
+            Time.timeScale = _desiredTimeScale;
+            PauseChanged?.Invoke(false);
         }
     }
 }

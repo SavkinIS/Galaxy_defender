@@ -9,6 +9,7 @@ using Galaxy.Game.Ship;
 using Galaxy.Infrastructure.Ads;
 using Galaxy.Infrastructure.Boosters;
 using Galaxy.Infrastructure.Levels;
+using Galaxy.Infrastructure.Tutorial;
 using UnityEngine;
 using VContainer.Unity;
 
@@ -41,6 +42,8 @@ namespace Galaxy.Game
         private readonly LevelCatalogSO _levelCatalog;
         private readonly GenerationSettingsCatalogSO _generationSettingsCatalog;
         private readonly IAdsService _ads;
+        private readonly IInputLockService _inputLock;
+        private readonly ITutorialProgress _tutorialProgress;
 
         private BoosterUsageController _boostersController;
         private int _currentLevel = 1;
@@ -59,7 +62,9 @@ namespace Galaxy.Game
             IEnemySelector enemySelector,
             LevelCatalogSO levelCatalog,
             GenerationSettingsCatalogSO generationSettingsCatalog,
-            IAdsService ads)
+            IAdsService ads,
+            IInputLockService inputLock,
+            ITutorialProgress tutorialProgress)
         {
             _shipsController = shipsController;
             _waitingZonesController = waitingZones;
@@ -84,6 +89,8 @@ namespace Galaxy.Game
             _levelCatalog = levelCatalog;
             _generationSettingsCatalog = generationSettingsCatalog;
             _ads = ads;
+            _inputLock = inputLock;
+            _tutorialProgress = tutorialProgress;
 
             Log.Info("GameEntryPoint initialized");
         }
@@ -191,7 +198,8 @@ namespace Galaxy.Game
                 return;
 
             _boosterHolder.Init(_shipsController, _waitingZonesController,
-                _enemyMap, _pauseService, _boosterInventory, _boosterPurchase, _boosterCatalog, _boosterBuyPopup);
+                _enemyMap, _pauseService, _boosterInventory, _boosterPurchase, _boosterCatalog, _boosterBuyPopup,
+                _inputLock, _progressService, _tutorialProgress);
 
             _boostersController = _boosterHolder.Controller;
             _boostersController?.RefreshAll();
@@ -246,6 +254,7 @@ namespace Galaxy.Game
         public void Dispose()
         {
             _ads?.CancelPending();
+            _inputLock?.UnlockAll();
             UnSubscribe();
             Log.Info("GameEntryPoint Dispose");
         }

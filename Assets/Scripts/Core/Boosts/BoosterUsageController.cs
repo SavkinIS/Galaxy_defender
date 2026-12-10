@@ -2,16 +2,12 @@ using System;
 using System.Collections.Generic;
 using Galaxy.Data.Infrastructure;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Levels;
+using Galaxy.Infrastructure.Tutorial;
 using UnityEngine;
 
 namespace Core.Boosts
 {
-    /// <summary>
-    /// Applies booster effects during a game session.
-    /// Stock lives in <see cref="IBoosterInventoryService"/>, purchase in
-    /// <see cref="IBoosterPurchaseService"/>; this class only owns target selection and
-    /// interaction with the current board, so it belongs to the scene scope.
-    /// </summary>
     public sealed class BoosterUsageController : IBoosterPanel, IDisposable
     {
         private readonly Dictionary<BoosterType, IBooster> _boosters =
@@ -20,13 +16,20 @@ namespace Core.Boosts
             new Dictionary<BoosterType, BoosterConfigSO>();
         private readonly IBoosterInventoryService _inventory;
         private readonly IBoosterPurchaseService _purchase;
+        private readonly BoosterContext _context;
+        private readonly ILevelProgressService _progress;
+        private readonly ITutorialProgress _tutorialProgress;
         private IBooster _active;
 
         public BoosterUsageController(BoosterCatalogSO catalog,
-            IBoosterPurchaseService purchase, BoosterContext context, IBoosterInventoryService inventory)
+            IBoosterPurchaseService purchase, BoosterContext context, IBoosterInventoryService inventory,
+            ILevelProgressService progress = null, ITutorialProgress tutorialProgress = null)
         {
             _purchase = purchase;
             _inventory = inventory;
+            _context = context;
+            _progress = progress;
+            _tutorialProgress = tutorialProgress;
 
             IReadOnlyList<BoosterConfigSO> configs = catalog != null ? catalog.Boosters : null;
 
@@ -36,6 +39,9 @@ namespace Core.Boosts
                 {
                     var config = configs[index];
                     if (config == null)
+                        continue;
+
+                    if (_progress != null && config.UnlockLevel > _progress.CurrentLevel)
                         continue;
 
                     var booster = BoosterFactory.Create(config, context);
@@ -54,7 +60,16 @@ namespace Core.Boosts
                     _boosters[config.Type] = booster;
 
                     if (_inventory != null && !_inventory.TryGet(config.Type, out _))
-                        _inventory.Set(config.Type, config.StartCount);
+                    {
+                        var alreadyGranted = _tutorialProgress != null
+                            && _tutorialProgress.IsBoosterGranted(config.Type);
+
+                        if (!alreadyGranted)
+                        {
+                            _inventory.Set(config.Type, config.StartCount);
+                            _tutorialProgress?.MarkBoosterGranted(config.Type);
+                        }
+                    }
                 }
             }
 
@@ -64,6 +79,7 @@ namespace Core.Boosts
 
         public event Action<BoosterType> StateChanged;
         public event Action<BoosterType> PurchaseRequested;
+        public event Action<BoosterType> Applied;
 
         public IReadOnlyCollection<BoosterType> Types => _boosters.Keys;
 
@@ -75,6 +91,11 @@ namespace Core.Boosts
         public int GetPrice(BoosterType type)
         {
             return _configs.TryGetValue(type, out var config) && config != null ? config.Price : 0;
+        }
+
+        public bool IsAvailable(BoosterType type)
+        {
+            return _boosters.ContainsKey(type);
         }
 
         public int GetMaxCount(BoosterType type)
@@ -103,6 +124,9 @@ namespace Core.Boosts
 
         public void Click(BoosterType type)
         {
+            if (_context?.InputLock != null && _context.InputLock.IsLocked)
+                return;
+
             if (!_boosters.TryGetValue(type, out var booster) || booster == null)
                 return;
 
@@ -147,6 +171,9 @@ namespace Core.Boosts
         {
             if (_active == null)
                 return false;
+
+            if (_context?.InputLock != null && _context.InputLock.IsLocked)
+                return true;
 
             if (_active.TryApplyAt(screenPosition) != BoosterTargetResult.Consumed)
                 return true;
@@ -195,6 +222,7 @@ namespace Core.Boosts
                 _inventory.TryConsume(type);
 
             Notify(type);
+            Applied?.Invoke(type);
         }
 
         private void Notify(BoosterType type)

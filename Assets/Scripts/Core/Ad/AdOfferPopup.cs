@@ -62,7 +62,7 @@ namespace Core.Ad
             GetPopupRoot().SetActive(true);
             gameObject.SetActive(true);
 
-            _pauseService?.Pause();
+            _pauseService?.Pause(this);
         }
 
         private void Awake()
@@ -83,7 +83,7 @@ namespace Core.Ad
                 _declineButton.onClick.RemoveListener(Decline);
 
             if (_isVisible)
-                _pauseService?.Resume();
+                _pauseService?.Resume(this);
         }
 
         private void Accept()
@@ -118,7 +118,7 @@ namespace Core.Ad
             GetPopupRoot().SetActive(false);
             gameObject.SetActive(false);
 
-            _pauseService?.Resume();
+            _pauseService?.Resume(this);
         }
 
         private GameObject GetPopupRoot()

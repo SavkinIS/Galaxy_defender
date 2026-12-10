@@ -78,6 +78,14 @@ namespace Core.Boosts
             if (_panel == null)
                 return;
 
+            if (!_panel.IsAvailable(_boosterType))
+            {
+                if (gameObject.activeSelf)
+                    gameObject.SetActive(false);
+
+                return;
+            }
+
             var count = _panel.GetCount(_boosterType);
             var hasStock = count > 0;
 

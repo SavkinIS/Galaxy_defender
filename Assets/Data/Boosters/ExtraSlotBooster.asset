@@ -15,5 +15,6 @@ MonoBehaviour:
   _price: 100
   _startCount: 3
   _maxCount: 20
+  _unlockLevel: 3
   _icon: {fileID: 21300000, guid: 9234a0088f6ea4e7aa78f2c4724c136c, type: 3}
   _slotsToAdd: 1

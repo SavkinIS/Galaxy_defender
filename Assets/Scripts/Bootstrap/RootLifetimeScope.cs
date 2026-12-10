@@ -12,6 +12,7 @@ using Galaxy.Infrastructure.Localization;
 using Galaxy.Infrastructure.Parallax;
 using Galaxy.Infrastructure.Platform;
 using Galaxy.Infrastructure.Routing;
+using Galaxy.Infrastructure.Tutorial;
 using UnityEngine;
 using UnityEngine.Audio;
 using VContainer;
@@ -37,6 +38,8 @@ public class RootLifetimeScope : LifetimeScope
             .DontDestroyOnLoad().Build();
 
         builder.Register<GamePauseService>(Lifetime.Singleton);
+        builder.Register<InputLockService>(Lifetime.Singleton).AsSelf().As<IInputLockService>();
+        builder.Register<TutorialProgress>(Lifetime.Singleton).AsSelf().As<ITutorialProgress>();
         builder.Register<SoftCurrencyService>(Lifetime.Singleton).As<ISoftCurrencyService>();
         builder.Register<GlobalRouter>(Lifetime.Singleton).As<IGlobalRouter>();
         builder.Register<FileSaveStorage>(Lifetime.Singleton).AsSelf().As<ISaveStorage>();

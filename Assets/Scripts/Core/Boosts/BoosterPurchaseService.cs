@@ -1,6 +1,7 @@
 using Core.Currency;
 using Galaxy.Data.Infrastructure;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Levels;
 
 namespace Core.Boosts
 {
@@ -9,14 +10,17 @@ namespace Core.Boosts
         private readonly BoosterCatalogSO _catalog;
         private readonly IBoosterInventoryService _inventory;
         private readonly ISoftCurrencyService _currency;
+        private readonly ILevelProgressService _progress;
 
         public BoosterPurchaseService(BoosterCatalogSO catalog,
             IBoosterInventoryService inventory,
-            ISoftCurrencyService currency)
+            ISoftCurrencyService currency,
+            ILevelProgressService progress)
         {
             _catalog = catalog;
             _inventory = inventory;
             _currency = currency;
+            _progress = progress;
         }
 
         public int GetPrice(BoosterType type)
@@ -34,9 +38,21 @@ namespace Core.Boosts
             return _inventory.Get(type);
         }
 
+        public bool IsAvailable(BoosterType type)
+        {
+            if (!TryGetConfig(type, out var config))
+                return false;
+
+            var level = _progress != null ? _progress.CurrentLevel : 1;
+            return config.UnlockLevel <= level;
+        }
+
         public bool CanPurchase(BoosterType type)
         {
             if (!TryGetConfig(type, out var config))
+                return false;
+
+            if (!IsAvailable(type))
                 return false;
 
             if (_inventory.Get(type) >= config.MaxCount)

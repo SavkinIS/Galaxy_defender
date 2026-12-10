@@ -20,8 +20,11 @@ namespace Core.Waiting
         private AdUnlockZoneOffer _unlockZoneOffer;
         private AdOverflowOffer _overflowOffer;
         private IAdsService _ads;
+        private IInputLockService _inputLock;
 
         public int Capacity => _totalSlots;
+
+        public int OccupiedCount => OccupiedShips.Count;
 
         public bool AreAllStarterZonesOccupied
         {
@@ -69,13 +72,15 @@ namespace Core.Waiting
             AdUnlockZoneOffer unlockZoneOffer,
             AdOverflowOffer overflowOffer,
             WaitingZonesHandler waitingZonesHandler,
-            IAdsService ads)
+            IAdsService ads,
+            IInputLockService inputLock)
         {
             var zoneViews = waitingZonesHandler.Zones;
             _gameSession = gameSession;
             _unlockZoneOffer = unlockZoneOffer;
             _overflowOffer = overflowOffer;
             _ads = ads;
+            _inputLock = inputLock;
             var zones = new List<WaitingZone>();
 
             int requestedSlots = puzzle.RequestedWaitingSlots > 0
@@ -110,6 +115,9 @@ namespace Core.Waiting
 
         public void MouseClicked(Vector2 screenPosition)
         {
+            if (_inputLock != null && _inputLock.IsLocked)
+                return;
+
             if (_ads != null && _ads.IsShowing)
                 return;
 
