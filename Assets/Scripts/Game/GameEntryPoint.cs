@@ -44,6 +44,7 @@ namespace Galaxy.Game
         private readonly IAdsService _ads;
         private readonly IInputLockService _inputLock;
         private readonly ITutorialProgress _tutorialProgress;
+        private readonly ITutorialService _tutorial;
 
         private BoosterUsageController _boostersController;
         private int _currentLevel = 1;
@@ -64,7 +65,8 @@ namespace Galaxy.Game
             GenerationSettingsCatalogSO generationSettingsCatalog,
             IAdsService ads,
             IInputLockService inputLock,
-            ITutorialProgress tutorialProgress)
+            ITutorialProgress tutorialProgress,
+            ITutorialService tutorial)
         {
             _shipsController = shipsController;
             _waitingZonesController = waitingZones;
@@ -91,6 +93,7 @@ namespace Galaxy.Game
             _ads = ads;
             _inputLock = inputLock;
             _tutorialProgress = tutorialProgress;
+            _tutorial = tutorial;
 
             Log.Info("GameEntryPoint initialized");
         }
@@ -107,7 +110,57 @@ namespace Galaxy.Game
             InitBoosters();
 
             Subscribe();
+
+            StartCoreTutorial();
+            StartBoosterTutorial();
+
             Log.Info("GameEntryPoint Started");
+        }
+
+        private void StartBoosterTutorial()
+        {
+            if (_tutorial == null || _boosterCatalog == null || _currentLevel <= 1)
+                return;
+
+            var configs = _boosterCatalog.Boosters;
+            if (configs == null)
+                return;
+
+            var candidate = TutorialBlock.None;
+
+            for (var index = 0; index < configs.Count; index++)
+            {
+                var config = configs[index];
+                if (config == null || config.UnlockLevel > _currentLevel)
+                    continue;
+
+                var block = BoosterTutorialMap.BlockFor(config.Type);
+                if (block == TutorialBlock.None)
+                    continue;
+
+                if (_tutorialProgress != null && _tutorialProgress.IsCompleted(block))
+                    continue;
+
+                if (config.UnlockLevel == _currentLevel)
+                {
+                    candidate = block;
+                    break;
+                }
+
+                if (candidate == TutorialBlock.None)
+                    candidate = block;
+            }
+
+            if (candidate != TutorialBlock.None)
+                _tutorial.TryStartBlock(candidate);
+        }
+
+        private void StartCoreTutorial()
+        {
+            if (_tutorial == null || _currentLevel != 1)
+                return;
+
+            _tutorial.TryStartBlock(TutorialBlock.Core);
         }
         
         private void ApplyLevel()
@@ -210,6 +263,8 @@ namespace Galaxy.Game
             _playerInput.MouseClicked -= OnMouseClicked;
             _sessionHandler.WaitingZoneOverflow -= OnWaitingZoneOverflow;
             _sessionHandler.BattleCompleted -= OnBattleCompleted;
+
+            _shipsController.ShipEnteredWaiting -= OnShipEnteredWaiting;
         }
 
         private void Subscribe()
@@ -217,6 +272,13 @@ namespace Galaxy.Game
             _playerInput.MouseClicked += OnMouseClicked;
             _sessionHandler.WaitingZoneOverflow += OnWaitingZoneOverflow;
             _sessionHandler.BattleCompleted += OnBattleCompleted;
+
+            _shipsController.ShipEnteredWaiting += OnShipEnteredWaiting;
+        }
+
+        private void OnShipEnteredWaiting(Core.Ship.Ship ship)
+        {
+            _tutorial?.TryStartBlock(TutorialBlock.WaitingZones);
         }
 
         private void OnMouseClicked(Vector2 screenPosition)
@@ -235,6 +297,8 @@ namespace Galaxy.Game
 
         private void OnBattleCompleted()
         {
+            _tutorial?.ReportAction(TutorialAction.BattleCompleted);
+
             var isFirstCompletion = _progressService.CompleteLevel(_currentLevel);
 
             if (isFirstCompletion)
@@ -253,6 +317,7 @@ namespace Galaxy.Game
 
         public void Dispose()
         {
+            _tutorial?.Cancel();
             _ads?.CancelPending();
             _inputLock?.UnlockAll();
             UnSubscribe();

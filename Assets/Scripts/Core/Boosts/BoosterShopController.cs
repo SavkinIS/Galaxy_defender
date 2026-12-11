@@ -1,6 +1,7 @@
 using System;
 using Galaxy.Data.Infrastructure;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Tutorial;
 
 namespace Core.Boosts
 {
@@ -8,11 +9,14 @@ namespace Core.Boosts
     {
         private readonly IBoosterPurchaseService _purchase;
         private readonly IBoosterInventoryService _inventory;
+        private readonly ITutorialProgress _tutorialProgress;
 
-        public BoosterShopController(IBoosterPurchaseService purchase, IBoosterInventoryService inventory)
+        public BoosterShopController(IBoosterPurchaseService purchase, IBoosterInventoryService inventory,
+            ITutorialProgress tutorialProgress = null)
         {
             _purchase = purchase;
             _inventory = inventory;
+            _tutorialProgress = tutorialProgress;
 
             if (_inventory != null)
                 _inventory.Changed += OnInventoryChanged;
@@ -33,7 +37,15 @@ namespace Core.Boosts
 
         public bool IsAvailable(BoosterType type)
         {
-            return _purchase != null && _purchase.IsAvailable(type);
+           if (_purchase == null || !_purchase.HasConfig(type))
+                return false;
+
+            var block = BoosterTutorialMap.BlockFor(type);
+
+            if (block == TutorialBlock.None)
+                return true;
+
+            return _tutorialProgress == null || _tutorialProgress.IsCompleted(block);
         }
 
         public bool IsWaitingTarget(BoosterType type)

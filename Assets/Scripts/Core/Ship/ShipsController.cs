@@ -245,7 +245,7 @@ namespace Core.Ship
             return true;
         }
 
-        public int RemoveParkingShipsByColor(int colorIndex)
+        public int RemoveShipsByColor(int colorIndex)
         {
             if (_ships == null)
                 return 0;
@@ -254,7 +254,10 @@ namespace Core.Ship
 
             foreach (var pair in _ships)
             {
-                if (pair.Key == null || pair.Value == null || !pair.Value.IsOnParking)
+                if (pair.Key == null || pair.Value == null)
+                    continue;
+
+                if (!pair.Value.IsNoEmpty)
                     continue;
 
                 var data = pair.Key.Data;
@@ -268,7 +271,17 @@ namespace Core.Ship
             {
                 var ship = _ships[view];
                 _ships.Remove(view);
-                ship.ForceRemoveFromParking();
+
+                _waitingZones.ReleaseShip(ship.Transform);
+                _activeShips.Remove(ship);
+
+                ship.ForceRemove();
+            }
+
+            if (removable.Count > 0)
+            {
+                NotifyBattleShipsChanged();
+                UpdateTimeAcceleration();
             }
 
             return removable.Count;
@@ -300,7 +313,6 @@ namespace Core.Ship
                     return false;
             }
 
-            // The last ship may still be fighting: the battle ends only after it leaves.
             return _activeShips.Count == 0;
         }
 

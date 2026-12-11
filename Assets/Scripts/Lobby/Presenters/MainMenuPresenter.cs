@@ -6,6 +6,7 @@ using Galaxy.Infrastructure.Boosters;
 using Galaxy.Infrastructure.Levels;
 using Galaxy.Infrastructure.Localization;
 using Galaxy.Infrastructure.Routing;
+using Galaxy.Infrastructure.Tutorial;
 using Galaxy.Lobby.Routing;
 using Galaxy.Lobby.Screens;
 using VContainer.Unity;
@@ -23,6 +24,7 @@ namespace Galaxy.Lobby.Presenters
         private readonly ILevelProgressService _progressService;
         private readonly ILocalizationService _localization;
         private readonly IAdsService _ads;
+        private readonly ITutorialProgress _tutorialProgress;
 
         public MainMenuPresenter(MainMenuScreen mainMenuScreen,
             LobbyStateMachine lobbyStateMachine, IGlobalRouter globalRouter,
@@ -31,7 +33,8 @@ namespace Galaxy.Lobby.Presenters
             IGameLaunchContext launchContext,
             ILevelProgressService progressService,
             ILocalizationService localization,
-            IAdsService ads)
+            IAdsService ads,
+            ITutorialProgress tutorialProgress)
         {
             _mainMenuScreen = mainMenuScreen;
             _lobbyStateMachine = lobbyStateMachine;
@@ -42,6 +45,7 @@ namespace Galaxy.Lobby.Presenters
             _progressService = progressService;
             _localization = localization;
             _ads = ads;
+            _tutorialProgress = tutorialProgress;
         }
 
         public void Initialize()
@@ -49,7 +53,7 @@ namespace Galaxy.Lobby.Presenters
             _mainMenuScreen.Initialize(ChangeToGame, OpenShop, OpenSetting);
          
             _mainMenuScreen.BoosterHolder?.InitShop(_boosterPurchase, _boosterInventory,
-                _mainMenuScreen.BoosterBuyPopup);
+                _mainMenuScreen.BoosterBuyPopup, _tutorialProgress);
 
             _progressService.LevelChanged += OnLevelChanged;
         }

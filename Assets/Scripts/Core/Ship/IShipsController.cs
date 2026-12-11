@@ -8,6 +8,9 @@ namespace Core.Ship
         int BattleSlots { get; }
         int ShipsInBattle { get; }
         event Action<int, int> BattleShipsChanged;
+        event Action<Ship> ShipClicked;
+        event Action<Ship> ShipSentToBattle;
+        event Action<Ship> ShipEnteredWaiting;
         bool HasShipsOnParking { get; }
         bool HasFreeBattleSlot { get; }
         bool HasPendingShots { get; }
@@ -23,7 +26,7 @@ namespace Core.Ship
         void CheckBattleCompletion();
         bool TryGetShip(Transform shipTransform, out Ship ship);
         bool TryForceEscape(ShipView shipView);
-        int RemoveParkingShipsByColor(int colorIndex);
+        int RemoveShipsByColor(int colorIndex);
         void MouseClicked(Vector2 screenPosition);
         void Initialize();
     }

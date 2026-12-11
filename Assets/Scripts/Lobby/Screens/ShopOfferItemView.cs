@@ -49,7 +49,7 @@ namespace Galaxy.Lobby.Screens
         }
 
         public void Bind(StoreOfferSO offer, string price, bool owned, bool canBuy,
-            BoosterCatalogSO boosterCatalog, Action<StoreOfferSO> onBuy)
+            BoosterCatalogSO boosterCatalog, Action<StoreOfferSO> onBuy, int currentLevel = int.MaxValue)
         {
             _offer = offer;
             _onBuy = onBuy;
@@ -97,10 +97,10 @@ namespace Galaxy.Lobby.Screens
             if (_grantNoAdsPanel != null)
                 _grantNoAdsPanel.gameObject.SetActive(offer.GrantNoAds);
 
-            RefreshBoosterRewards(offer, boosterCatalog);
+            RefreshBoosterRewards(offer, boosterCatalog, currentLevel);
         }
 
-        private void RefreshBoosterRewards(StoreOfferSO offer, BoosterCatalogSO boosterCatalog)
+        private void RefreshBoosterRewards(StoreOfferSO offer, BoosterCatalogSO boosterCatalog, int currentLevel)
         {
             HideTemplate();
 
@@ -113,22 +113,25 @@ namespace Galaxy.Lobby.Screens
                 if (reward.Count <= 0)
                     continue;
 
+                BoosterConfigSO config = null;
+                if (boosterCatalog != null && boosterCatalog.TryGet(reward.Type, out config))
+                {
+                    if (config.UnlockLevel > currentLevel)
+                        continue;
+                }
+
                 var view = GetOrCreateReward(rewardIndex);
                 
                 if (view == null)
                     continue;
 
-                Sprite icon = null;
-                if (boosterCatalog != null && boosterCatalog.TryGet(reward.Type, out var config))
-                    icon = config.Icon;
+                var icon = config != null ? config.Icon : null;
 
                 view.Bind(icon, reward.Count);
                 view.gameObject.SetActive(true);
                 
                 rewardIndex++;
             }
-            
-            
 
             for (var index = rewardIndex; index < _boosterRewards.Count; index++)
                 _boosterRewards[index].gameObject.SetActive(false);

@@ -38,6 +38,11 @@ namespace Core.Boosts
             return _inventory.Get(type);
         }
 
+        public bool HasConfig(BoosterType type)
+        {
+            return TryGetConfig(type, out _);
+        }
+
         public bool IsAvailable(BoosterType type)
         {
             if (!TryGetConfig(type, out var config))
@@ -51,10 +56,7 @@ namespace Core.Boosts
         {
             if (!TryGetConfig(type, out var config))
                 return false;
-
-            if (!IsAvailable(type))
-                return false;
-
+            
             if (_inventory.Get(type) >= config.MaxCount)
                 return false;
 

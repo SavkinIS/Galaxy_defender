@@ -70,6 +70,29 @@ namespace Core.Ship
             ReleaseParkingCells();
             _view.Hide();
         }
+        
+        public void ForceRemove()
+        {
+            if (!IsNoEmpty)
+                return;
+
+            if (_isOnParking)
+            {
+                ForceRemoveFromParking();
+                return;
+            }
+
+            _isOnParking = false;
+            IsVolleyFinished = true;
+
+            _view.StopWaitingRoutine();
+            _view.StopWaitingMovement();
+            _view.StopVolleyRoutine();
+            _view.StopBattleMovement();
+
+            _stateMachine.Dispose();
+            _view.Hide();
+        }
 
         public void ReleaseParkingCells()
         {

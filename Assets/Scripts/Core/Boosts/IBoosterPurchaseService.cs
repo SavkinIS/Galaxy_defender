@@ -10,6 +10,8 @@ namespace Core.Boosts
 
         int GetCount(BoosterType type);
 
+        bool HasConfig(BoosterType type);
+
         bool IsAvailable(BoosterType type);
 
         bool CanPurchase(BoosterType type);

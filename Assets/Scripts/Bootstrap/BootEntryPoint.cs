@@ -20,7 +20,9 @@ namespace Galaxy.Bootstrap
     
         public void Start()
         {
-            _saveServce.Load();
+            SaveData data = _saveServce.GetSaveData();
+            Log.Info($"[Boot] Save ready. Level {data.Level}, soft {data.SoftValue}");
+
             _platformService.Ready += ChangeScene;
             
             if (_platformService.IsReady)

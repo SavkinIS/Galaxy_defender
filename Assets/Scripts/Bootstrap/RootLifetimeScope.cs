@@ -21,6 +21,7 @@ using VContainer.Unity;
 public class RootLifetimeScope : LifetimeScope
 {
     [SerializeField] private LoadingCurtain _loadingCurtain;
+    [SerializeField] private TutorialOverlay _tutorialOverlay;
     [SerializeField] private BoosterCatalogSO _boosterCatalog;
     [SerializeField] private StoreCatalogSO _storeCatalog;
     [SerializeField] private ParallaxViewHolder _parallaxViewHolder;
@@ -53,6 +54,7 @@ public class RootLifetimeScope : LifetimeScope
         RegisterAudio(builder);
         RegisterLocalization(builder);
         RegisterLevels(builder);
+        RegisterTutorial(builder);
 
         builder.Register<BoosterPurchaseService>(Lifetime.Singleton).AsSelf().As<IBoosterPurchaseService>();
 
@@ -69,6 +71,11 @@ public class RootLifetimeScope : LifetimeScope
         builder.RegisterBuildCallback(container =>
         {
             container.Resolve<LoadingCurtain>();
+
+            if (_tutorialOverlay != null)
+                container.Resolve<TutorialOverlay>();
+
+            container.Resolve<TutorialTargetRegistry>();
 
             if (_parallaxViewHolder != null)
                 container.Resolve<ParallaxViewHolder>();
@@ -186,6 +193,25 @@ public class RootLifetimeScope : LifetimeScope
 
         builder.RegisterInstance(table);
         builder.Register<LocalizationService>(Lifetime.Singleton).AsSelf().As<ILocalizationService>();
+    }
+
+    private void RegisterTutorial(IContainerBuilder builder)
+    {
+        builder.Register<TutorialService>(Lifetime.Singleton).AsSelf().As<ITutorialService>();
+        builder.Register<TutorialTargetRegistry>(Lifetime.Singleton)
+            .AsSelf()
+            .As<ITutorialTargetRegistry>();
+
+        if (_tutorialOverlay == null)
+        {
+            Log.Error("[RootLifetimeScope] TutorialOverlay prefab is missing. Assign " +
+                      "Assets/Prefabs/Tutorial/TutorialOverlay.prefab in the inspector");
+            return;
+        }
+
+        builder.RegisterComponentInNewPrefab(_tutorialOverlay, Lifetime.Singleton)
+            .DontDestroyOnLoad()
+            .Build();
     }
 
     private void RegisterLevels(IContainerBuilder builder)

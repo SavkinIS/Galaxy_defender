@@ -2,6 +2,7 @@ using System;
 using Core.Boosts;
 using Core.Currency;
 using Core.Store;
+using Galaxy.Infrastructure.Levels;
 using Galaxy.Lobby.Routing;
 using Galaxy.Lobby.Screens;
 using VContainer.Unity;
@@ -15,18 +16,21 @@ namespace Galaxy.Lobby.Presenters
         private readonly BoosterCatalogSO _catalog;
         private readonly ISoftCurrencyService _currency;
         private readonly IStorePurchaseService _store;
+        private readonly ILevelProgressService _progress;
 
         public ShopPresenter(ShopScreen screen,
             LobbyStateMachine lobbyStateMachine,
             BoosterCatalogSO catalog,
             ISoftCurrencyService currency,
-            IStorePurchaseService store)
+            IStorePurchaseService store,
+            ILevelProgressService progress)
         {
             _screen = screen;
             _lobbyStateMachine = lobbyStateMachine;
             _catalog = catalog;
             _currency = currency;
             _store = store;
+            _progress = progress;
         }
 
         public void Initialize()
@@ -82,6 +86,7 @@ namespace Galaxy.Lobby.Presenters
         private void RefreshOfferCards()
         {
             var cards = _screen.Offers;
+            var currentLevel = _progress != null ? _progress.CurrentLevel : 1;
 
             for (var index = 0; index < cards.Count; index++)
             {
@@ -91,7 +96,7 @@ namespace Galaxy.Lobby.Presenters
 
                 if (!_store.TryGetOffer(card.ProductId, out var offer))
                 {
-                    card.Bind(null, string.Empty, false, false, _catalog, OnOfferRequested);
+                    card.Bind(null, string.Empty, false, false, _catalog, OnOfferRequested, currentLevel);
                     continue;
                 }
 
@@ -100,7 +105,7 @@ namespace Galaxy.Lobby.Presenters
                 bool owned = _store.IsOwned(offer);
                 bool canBuy = _store.IsReady && !owned;
 
-                card.Bind(offer, price, owned, canBuy, _catalog, OnOfferRequested);
+                card.Bind(offer, price, owned, canBuy, _catalog, OnOfferRequested, currentLevel);
             }
         }
 

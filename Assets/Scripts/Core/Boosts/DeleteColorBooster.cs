@@ -39,7 +39,7 @@ namespace Core.Boosts
             if (Context.EnemyMap.DestroyColor(colorIndex) == 0)
                 return BoosterTargetResult.Ignored;
 
-            Context.Ships?.RemoveParkingShipsByColor(colorIndex);
+            Context.Ships?.RemoveShipsByColor(colorIndex);
             Context.Ships?.CheckBattleCompletion();
 
             return BoosterTargetResult.Consumed;

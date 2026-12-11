@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Galaxy.Infrastructure.Platform;
 
 namespace Galaxy.Infrastructure.Localization
@@ -7,6 +8,9 @@ namespace Galaxy.Infrastructure.Localization
     {
         private readonly ISaveService _saveService;
         private readonly LocalizationTableSO _table;
+#if UNITY_EDITOR
+        private readonly HashSet<string> _reportedMissingKeys = new();
+#endif
 
         public Language Current { get; private set; }
 
@@ -18,7 +22,7 @@ namespace Galaxy.Infrastructure.Localization
             _saveService = saveService;
             _table = table;
 
-            SaveData data = _saveService.GetSaveData();
+            SaveData data = _saveService?.GetSaveData() ?? new SaveData();
 
             Current = LanguageExtensions.TryParse(data.Language, out Language saved)
                 ? saved
@@ -50,6 +54,10 @@ namespace Galaxy.Infrastructure.Localization
             if (_table != null && _table.TryGet(key, Current, out string value))
                 return value;
 
+#if UNITY_EDITOR
+            if (_reportedMissingKeys.Add(key))
+                Log.Warn($"[Localization] Missing key '{key}' for language {Current}. Key will be shown as is.");
+#endif
             return key;
         }
     }

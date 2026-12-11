@@ -35,14 +35,14 @@ public class BoosterHolder : MonoBehaviour
     }
     
     public void InitShop(IBoosterPurchaseService purchase, IBoosterInventoryService inventory,
-        BoosterBuyPopup buyPopup = null)
+        BoosterBuyPopup buyPopup = null, ITutorialProgress tutorialProgress = null)
     {
         SetBuyPopup(buyPopup);
 
         UnbindPanel();
 
         _controller = null;
-        BindPanel(new BoosterShopController(purchase, inventory));
+        BindPanel(new BoosterShopController(purchase, inventory, tutorialProgress));
     }
 
     public void SetBuyPopup(BoosterBuyPopup buyPopup)

@@ -85,6 +85,9 @@ namespace Core.Boosts
 
                 return;
             }
+            
+            if (!gameObject.activeSelf)
+                gameObject.SetActive(true);
 
             var count = _panel.GetCount(_boosterType);
             var hasStock = count > 0;

@@ -2,12 +2,14 @@ using System;
 
 public class SaveService  : ISaveService
 {
-   private SaveData _saveData;
+   private SaveData _saveData = new SaveData();
    private readonly ISaveStorage _fileSaveStorage;
 
    public SaveService(ISaveStorage  fileSaveStorage)
    {
       _fileSaveStorage = fileSaveStorage;
+
+      Load();
    }
    
    public SaveData GetSaveData()

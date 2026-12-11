@@ -49,6 +49,7 @@ MonoBehaviour:
   autoRun: 1
   autoInjectGameObjects: []
   _loadingCurtain: {fileID: 1870594303977629252, guid: d145d531901dc403daabe6413438896f, type: 3}
+  _tutorialOverlay: {fileID: 1000000000000007, guid: 3c7d5e9f1a2b4c3d5e6f7a8b9c0d1e2f, type: 3}
   _boosterCatalog: {fileID: 11400000, guid: 2ff066b8f25ab44d098f9cea076a61d6, type: 2}
   _storeCatalog: {fileID: 11400000, guid: 3ab7c02c1507648ce81bfe70f532b72c, type: 2}
   _parallaxViewHolder: {fileID: 4635440378809199979, guid: a421a71c6c4534e1d88085c9e62aacda, type: 3}

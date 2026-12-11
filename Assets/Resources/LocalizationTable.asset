@@ -12,4 +12,64 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc19d9080cade4096b7277b2853c9233, type: 3}
   m_Name: LocalizationTable
   m_EditorClassIdentifier: 
-  _entries: []
+  _entries:
+  - Key: tutorial.core.intro
+    Ru: "Корабли стоят на парковке. Их нужно отправить в бой."
+    En: "Ships are parked below. Send them into battle one by one."
+    Tr: "Gemiler otoparkta duruyor. Onları savaşa gönder."
+  - Key: tutorial.core.tap_ship
+    Ru: "Нажми на корабль, у которого свободен путь к краю."
+    En: "Tap a ship that has a clear path to the edge."
+    Tr: "Kenara giden yolu açık olan bir gemiye dokun."
+  - Key: tutorial.core.exit
+    Ru: "Отправить можно только корабль, у которого путь к краю свободен."
+    En: "Only a ship with a clear path to the edge can leave."
+    Tr: "Sadece kenara giden yolu açık olan gemi çıkabilir."
+  - Key: tutorial.core.send
+    Ru: "Отправь корабль в бой."
+    En: "Send the ship into battle."
+    Tr: "Gemiyi savaşa gönder."
+  - Key: tutorial.core.target
+    Ru: "Корабль стреляет в ближайший к краю блок своего цвета."
+    En: "A ship shoots the nearest block of its own colour."
+    Tr: "Gemi, kendi rengindeki en yakın bloğa ateş eder."
+  - Key: tutorial.core.blocked
+    Ru: "Если ближайший блок другого цвета — стрелять нельзя. Сначала убери передний."
+    En: "If the nearest block has another colour, the ship cannot shoot. Clear it first."
+    Tr: "En yakın blok farklı renkteyse gemi ateş edemez. Önce onu temizle."
+  - Key: tutorial.core.slots
+    Ru: "Одновременно в бою не больше пяти кораблей."
+    En: "No more than five ships fight at the same time."
+    Tr: "Aynı anda en fazla beş gemi savaşır."
+  - Key: tutorial.core.win
+    Ru: "Уничтожь все блоки, чтобы победить."
+    En: "Destroy all blocks to win."
+    Tr: "Kazanmak için tüm blokları yok et."
+  - Key: tutorial.waiting.appear
+    Ru: "Корабль без цели ждёт в зоне ожидания."
+    En: "A ship with no target waits in the waiting zone."
+    Tr: "Hedefi olmayan gemi bekleme alanında bekler."
+  - Key: tutorial.waiting.limit
+    Ru: "Зоны ожидания ограничены. Если мест нет — поражение."
+    En: "Waiting zones are limited. If there is no room, you lose."
+    Tr: "Bekleme alanları sınırlıdır. Yer yoksa kaybedersin."
+  - Key: tutorial.waiting.unlock
+    Ru: "Закрытую зону можно открыть за рекламу."
+    En: "A locked zone can be opened by watching an ad."
+    Tr: "Kilitli alan reklam izleyerek açılabilir."
+  - Key: tutorial.booster.delete_color
+    Ru: "Выбери цвет — исчезнут все блоки этого цвета и корабли этого цвета."
+    En: "Pick a colour — all blocks and ships of that colour disappear."
+    Tr: "Bir renk seç — o renkteki tüm bloklar ve gemiler kaybolur."
+  - Key: tutorial.booster.extra_slot
+    Ru: "Больше мест в бою: стреляют одновременно больше кораблей."
+    En: "More battle slots: more ships shoot at the same time."
+    Tr: "Daha fazla savaş yeri: aynı anda daha çok gemi ateş eder."
+  - Key: tutorial.booster.escape
+    Ru: "Отправь корабль в бой, даже если выход закрыт или мест нет."
+    En: "Send a ship into battle even if the exit is blocked or there is no room."
+    Tr: "Çıkış kapalı veya yer yoksa bile gemiyi savaşa gönder."
+  - Key: tutorial.booster.volley
+    Ru: "Все корабли из зон ожидания стреляют разом, даже по закрытым блокам."
+    En: "All waiting ships fire at once, even at blocked blocks."
+    Tr: "Bekleyen tüm gemiler aynı anda ateş eder."
