@@ -22,7 +22,6 @@ namespace Galaxy.Lobby.Presenters
         private readonly IBoosterInventoryService _boosterInventory;
         private readonly IGameLaunchContext _launchContext;
         private readonly ILevelProgressService _progressService;
-        private readonly ILocalizationService _localization;
         private readonly IAdsService _ads;
         private readonly ITutorialProgress _tutorialProgress;
 
@@ -32,7 +31,6 @@ namespace Galaxy.Lobby.Presenters
             IBoosterInventoryService boosterInventory,
             IGameLaunchContext launchContext,
             ILevelProgressService progressService,
-            ILocalizationService localization,
             IAdsService ads,
             ITutorialProgress tutorialProgress)
         {
@@ -43,7 +41,6 @@ namespace Galaxy.Lobby.Presenters
             _boosterInventory = boosterInventory;
             _launchContext = launchContext;
             _progressService = progressService;
-            _localization = localization;
             _ads = ads;
             _tutorialProgress = tutorialProgress;
         }
@@ -56,12 +53,17 @@ namespace Galaxy.Lobby.Presenters
                 _mainMenuScreen.BoosterBuyPopup, _tutorialProgress);
 
             _progressService.LevelChanged += OnLevelChanged;
+            LocalizationService.Changed += OnLanguageChanged;
         }
 
         public void Dispose()
         {
             _progressService.LevelChanged -= OnLevelChanged;
+            LocalizationService.Changed -= OnLanguageChanged;
         }
+
+        private void OnLanguageChanged(Language language)
+            => RefreshLevelInfo();
 
         public void Activate()
         {
@@ -83,9 +85,8 @@ namespace Galaxy.Lobby.Presenters
             int level = _progressService.CurrentLevel;
             LevelProfile profile = LevelBandResolver.Resolve(level);
 
-            string levelFormat = LocalizedOr("menu.level.format", "Уровень {0}");
-            string levelLabel = string.Format(levelFormat, level);
-            string difficultyLabel = LocalizedOr(DifficultyKey(profile.Band), DifficultyFallback(profile.Band));
+            string levelLabel = LocalizationService.Format(LocalizationKeys.Menu.LevelFormat, level);
+            string difficultyLabel = LocalizationService.Get(DifficultyKey(profile.Band));
 
             _mainMenuScreen.SetLevelInfo(levelLabel, difficultyLabel, profile.Band);
         }
@@ -95,33 +96,14 @@ namespace Galaxy.Lobby.Presenters
             switch (band)
             {
                 case LevelBand.Hard:
-                    return "difficulty.hard";
+                    return LocalizationKeys.Difficulty.Hard;
                 case LevelBand.VeryHard:
-                    return "difficulty.veryhard";
+                    return LocalizationKeys.Difficulty.VeryHard;
                 default:
-                    return "difficulty.normal";
+                    return LocalizationKeys.Difficulty.Normal;
             }
         }
 
-        private static string DifficultyFallback(LevelBand band)
-        {
-            switch (band)
-            {
-                case LevelBand.Hard:
-                    return "Сложно";
-                case LevelBand.VeryHard:
-                    return "Очень сложно";
-                default:
-                    return "Нормально";
-            }
-        }
-
-        private string LocalizedOr(string key, string fallback)
-        {
-            string value = _localization?.Get(key);
-            return string.IsNullOrEmpty(value) || value == key ? fallback : value;
-        }
-        
         private void ChangeToGame()
         {
             _launchContext.SetLevel(_progressService.CurrentLevel);

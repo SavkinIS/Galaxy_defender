@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Core.Boosts;
 using Core.Store;
+using Galaxy.Infrastructure.Localization;
 using Galaxy.Lobby.Screens.Shop;
 using TMPro;
 using UnityEngine;
@@ -76,7 +77,7 @@ namespace Galaxy.Lobby.Screens
             {
                 if (_panel == PanelType.Packs)
                 {
-                    _titleText.text = offer.Title;
+                    _titleText.text = LocalizationService.Get(offer.Title);
                 }
                 else
                 {

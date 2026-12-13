@@ -1,6 +1,7 @@
 using System;
 using Core.Currency;
 using Galaxy.Infrastructure.Ads;
+using Galaxy.Infrastructure.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,7 +13,6 @@ namespace Core.Ad
     {
         [SerializeField] private GameObject _popupRoot;
         [SerializeField] private TMP_Text _rewardText;
-        [SerializeField] private string _rewardFormat = "Награда: {0}";
         [SerializeField] private Button _finishButton;
         [SerializeField] private Button _doubleButton;
 
@@ -130,7 +130,7 @@ namespace Core.Ad
             _rewardText.gameObject.SetActive(true);
 
             int shownReward = _isDoubled ? _reward * 2 : _reward;
-            _rewardText.text = string.Format(_rewardFormat, shownReward);
+            _rewardText.text = LocalizationService.Format(LocalizationKeys.Popup.WinReward, shownReward);
         }
 
         private void RefreshDoubleButton()

@@ -28,7 +28,6 @@ namespace Galaxy.Infrastructure.Tutorial
         [SerializeField] private float _hintPulseScale = 1.25f;
 
         private ITutorialService _tutorial;
-        private ILocalizationService _localization;
         private ITutorialTargetRegistry _targets;
 
         private TutorialStep _currentStep;
@@ -38,11 +37,9 @@ namespace Galaxy.Infrastructure.Tutorial
         private Coroutine _fadeCoroutine;
 
         [Inject]
-        public void Construct(ITutorialService tutorial, ILocalizationService localization,
-            ITutorialTargetRegistry targets)
+        public void Construct(ITutorialService tutorial, ITutorialTargetRegistry targets)
         {
             _tutorial = tutorial;
-            _localization = localization;
             _targets = targets;
         }
 
@@ -206,23 +203,14 @@ namespace Galaxy.Infrastructure.Tutorial
             Hide();
         }
 
-        /// <summary>
-        /// Контейнер текста: назначенный в инспекторе, а если поле пустое — сам TMP-объект.
-        /// Так подсказка скрывается и без отдельной привязки в префабе.
-        /// </summary>
         private GameObject TextHolder =>
             _textHolder != null ? _textHolder : (_text != null ? _text.gameObject : null);
 
         private string Resolve(TutorialStep step)
         {
-            if (_localization == null || string.IsNullOrEmpty(step.TextKey))
-                return step.Fallback;
-
-            var text = _localization.Get(step.TextKey);
-
-            return string.IsNullOrEmpty(text) || text == step.TextKey
+            return string.IsNullOrEmpty(step.TextKey)
                 ? step.Fallback
-                : text;
+                : LocalizationService.Get(step.TextKey);
         }
 
         private void PlaceArrow(TutorialTargetId id)
@@ -265,10 +253,7 @@ namespace Galaxy.Infrastructure.Tutorial
 
             _fadeCoroutine = StartCoroutine(FadeIn(_currentStep));
         }
-
-        /// <summary>
-        /// Затемнение проявляется первым, окно с текстом — только после его завершения.
-        /// </summary>
+        
         private IEnumerator FadeIn(TutorialStep step)
         {
             _canvasGroup.alpha = 0f;
@@ -297,10 +282,7 @@ namespace Galaxy.Infrastructure.Tutorial
 
             RevealPopup();
         }
-
-        /// <summary>
-        /// Включает окно шага. Для шагов-действий остаётся только стрелка.
-        /// </summary>
+        
         private void RevealPopup()
         {
             if (_currentStep == null || _currentStep.Kind != TutorialStepKind.Info)

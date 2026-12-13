@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using VContainer;
 
 namespace Galaxy.Infrastructure.Localization
 {
@@ -9,33 +8,31 @@ namespace Galaxy.Infrastructure.Localization
         [SerializeField] private TMP_Text _target;
         [SerializeField] private string _key;
 
-        private ILocalizationService _localization;
-
-        [Inject]
-        public void Construct(ILocalizationService localization)
+        private void Awake()
         {
-            _localization = localization;
+            if (_target == null)
+                _target = GetComponent<TMP_Text>();
+        }
 
-            if (_localization != null)
-                _localization.Changed += OnLanguageChanged;
-
+        private void OnEnable()
+        {
+            LocalizationService.Changed += OnLanguageChanged;
             Refresh();
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
-            if (_localization != null)
-                _localization.Changed -= OnLanguageChanged;
+            LocalizationService.Changed -= OnLanguageChanged;
         }
 
         private void OnLanguageChanged(Language language) => Refresh();
 
         private void Refresh()
         {
-            if (_target == null || _localization == null)
+            if (_target == null)
                 return;
 
-            _target.text = _localization.Get(_key);
+            _target.text = LocalizationService.Get(_key);
         }
     }
 }

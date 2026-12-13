@@ -14386,7 +14386,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _popupRoot: {fileID: 0}
   _rewardText: {fileID: 1894440518}
-  _rewardFormat: "\u041D\u0430\u0433\u0440\u0430\u0434\u0430: {0}"
   _finishButton: {fileID: 1059136802}
   _doubleButton: {fileID: 980716771}
 --- !u!114 &860719384
@@ -17434,6 +17433,7 @@ GameObject:
   - component: {fileID: 1043545674}
   - component: {fileID: 1043545676}
   - component: {fileID: 1043545675}
+  - component: {fileID: 1043545677}
   m_Layer: 0
   m_Name: Text (TMP) (1)
   m_TagString: Untagged
@@ -17557,6 +17557,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1043545673}
   m_CullTransparentMesh: 1
+--- !u!114 &1043545677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043545673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d110bf760a7249d6a2f7b1716292d0e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _target: {fileID: 1043545675}
+  _key: game.ships.count
 --- !u!1 &1044067486
 GameObject:
   m_ObjectHideFlags: 0

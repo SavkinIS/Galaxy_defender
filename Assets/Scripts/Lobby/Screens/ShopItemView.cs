@@ -1,6 +1,7 @@
 using System;
 using Core.Boosts;
 using Galaxy.Data.Infrastructure;
+using Galaxy.Infrastructure.Localization;
 using Galaxy.Lobby.Screens.Shop;
 using TMPro;
 using UnityEngine;
@@ -53,7 +54,12 @@ namespace Galaxy.Lobby.Screens
                 _icon.sprite = config != null ? config.Icon : null;
 
             if (_nameText != null)
-                _nameText.text = config != null ? config.name : _type.ToString();
+            {
+                string nameKey = NameKey(_type);
+                _nameText.text = string.IsNullOrEmpty(nameKey)
+                    ? (config != null ? config.name : _type.ToString())
+                    : LocalizationService.Get(nameKey);
+            }
 
             if (_countText != null)
                 _countText.text = config != null ? $"{count}/{maxCount}" : string.Empty;
@@ -66,6 +72,18 @@ namespace Galaxy.Lobby.Screens
 
             if (_canvasGroup != null)
                 _canvasGroup.alpha = config != null ? 1f : 0.4f;
+        }
+
+        private static string NameKey(BoosterType type)
+        {
+            switch (type)
+            {
+                case BoosterType.EscapeSelected: return LocalizationKeys.Shop.BoosterEscape;
+                case BoosterType.DeleteColor: return LocalizationKeys.Shop.BoosterDeleteColor;
+                case BoosterType.ExtraSlot: return LocalizationKeys.Shop.BoosterExtraSlot;
+                case BoosterType.Volley: return LocalizationKeys.Shop.BoosterVolley;
+                default: return string.Empty;
+            }
         }
 
         private void HandleBuy()

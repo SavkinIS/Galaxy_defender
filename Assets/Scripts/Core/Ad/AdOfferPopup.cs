@@ -1,6 +1,6 @@
 using System;
-using Core;
 using Galaxy.Infrastructure.Ads;
+using Galaxy.Infrastructure.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -126,16 +126,16 @@ namespace Core.Ad
             return _popupRoot != null ? _popupRoot : gameObject;
         }
 
-        private static string GetMessage(AdRequestType type)
+        private string GetMessage(AdRequestType type)
         {
             switch (type)
             {
                 case AdRequestType.UnlockZone:
-                    return "Посмотреть рекламу, чтобы разблокировать зону ожидания?";
+                    return LocalizationService.Get(LocalizationKeys.Ad.OfferUnlockZone);
                 case AdRequestType.Overflow:
-                    return "Зоны ожидания переполнены. Посмотреть рекламу, чтобы открыть дополнительное место?";
+                    return LocalizationService.Get(LocalizationKeys.Ad.OfferOverflow);
                 default:
-                    return "Посмотреть рекламу?";
+                    return LocalizationService.Get(LocalizationKeys.Ad.OfferDefault);
             }
         }
     }

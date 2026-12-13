@@ -16,7 +16,7 @@ MonoBehaviour:
   _repeatable: 1
   _panel: 0
   _tier: 0
-  _title: Offer
+  _title: shop.offer.soft
   _description: 
   _icon: {fileID: 21300000, guid: efe13117fb1874d458490f96b5668751, type: 3}
   _badge: 

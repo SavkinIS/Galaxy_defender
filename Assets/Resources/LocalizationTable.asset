@@ -14,62 +14,206 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _entries:
   - Key: tutorial.core.intro
-    Ru: "Корабли стоят на парковке. Их нужно отправить в бой."
-    En: "Ships are parked below. Send them into battle one by one."
-    Tr: "Gemiler otoparkta duruyor. Onları savaşa gönder."
+    Ru: "\u041A\u043E\u0440\u0430\u0431\u043B\u0438 \u0441\u0442\u043E\u044F\u0442
+      \u043D\u0430 \u043F\u0430\u0440\u043A\u043E\u0432\u043A\u0435. \u0418\u0445
+      \u043D\u0443\u0436\u043D\u043E \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C
+      \u0432 \u0431\u043E\u0439."
+    En: Ships are parked below. Send them into battle one by one.
+    Tr: "Gemiler otoparkta duruyor. Onlar\u0131 sava\u015Fa g\xF6nder."
   - Key: tutorial.core.tap_ship
-    Ru: "Нажми на корабль, у которого свободен путь к краю."
-    En: "Tap a ship that has a clear path to the edge."
-    Tr: "Kenara giden yolu açık olan bir gemiye dokun."
+    Ru: "\u041D\u0430\u0436\u043C\u0438 \u043D\u0430 \u043A\u043E\u0440\u0430\u0431\u043B\u044C,
+      \u0443 \u043A\u043E\u0442\u043E\u0440\u043E\u0433\u043E \u0441\u0432\u043E\u0431\u043E\u0434\u0435\u043D
+      \u043F\u0443\u0442\u044C \u043A \u043A\u0440\u0430\u044E."
+    En: Tap a ship that has a clear path to the edge.
+    Tr: "Kenara giden yolu a\xE7\u0131k olan bir gemiye dokun."
   - Key: tutorial.core.exit
-    Ru: "Отправить можно только корабль, у которого путь к краю свободен."
-    En: "Only a ship with a clear path to the edge can leave."
-    Tr: "Sadece kenara giden yolu açık olan gemi çıkabilir."
+    Ru: "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043C\u043E\u0436\u043D\u043E
+      \u0442\u043E\u043B\u044C\u043A\u043E \u043A\u043E\u0440\u0430\u0431\u043B\u044C,
+      \u0443 \u043A\u043E\u0442\u043E\u0440\u043E\u0433\u043E \u043F\u0443\u0442\u044C
+      \u043A \u043A\u0440\u0430\u044E \u0441\u0432\u043E\u0431\u043E\u0434\u0435\u043D."
+    En: Only a ship with a clear path to the edge can leave.
+    Tr: "Sadece kenara giden yolu a\xE7\u0131k olan gemi \xE7\u0131kabilir."
   - Key: tutorial.core.send
-    Ru: "Отправь корабль в бой."
-    En: "Send the ship into battle."
-    Tr: "Gemiyi savaşa gönder."
+    Ru: "\u041E\u0442\u043F\u0440\u0430\u0432\u044C \u043A\u043E\u0440\u0430\u0431\u043B\u044C
+      \u0432 \u0431\u043E\u0439."
+    En: Send the ship into battle.
+    Tr: "Gemiyi sava\u015Fa g\xF6nder."
   - Key: tutorial.core.target
-    Ru: "Корабль стреляет в ближайший к краю блок своего цвета."
-    En: "A ship shoots the nearest block of its own colour."
-    Tr: "Gemi, kendi rengindeki en yakın bloğa ateş eder."
+    Ru: "\u041A\u043E\u0440\u0430\u0431\u043B\u044C \u0441\u0442\u0440\u0435\u043B\u044F\u0435\u0442
+      \u0432 \u0431\u043B\u0438\u0436\u0430\u0439\u0448\u0438\u0439 \u043A \u043A\u0440\u0430\u044E
+      \u0431\u043B\u043E\u043A \u0441\u0432\u043E\u0435\u0433\u043E \u0446\u0432\u0435\u0442\u0430."
+    En: A ship shoots the nearest block of its own colour.
+    Tr: "Gemi, kendi rengindeki en yak\u0131n blo\u011Fa ate\u015F eder."
   - Key: tutorial.core.blocked
-    Ru: "Если ближайший блок другого цвета — стрелять нельзя. Сначала убери передний."
-    En: "If the nearest block has another colour, the ship cannot shoot. Clear it first."
-    Tr: "En yakın blok farklı renkteyse gemi ateş edemez. Önce onu temizle."
+    Ru: "\u0415\u0441\u043B\u0438 \u0431\u043B\u0438\u0436\u0430\u0439\u0448\u0438\u0439
+      \u0431\u043B\u043E\u043A \u0434\u0440\u0443\u0433\u043E\u0433\u043E \u0446\u0432\u0435\u0442\u0430
+      \u2014 \u0441\u0442\u0440\u0435\u043B\u044F\u0442\u044C \u043D\u0435\u043B\u044C\u0437\u044F.
+      \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0443\u0431\u0435\u0440\u0438 \u043F\u0435\u0440\u0435\u0434\u043D\u0438\u0439."
+    En: If the nearest block has another colour, the ship cannot shoot. Clear it
+      first.
+    Tr: "En yak\u0131n blok farkl\u0131 renkteyse gemi ate\u015F edemez. \xD6nce
+      onu temizle."
   - Key: tutorial.core.slots
-    Ru: "Одновременно в бою не больше пяти кораблей."
-    En: "No more than five ships fight at the same time."
-    Tr: "Aynı anda en fazla beş gemi savaşır."
+    Ru: "\u041E\u0434\u043D\u043E\u0432\u0440\u0435\u043C\u0435\u043D\u043D\u043E
+      \u0432 \u0431\u043E\u044E \u043D\u0435 \u0431\u043E\u043B\u044C\u0448\u0435
+      \u043F\u044F\u0442\u0438 \u043A\u043E\u0440\u0430\u0431\u043B\u0435\u0439."
+    En: No more than five ships fight at the same time.
+    Tr: "Ayn\u0131 anda en fazla be\u015F gemi sava\u015F\u0131r."
   - Key: tutorial.core.win
-    Ru: "Уничтожь все блоки, чтобы победить."
-    En: "Destroy all blocks to win."
-    Tr: "Kazanmak için tüm blokları yok et."
+    Ru: "\u0423\u043D\u0438\u0447\u0442\u043E\u0436\u044C \u0432\u0441\u0435 \u0431\u043B\u043E\u043A\u0438,
+      \u0447\u0442\u043E\u0431\u044B \u043F\u043E\u0431\u0435\u0434\u0438\u0442\u044C."
+    En: Destroy all blocks to win.
+    Tr: "Kazanmak i\xE7in t\xFCm bloklar\u0131 yok et."
   - Key: tutorial.waiting.appear
-    Ru: "Корабль без цели ждёт в зоне ожидания."
-    En: "A ship with no target waits in the waiting zone."
-    Tr: "Hedefi olmayan gemi bekleme alanında bekler."
+    Ru: "\u041A\u043E\u0440\u0430\u0431\u043B\u044C \u0431\u0435\u0437 \u0446\u0435\u043B\u0438
+      \u0436\u0434\u0451\u0442 \u0432 \u0437\u043E\u043D\u0435 \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F."
+    En: A ship with no target waits in the waiting zone.
+    Tr: "Hedefi olmayan gemi bekleme alan\u0131nda bekler."
   - Key: tutorial.waiting.limit
-    Ru: "Зоны ожидания ограничены. Если мест нет — поражение."
-    En: "Waiting zones are limited. If there is no room, you lose."
-    Tr: "Bekleme alanları sınırlıdır. Yer yoksa kaybedersin."
+    Ru: "\u0417\u043E\u043D\u044B \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F
+      \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u044B. \u0415\u0441\u043B\u0438
+      \u043C\u0435\u0441\u0442 \u043D\u0435\u0442 \u2014 \u043F\u043E\u0440\u0430\u0436\u0435\u043D\u0438\u0435."
+    En: Waiting zones are limited. If there is no room, you lose.
+    Tr: "Bekleme alanlar\u0131 s\u0131n\u0131rl\u0131d\u0131r. Yer yoksa kaybedersin."
   - Key: tutorial.waiting.unlock
-    Ru: "Закрытую зону можно открыть за рекламу."
-    En: "A locked zone can be opened by watching an ad."
-    Tr: "Kilitli alan reklam izleyerek açılabilir."
+    Ru: "\u0417\u0430\u043A\u0440\u044B\u0442\u0443\u044E \u0437\u043E\u043D\u0443
+      \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0437\u0430
+      \u0440\u0435\u043A\u043B\u0430\u043C\u0443."
+    En: A locked zone can be opened by watching an ad.
+    Tr: "Kilitli alan reklam izleyerek a\xE7\u0131labilir."
   - Key: tutorial.booster.delete_color
-    Ru: "Выбери цвет — исчезнут все блоки этого цвета и корабли этого цвета."
-    En: "Pick a colour — all blocks and ships of that colour disappear."
-    Tr: "Bir renk seç — o renkteki tüm bloklar ve gemiler kaybolur."
+    Ru: "\u0412\u044B\u0431\u0435\u0440\u0438 \u0446\u0432\u0435\u0442 \u2014 \u0438\u0441\u0447\u0435\u0437\u043D\u0443\u0442
+      \u0432\u0441\u0435 \u0431\u043B\u043E\u043A\u0438 \u044D\u0442\u043E\u0433\u043E
+      \u0446\u0432\u0435\u0442\u0430 \u0438 \u043A\u043E\u0440\u0430\u0431\u043B\u0438
+      \u044D\u0442\u043E\u0433\u043E \u0446\u0432\u0435\u0442\u0430."
+    En: "Pick a colour \u2014 all blocks and ships of that colour disappear."
+    Tr: "Bir renk se\xE7 \u2014 o renkteki t\xFCm bloklar ve gemiler kaybolur."
   - Key: tutorial.booster.extra_slot
-    Ru: "Больше мест в бою: стреляют одновременно больше кораблей."
-    En: "More battle slots: more ships shoot at the same time."
-    Tr: "Daha fazla savaş yeri: aynı anda daha çok gemi ateş eder."
+    Ru: "\u0411\u043E\u043B\u044C\u0448\u0435 \u043C\u0435\u0441\u0442 \u0432 \u0431\u043E\u044E:
+      \u0441\u0442\u0440\u0435\u043B\u044F\u044E\u0442 \u043E\u0434\u043D\u043E\u0432\u0440\u0435\u043C\u0435\u043D\u043D\u043E
+      \u0431\u043E\u043B\u044C\u0448\u0435 \u043A\u043E\u0440\u0430\u0431\u043B\u0435\u0439."
+    En: 'More battle slots: more ships shoot at the same time.'
+    Tr: "Daha fazla sava\u015F yeri: ayn\u0131 anda daha \xE7ok gemi ate\u015F eder."
   - Key: tutorial.booster.escape
-    Ru: "Отправь корабль в бой, даже если выход закрыт или мест нет."
-    En: "Send a ship into battle even if the exit is blocked or there is no room."
-    Tr: "Çıkış kapalı veya yer yoksa bile gemiyi savaşa gönder."
+    Ru: "\u041E\u0442\u043F\u0440\u0430\u0432\u044C \u043A\u043E\u0440\u0430\u0431\u043B\u044C
+      \u0432 \u0431\u043E\u0439, \u0434\u0430\u0436\u0435 \u0435\u0441\u043B\u0438
+      \u0432\u044B\u0445\u043E\u0434 \u0437\u0430\u043A\u0440\u044B\u0442 \u0438\u043B\u0438
+      \u043C\u0435\u0441\u0442 \u043D\u0435\u0442."
+    En: Send a ship into battle even if the exit is blocked or there is no room.
+    Tr: "\xC7\u0131k\u0131\u015F kapal\u0131 veya yer yoksa bile gemiyi sava\u015Fa
+      g\xF6nder."
   - Key: tutorial.booster.volley
-    Ru: "Все корабли из зон ожидания стреляют разом, даже по закрытым блокам."
-    En: "All waiting ships fire at once, even at blocked blocks."
-    Tr: "Bekleyen tüm gemiler aynı anda ateş eder."
+    Ru: "\u0412\u0441\u0435 \u043A\u043E\u0440\u0430\u0431\u043B\u0438 \u0438\u0437
+      \u0437\u043E\u043D \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F \u0441\u0442\u0440\u0435\u043B\u044F\u044E\u0442
+      \u0440\u0430\u0437\u043E\u043C, \u0434\u0430\u0436\u0435 \u043F\u043E \u0437\u0430\u043A\u0440\u044B\u0442\u044B\u043C
+      \u0431\u043B\u043E\u043A\u0430\u043C."
+    En: All waiting ships fire at once, even at blocked blocks.
+    Tr: "Bekleyen t\xFCm gemiler ayn\u0131 anda ate\u015F eder."
+  - Key: menu.level.format
+    Ru: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C {0}"
+    En: Level {0}
+    Tr: Seviye {0}
+  - Key: difficulty.normal
+    Ru: "\u041D\u043E\u0440\u043C\u0430\u043B\u044C\u043D\u043E"
+    En: Normal
+    Tr: Normal
+  - Key: difficulty.hard
+    Ru: "\u0421\u043B\u043E\u0436\u043D\u043E"
+    En: Hard
+    Tr: Zor
+  - Key: difficulty.veryhard
+    Ru: "\u041E\u0447\u0435\u043D\u044C \u0441\u043B\u043E\u0436\u043D\u043E"
+    En: Very hard
+    Tr: "\xC7ok zor"
+  - Key: ad.offer.unlock_zone
+    Ru: "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0440\u0435\u043A\u043B\u0430\u043C\u0443,
+      \u0447\u0442\u043E\u0431\u044B \u0440\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C
+      \u0437\u043E\u043D\u0443 \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F?"
+    En: Watch an ad to unlock a waiting zone?
+    Tr: "Bekleme alan\u0131n\u0131 a\xE7mak i\xE7in reklam izle?"
+  - Key: ad.offer.overflow
+    Ru: "\u0417\u043E\u043D\u044B \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F
+      \u043F\u0435\u0440\u0435\u043F\u043E\u043B\u043D\u0435\u043D\u044B. \u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C
+      \u0440\u0435\u043A\u043B\u0430\u043C\u0443, \u0447\u0442\u043E\u0431\u044B
+      \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0434\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0435
+      \u043C\u0435\u0441\u0442\u043E?"
+    En: Waiting zones are full. Watch an ad to open an extra slot?
+    Tr: "Bekleme alanlar\u0131 dolu. Ek yer a\xE7mak i\xE7in reklam izle?"
+  - Key: ad.offer.default
+    Ru: "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0440\u0435\u043A\u043B\u0430\u043C\u0443?"
+    En: Watch an ad?
+    Tr: Reklam izle?
+  - Key: popup.win.reward
+    Ru: "\u041D\u0430\u0433\u0440\u0430\u0434\u0430: {0}"
+    En: 'Reward: {0}'
+    Tr: "\xD6d\xFCl: {0}"
+  - Key: popup.win.double
+    Ru: "\u0423\u0434\u0432\u043E\u0438\u0442\u044C \u043D\u0430\u0433\u0440\u0430\u0434\u0443"
+    En: Double reward
+    Tr: "\xD6d\xFCl\xFC ikiye katla"
+  - Key: popup.gameover.title
+    Ru: "\u0418\u0433\u0440\u0430 \u043E\u043A\u043E\u043D\u0447\u0435\u043D\u0430"
+    En: Game over
+    Tr: Oyun bitti
+  - Key: waiting_zone.overflow
+    Ru: "\u0417\u043E\u043D\u0430 \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F
+      \u043F\u0435\u0440\u0435\u043F\u043E\u043B\u043D\u0435\u043D\u0430! \u041E\u0442\u043A\u0440\u044B\u0442\u044C
+      \u0437\u043E\u043D\u0443, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C?"
+    En: The waiting zone is full! Open a zone to continue?
+    Tr: "Bekleme alan\u0131 dolu! Devam etmek i\xE7in alan a\xE7?"
+  - Key: common.accept
+    Ru: "\u041F\u0440\u0438\u043D\u044F\u0442\u044C"
+    En: Accept
+    Tr: Kabul et
+  - Key: common.decline
+    Ru: "\u041E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u044C"
+    En: Decline
+    Tr: Reddet
+  - Key: common.next
+    Ru: "\u0414\u0430\u043B\u0435\u0435"
+    En: Next
+    Tr: "\u0130leri"
+  - Key: common.back
+    Ru: "\u041D\u0430\u0437\u0430\u0434"
+    En: Back
+    Tr: Geri
+  - Key: loading
+    Ru: "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430"
+    En: Loading
+    Tr: "Y\xFCkleniyor"
+  - Key: shop.booster.escape
+    Ru: "\u041F\u043E\u0431\u0435\u0433"
+    En: Escape
+    Tr: "Ka\xE7\u0131\u015F"
+  - Key: shop.booster.delete_color
+    Ru: "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0446\u0432\u0435\u0442"
+    En: Delete colour
+    Tr: Rengi sil
+  - Key: shop.booster.extra_slot
+    Ru: "\u0414\u043E\u043F. \u043C\u0435\u0441\u0442\u043E"
+    En: Extra slot
+    Tr: Ek yer
+  - Key: shop.booster.volley
+    Ru: "\u0417\u0430\u043B\u043F"
+    En: Volley
+    Tr: "Yayl\u0131m ate\u015F"
+  - Key: shop.offer.no_ads
+    Ru: "\u041E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0440\u0435\u043A\u043B\u0430\u043C\u044B"
+    En: Remove ads
+    Tr: "Reklamlar\u0131 kald\u0131r"
+  - Key: shop.offer.starter_pack
+    Ru: "\u0421\u0442\u0430\u0440\u0442\u043E\u0432\u044B\u0439 \u043D\u0430\u0431\u043E\u0440"
+    En: Starter pack
+    Tr: "Ba\u015Flang\u0131\xE7 paketi"
+  - Key: shop.offer.booster_pack
+    Ru: "\u041D\u0430\u0431\u043E\u0440 \u0431\u0443\u0441\u0442\u0435\u0440\u043E\u0432"
+    En: Booster pack
+    Tr: "G\xFC\xE7lendirici paketi"
+  - Key: shop.offer.soft
+    Ru: "\u041C\u043E\u043D\u0435\u0442\u044B"
+    En: Coins
+    Tr: "Alt\u0131n"
+  - Key: game.ships.count
+    Ru: "\u041A\u043E\u0440\u0430\u0431\u043B\u0435\u0439 \u0432 \u0431\u043E\u044E"
+    En: Ships in battle
+    Tr: "Sava\u015Ftaki gemiler"

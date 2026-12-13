@@ -11,17 +11,14 @@ namespace Galaxy.Lobby.Presenters
         private readonly LobbyStateMachine _lobbyStateMachine;
         private readonly SettingsScreen _screen;
         private readonly IAudioService _audio;
-        private readonly ILocalizationService _localization;
 
         public SettingPresenter(SettingsScreen screen,
             LobbyStateMachine lobbyStateMachine,
-            IAudioService audio,
-            ILocalizationService localization)
+            IAudioService audio)
         {
             _screen = screen;
             _lobbyStateMachine = lobbyStateMachine;
             _audio = audio;
-            _localization = localization;
         }
 
         public void Initialize()
@@ -31,7 +28,7 @@ namespace Galaxy.Lobby.Presenters
 
         public void Activate()
         {
-            _screen.SetValues(_audio.MusicVolume, _audio.SfxVolume, _localization.Current);
+            _screen.SetValues(_audio.MusicVolume, _audio.SfxVolume, LocalizationService.Current);
             _screen.Show();
         }
 
@@ -46,7 +43,7 @@ namespace Galaxy.Lobby.Presenters
 
         private void SetSfxVolume(float value) => _audio.SetSfxVolume(value);
 
-        private void SetLanguage(Language language) => _localization.SetLanguage(language);
+        private void SetLanguage(Language language) => LocalizationService.SetLanguage(language);
 
         private void ToMainMenu()
             => ChangeState(LobbyStateId.MainMenu);

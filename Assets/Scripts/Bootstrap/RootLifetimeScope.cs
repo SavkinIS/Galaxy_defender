@@ -66,6 +66,10 @@ public class RootLifetimeScope : LifetimeScope
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         builder.RegisterComponentOnNewGameObject<SoftCurrencyCheat>(Lifetime.Singleton, "SoftCurrencyCheat")
             .DontDestroyOnLoad();
+
+        builder.RegisterComponentOnNewGameObject<LocalizationDebugOverlay>(Lifetime.Singleton,
+                "LocalizationDebugOverlay")
+            .DontDestroyOnLoad();
 #endif
 
         builder.RegisterBuildCallback(container =>
@@ -83,6 +87,7 @@ public class RootLifetimeScope : LifetimeScope
             container.Resolve<SaveOnExitHandler>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             container.Resolve<SoftCurrencyCheat>();
+            container.Resolve<LocalizationDebugOverlay>();
 #endif
         });
     }
@@ -192,7 +197,14 @@ public class RootLifetimeScope : LifetimeScope
         }
 
         builder.RegisterInstance(table);
-        builder.Register<LocalizationService>(Lifetime.Singleton).AsSelf().As<ILocalizationService>();
+
+        builder.RegisterBuildCallback(container =>
+        {
+            LocalizationService.Initialize(
+                table,
+                container.Resolve<ISaveService>(),
+                container.Resolve<IPlatformService>());
+        });
     }
 
     private void RegisterTutorial(IContainerBuilder builder)
