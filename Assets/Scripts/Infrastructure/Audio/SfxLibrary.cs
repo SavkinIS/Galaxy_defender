@@ -24,6 +24,8 @@ namespace Galaxy.Infrastructure.Audio
             {
                 { SfxId.Shot, new SfxDefinition("Audio/Sfx_Shot", 0.55f, 0.08f) },
                 { SfxId.BlockDestroy, new SfxDefinition("Audio/Sfx_Explosion", 0.75f, 0.06f) },
+                { SfxId.ShipBlocked, new SfxDefinition("Audio/Sfx_ShipBlocked", 0.6f, 0.04f) },
+                { SfxId.ShipLeaveParking, new SfxDefinition("Audio/Sfx_ShipLeaveParking", 0.65f, 0.06f) },
             };
 
         private readonly Dictionary<SfxId, AudioClip> _clips = new Dictionary<SfxId, AudioClip>();

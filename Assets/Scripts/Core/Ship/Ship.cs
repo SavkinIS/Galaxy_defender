@@ -107,6 +107,8 @@ namespace Core.Ship
         public void EscapeParking()
         {
             _isOnParking = false;
+            _view.StopBlockedFeedback();
+            _view.SetEffectActive(true);
             _view.EnableCounter();
             _view.Refresh();
             _stateMachine.ChangeState(typeof(EscapeParkingState));

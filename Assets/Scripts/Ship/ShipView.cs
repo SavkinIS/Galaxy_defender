@@ -8,11 +8,13 @@ public class ShipView : MonoBehaviour
 {
     private const string EmissionColorProperty = "_EmissionColor";
 
-    [SerializeField] private MeshRenderer _meshRenderer;
     [SerializeField] private int _size;
     [SerializeField] private BulletsCounterView _currentBullets;
     [SerializeField] private ShipDirectionArrow _directionArrow;
     [SerializeField] private ShipDisappearEffect _disappearEffect;
+    [SerializeField] private ShipColorChanger _colorChanger;
+    [SerializeField] private TurbineFireEffect _turbineEffect;
+    [SerializeField] private ShipBlockedFeedback _blockedFeedback;
     [SerializeField, Min(0.01f)] private float _waitingMoveDuration = 0.5f;
     [SerializeField, Min(0.01f)] private float _battleMoveDuration = 0.5f;
 
@@ -28,14 +30,25 @@ public class ShipView : MonoBehaviour
     private RimPlacement _placement;
 
     public int Size => _size;
-    public Renderer VisualRenderer => _meshRenderer;
+    public Renderer VisualRenderer => _colorChanger.VisualRenderer;
     public ShipData Data => _shipData;
     public RimPlacement Placement => _placement;
+    public ShipColorChanger ColorChanger => _colorChanger;
+    public TurbineFireEffect TurbineEffect => _turbineEffect;
 
     private void Awake()
     {
         if (_directionArrow == null)
             _directionArrow = GetComponentInChildren<ShipDirectionArrow>(true);
+
+        if (_colorChanger == null)
+            _colorChanger = GetComponent<ShipColorChanger>();
+
+        if (_turbineEffect == null)
+            _turbineEffect = GetComponentInChildren<TurbineFireEffect>(true);
+
+        if (_blockedFeedback == null)
+            _blockedFeedback = GetComponent<ShipBlockedFeedback>();
 
         EnsureDisappearEffect();
     }
@@ -49,9 +62,31 @@ public class ShipView : MonoBehaviour
     public void SetData(ShipData data)
     {
         _shipData = data;
-        _meshRenderer.material.color = _shipData.Color;
+        SetColor(_shipData.Color);
+        SetEffectActive(false);
+        StopBlockedFeedback();
         gameObject.name = $"{gameObject.name}_bullets{_shipData.CurrentBullets}";
         _currentBullets.SetCount(_shipData.CurrentBullets);
+    }
+
+    public void SetColor(Color color)
+    {
+        _colorChanger?.SetColor(color);
+    }
+
+    public void SetEffectActive(bool active)
+    {
+        _turbineEffect?.SetActive(active);
+    }
+
+    public void PlayBlockedFeedback()
+    {
+        _blockedFeedback?.Play();
+    }
+
+    public void StopBlockedFeedback()
+    {
+        _blockedFeedback?.Stop();
     }
 
     public void SetPlacement(RimPlacement placement)
@@ -148,6 +183,8 @@ public class ShipView : MonoBehaviour
     {
         StopWaitingMovement();
         StopBattleMovement();
+        StopBlockedFeedback();
+        SetEffectActive(true);
         HideDirectionArrow();
         var duration = Mathf.Max(0.01f, _battleMoveDuration);
         _battleMovement = DOTween.Sequence()
@@ -176,6 +213,8 @@ public class ShipView : MonoBehaviour
     public void MoveToWaitingZone(Transform target, Action onComplete)
     {
         StopWaitingMovement();
+        StopBlockedFeedback();
+        SetEffectActive(true);
         HideDirectionArrow();
         _waitingMovement = StartCoroutine(MoveToWaitingZoneRoutine(target, onComplete));
     }
@@ -207,6 +246,7 @@ public class ShipView : MonoBehaviour
         }
 
         _waitingMovement = null;
+        SetEffectActive(false);
         onComplete?.Invoke();
     }
 
@@ -230,6 +270,8 @@ public class ShipView : MonoBehaviour
             return;
 
         _disappearing = true;
+        SetEffectActive(false);
+        StopBlockedFeedback();
         _directionArrow?.Hide();
         _currentBullets.Disable();
         StopRecoil();
@@ -246,7 +288,7 @@ public class ShipView : MonoBehaviour
 
         transform.localScale = startScale;
 
-        var material = _meshRenderer != null ? _meshRenderer.material : null;
+        var material = VisualRenderer != null ? VisualRenderer.material : null;
         var startColor = material != null
             ? material.color
             : (_shipData != null ? _shipData.Color : Color.white);
@@ -296,8 +338,6 @@ public class ShipView : MonoBehaviour
                 material.SetColor(EmissionColorProperty, startEmission);
         }
 
-        // Restore the transform before deactivating so a re-enabled ship is not left invisible
-        // or shifted by the disappearance drift.
         transform.SetPositionAndRotation(startPosition, transform.rotation);
         transform.localScale = startScale;
         gameObject.SetActive(false);
@@ -317,10 +357,10 @@ public class ShipView : MonoBehaviour
     {
         center = transform.position;
 
-        if (_meshRenderer == null)
+        if (VisualRenderer == null)
             return 0.5f;
 
-        var bounds = _meshRenderer.bounds;
+        var bounds = VisualRenderer.bounds;
         center = bounds.center;
 
         var size = bounds.size;

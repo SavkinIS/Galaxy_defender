@@ -4,9 +4,9 @@ using Core.Effects;
 using Core.Waiting;
 using Galaxy.Game.Ship;
 using Galaxy.Infrastructure.Ads;
+using Galaxy.Infrastructure.Audio;
 using UnityEngine;
 using VContainer;
-using VContainer.Unity;
 
 namespace Core.Ship
 {
@@ -26,6 +26,7 @@ namespace Core.Ship
         private IGameSessionHandler _gameSession;
         private IAdsService _ads;
         private IInputLockService _inputLock;
+        private ISfxPlayer _sfx;
 
         private List<Ship> _activeShips =  new List<Ship>();
         private int _remainingParkingShips;
@@ -66,7 +67,7 @@ namespace Core.Ship
         public void Construct(ShipsPuzzle shipsPuzzle, ShipParkingMover shipParkingMover,
             BattleShipMover shipBattleMover, EnemyMap enemyMap, EnemyCellConnector enemyCellConnector,
             IWaitingZonesController waitingZones, IGameSessionHandler gameSession, ShipShotFx shotFx,
-            IAdsService ads, IInputLockService inputLock)
+            IAdsService ads, IInputLockService inputLock, ISfxPlayer sfx)
         {
             _shipsPuzzle = shipsPuzzle;
             _shipParkingMover =  shipParkingMover;
@@ -78,6 +79,7 @@ namespace Core.Ship
             _shotFx = shotFx;
             _ads = ads;
             _inputLock = inputLock;
+            _sfx = sfx;
 
             _shootProvider = new ShipShooterProvider(_enemyMap, _enemyCellConnector, _shotFx, OnShotResolved);
         }
@@ -90,26 +92,41 @@ namespace Core.Ship
             if (_ads != null && _ads.IsShowing)
                 return;
 
-            if (!_gameSession.IsRunning || _activeShips.Count >= _battleSlots)
+            if (!_gameSession.IsRunning)
                 return;
-            
-            if (RaycastLaunch.TryGetClickedObject<ShipView>(screenPosition, out var hitObject))
-            {
-                if (hitObject.TryGetComponent(out ShipView shipView))
-                {
-                    if (_ships.TryGetValue(shipView, out var ship))
-                    {
-                        if (ship != null && ship.IsOnParking)
-                            ShipClicked?.Invoke(ship);
 
-                        if (ship != null && ship.IsOnParking && CanLeaveParking(ship)
-                            && TryEnterBattle(ship))
-                        {
-                            ship.EscapeParking();
-                        }
-                    }
-                }
-            } 
+            if (!RaycastLaunch.TryGetClickedObject<ShipView>(screenPosition, out var hitObject))
+                return;
+
+            if (!hitObject.TryGetComponent(out ShipView shipView))
+                return;
+
+            if (!_ships.TryGetValue(shipView, out var ship) || ship == null || !ship.IsOnParking)
+                return;
+
+            ShipClicked?.Invoke(ship);
+
+            if (_activeShips.Count >= _battleSlots || !CanLeaveParking(ship))
+            {
+                PlayBlockedFeedback(shipView);
+                return;
+            }
+
+            if (TryEnterBattle(ship))
+            {
+                ship.EscapeParking();
+                _sfx?.Play(SfxId.ShipLeaveParking);
+            }
+            else
+            {
+                PlayBlockedFeedback(shipView);
+            }
+        }
+
+        private void PlayBlockedFeedback(ShipView shipView)
+        {
+            shipView?.PlayBlockedFeedback();
+            _sfx?.Play(SfxId.ShipBlocked);
         }
 
         public bool TryEnterBattle(Ship ship, bool ignoreSlotLimit = false)
@@ -242,6 +259,7 @@ namespace Core.Ship
                 return false;
 
             ship.EscapeParking();
+            _sfx?.Play(SfxId.ShipLeaveParking);
             return true;
         }
 
