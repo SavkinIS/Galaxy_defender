@@ -21,6 +21,13 @@ public class MapParserWindow : EditorWindow
     {
         GUILayout.Label("Parser map from sprite", EditorStyles.boldLabel);
 
+        if (GUILayout.Button("Batch parse sprites...", GUILayout.Height(24)))
+        {
+            MapBatchParserWindow.ShowWindow();
+        }
+
+        EditorGUILayout.Space(6);
+
         EditorGUI.BeginChangeCheck();
         _sourceTexture = (Texture2D)EditorGUILayout.ObjectField("Map sprite", _sourceTexture, typeof(Texture2D), false);
 
