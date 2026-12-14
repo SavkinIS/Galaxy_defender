@@ -217,3 +217,15 @@ MonoBehaviour:
     Ru: "\u041A\u043E\u0440\u0430\u0431\u043B\u0435\u0439 \u0432 \u0431\u043E\u044E"
     En: Ships in battle
     Tr: "Sava\u015Ftaki gemiler"
+  - Key: setting.back
+    Ru: "\u041D\u0430\u0437\u0430\u0434"
+    En: Back
+    Tr: 
+  - Key: setting.lang
+    Ru: "\u042F\u0437\u044B\u043A"
+    En: Back
+    Tr: 
+  - Key: setting.title
+    Ru: "\u041D\u0430\u0437\u0430\u0434"
+    En: Back
+    Tr: 
