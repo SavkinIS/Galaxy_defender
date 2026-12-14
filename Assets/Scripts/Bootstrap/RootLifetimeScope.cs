@@ -27,6 +27,7 @@ public class RootLifetimeScope : LifetimeScope
     [SerializeField] private ParallaxViewHolder _parallaxViewHolder;
     [SerializeField] private ParallaxSettingSO _parallaxSetting;
     [SerializeField] private AudioMixer _audioMixer;
+    [SerializeField] private AudioClip _backgroundMusic;
     [SerializeField] private LocalizationTableSO _localizationTable;
     [SerializeField] private LevelCatalogSO _levelCatalog;
     [SerializeField] private GenerationSettingsCatalogSO _generationSettingsCatalog;
@@ -180,6 +181,11 @@ public class RootLifetimeScope : LifetimeScope
 
         builder.Register<SfxLibrary>(Lifetime.Singleton);
         builder.Register<SfxPlayer>(Lifetime.Singleton).AsSelf().As<ISfxPlayer>();
+
+        builder.Register<MusicPlayer>(
+                container => new MusicPlayer(container.Resolve<IAudioService>(), _backgroundMusic),
+                Lifetime.Singleton)
+            .AsSelf().As<IMusicPlayer>().As<IStartable>();
 
         if (_audioMixer == null)
             Log.Info("[RootLifetimeScope] AudioMixer is not assigned. " +
