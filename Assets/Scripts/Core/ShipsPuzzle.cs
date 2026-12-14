@@ -102,7 +102,70 @@ public class ShipsPuzzle : MonoBehaviour
     {
       _parkingGrid.ReleaseOccupiedCells(placement.FrontX, placement.FrontY, placement.Dx, placement.Dy, size);
     }
-    
+
+    public bool TryBuildDiagnosticTape(LevelDataSO level, PuzzleGenerationSettingsSO settings,
+        out int shipCount, out int waitSlots, out string error)
+    {
+        shipCount = 0;
+        waitSlots = 0;
+        error = null;
+
+        if (level == null)
+        {
+            error = "нет LevelDataSO";
+            return false;
+        }
+
+        if (_parkingCreator == null)
+        {
+            error = "ShipParkingCreator не назначен";
+            return false;
+        }
+
+        PuzzleGenerationSettingsSO effective = settings != null ? settings : GenerationSettings;
+        bool previousLogEnabled = Log.Enabled;
+        Log.Enabled = false;
+
+        try
+        {
+            var solver = new GuaranteedLaunchTapeSolver(
+                _parkingCreator,
+                _parkingGrid,
+                effective,
+                _availableWaitingSlots,
+                _battlePoints,
+                _connector);
+
+            waitSlots = solver.WaitSlots;
+
+            List<ShipData> tape = solver.Build(level);
+
+            if (tape == null)
+            {
+                error = "solver не нашёл решение";
+                return false;
+            }
+
+            if (tape.Count == 0)
+            {
+                error = "на карте нет блоков";
+                return false;
+            }
+
+            shipCount = tape.Count;
+            return true;
+        }
+        catch (System.Exception exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+        finally
+        {
+            Log.Enabled = previousLogEnabled;
+        }
+    }
+
     private ShipView GetPrefabBySize(int size)
     {
         return _shipsById.TryGetValue(size, out ShipView prefab) ? prefab : null;

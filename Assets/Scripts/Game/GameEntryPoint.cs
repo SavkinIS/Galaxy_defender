@@ -174,10 +174,17 @@ namespace Galaxy.Game
             var profile = LevelBandResolver.Resolve(_currentLevel);
             var seed = hasLaunchLevel ? _launchContext.Seed : profile.Seed;
 
-            Log.Info($"[Level] {profile}");
+            var difficulty = _launchContext != null && _launchContext.HasDifficultyOverride
+                ? _launchContext.DifficultyOverride
+                : profile.Difficulty;
+
+            if (_launchContext != null && _launchContext.HasMapOverride)
+                Log.Info($"[Level] {profile} | cheat: map={_launchContext.MapOverride} difficulty={difficulty}");
+            else
+                Log.Info($"[Level] {profile}");
 
             ApplyEnemy(profile, seed);
-            ApplyDifficulty(profile);
+            ApplyDifficulty(difficulty);
         }
 
         private void ApplyEnemy(LevelProfile profile, int seed)
@@ -187,13 +194,23 @@ namespace Galaxy.Game
                 Log.Warn("[Level] Enemy catalog is empty, the layout from the scene is used");
                 return;
             }
-            
-            var lastIndex = _progressService.LastEnemyTypeIndexLevel == profile.Level
-                ? -1
-                : _progressService.LastEnemyTypeIndex;
 
-            var index = _enemySelector.ResolveTypeIndex(profile.Level, seed,
-                _levelCatalog.Count, lastIndex);
+            var hasMapOverride = _launchContext != null && _launchContext.HasMapOverride;
+
+            int index;
+            if (hasMapOverride)
+            {
+                index = Mathf.Clamp(_launchContext.MapOverride, 0, _levelCatalog.Count - 1);
+            }
+            else
+            {
+                var lastIndex = _progressService.LastEnemyTypeIndexLevel == profile.Level
+                    ? -1
+                    : _progressService.LastEnemyTypeIndex;
+
+                index = _enemySelector.ResolveTypeIndex(profile.Level, seed,
+                    _levelCatalog.Count, lastIndex);
+            }
 
             var levelData = _levelCatalog.Get(index);
 
@@ -207,32 +224,36 @@ namespace Galaxy.Game
                 return;
 
             _puzzle.ApplyLevelData(levelData);
-            _progressService.SetLastEnemyTypeIndex(profile.Level, index);
 
-            Log.Info($"[Level] enemy {index} '{levelData.name}'");
+            if (hasMapOverride == false)
+                _progressService.SetLastEnemyTypeIndex(profile.Level, index);
+
+            Log.Info(hasMapOverride
+                ? $"[Level] enemy {index} '{levelData.name}' (cheat override)"
+                : $"[Level] enemy {index} '{levelData.name}'");
         }
 
-        private void ApplyDifficulty(LevelProfile profile)
+        private void ApplyDifficulty(PuzzleDifficulty difficulty)
         {
             if (_generationSettingsCatalog != null &&
-                _generationSettingsCatalog.TryGet(profile.Difficulty, out var preset))
+                _generationSettingsCatalog.TryGet(difficulty, out var preset))
             {
                 if (ReferenceEquals(_puzzle.CurrentGenerationSettings, preset))
                 {
-                    Log.Info($"[Level] difficulty {profile.Difficulty} already applied from '{preset.name}'");
+                    Log.Info($"[Level] difficulty {difficulty} already applied from '{preset.name}'");
                     return;
                 }
 
                 _puzzle.ApplyGenerationSettings(preset);
-                Log.Info($"[Level] difficulty {profile.Difficulty} from catalog preset '{preset.name}'");
+                Log.Info($"[Level] difficulty {difficulty} from catalog preset '{preset.name}'");
                 return;
             }
 
             var current = _puzzle.CurrentGenerationSettings;
 
-            if (current != null && current.Difficulty == profile.Difficulty)
+            if (current != null && current.Difficulty == difficulty)
             {
-                Log.Info($"[Level] difficulty {profile.Difficulty} from the scene settings");
+                Log.Info($"[Level] difficulty {difficulty} from the scene settings");
                 return;
             }
 
@@ -240,9 +261,9 @@ namespace Galaxy.Game
                 ? current
                 : PuzzleGenerationSettingsSO.CreateRuntimeDefault();
 
-            _puzzle.ApplyGenerationSettings(baseline.CreateRuntimeCopy(profile.Difficulty));
+            _puzzle.ApplyGenerationSettings(baseline.CreateRuntimeCopy(difficulty));
 
-            Log.Info($"[Level] difficulty {profile.Difficulty} from a runtime copy");
+            Log.Info($"[Level] difficulty {difficulty} from a runtime copy");
         }
 
         private void InitBoosters()

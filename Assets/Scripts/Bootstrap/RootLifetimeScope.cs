@@ -70,6 +70,9 @@ public class RootLifetimeScope : LifetimeScope
         builder.RegisterComponentOnNewGameObject<LocalizationDebugOverlay>(Lifetime.Singleton,
                 "LocalizationDebugOverlay")
             .DontDestroyOnLoad();
+
+        builder.RegisterComponentOnNewGameObject<MapGenerationCheat>(Lifetime.Singleton, "MapGenerationCheat")
+            .DontDestroyOnLoad();
 #endif
 
         builder.RegisterBuildCallback(container =>
@@ -88,6 +91,7 @@ public class RootLifetimeScope : LifetimeScope
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             container.Resolve<SoftCurrencyCheat>();
             container.Resolve<LocalizationDebugOverlay>();
+            container.Resolve<MapGenerationCheat>();
 #endif
         });
     }

@@ -106,6 +106,7 @@ namespace Galaxy.Lobby.Presenters
 
         private void ChangeToGame()
         {
+            _launchContext.ClearCheatOverrides();
             _launchContext.SetLevel(_progressService.CurrentLevel);
             _globalRouter.ChangeScene(SceneId.Game);
         }
