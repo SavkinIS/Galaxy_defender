@@ -42,8 +42,6 @@ public class ShipView : MonoBehaviour
 
     private void EnsureDisappearEffect()
     {
-        // The effect lives on a child object of the prefab and is set up once at spawn;
-        // an empty component would have nothing to play, so it is never created here.
         if (_disappearEffect == null)
             _disappearEffect = GetComponentInChildren<ShipDisappearEffect>(true);
     }
@@ -80,7 +78,7 @@ public class ShipView : MonoBehaviour
     {
         _directionArrow?.Show();
     }
-    
+
     public void PlayShotRecoil()
     {
         if (_disappearing)
