@@ -18,6 +18,7 @@ namespace Core.Ad
 
         private ISoftCurrencyService _currency;
         private IAdsService _ads;
+        private IInputLockService _inputLock;
         private int _reward;
         private bool _hasReward;
         private bool _isDoubled;
@@ -29,10 +30,11 @@ namespace Core.Ad
         public bool IsShowing => _isShowing;
 
         [Inject]
-        public void Construct(ISoftCurrencyService currency, IAdsService ads)
+        public void Construct(ISoftCurrencyService currency, IAdsService ads, IInputLockService inputLock)
         {
             _currency = currency;
             _ads = ads;
+            _inputLock = inputLock;
         }
 
         public void Show(int reward)
@@ -41,6 +43,7 @@ namespace Core.Ad
             _hasReward = _reward > 0;
             _isDoubled = false;
             _isShowing = true;
+            _inputLock?.Lock(this);
 
             Grant(_reward);
             RefreshReward();
@@ -72,6 +75,8 @@ namespace Core.Ad
 
             if (_doubleButton != null)
                 _doubleButton.onClick.RemoveListener(DoubleReward);
+
+            _inputLock?.Unlock(this);
         }
 
         private void DoubleReward()
@@ -103,6 +108,7 @@ namespace Core.Ad
 
             _isShowing = false;
             SetVisible(false);
+            _inputLock?.Unlock(this);
             Finished?.Invoke();
 
             _returnToLobbyCallback?.Invoke();

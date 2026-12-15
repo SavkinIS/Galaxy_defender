@@ -13,6 +13,12 @@ namespace Core.Boosts
 
         private Action _onBuy;
         private Action _onCancel;
+        private IInputLockService _inputLock;
+
+        public void SetInputLock(IInputLockService inputLock)
+        {
+            _inputLock = inputLock;
+        }
 
         private void Awake()
         {
@@ -32,12 +38,15 @@ namespace Core.Boosts
 
             if (_cancelButton != null)
                 _cancelButton.onClick.RemoveListener(OnCancelClicked);
+
+            _inputLock?.Unlock(this);
         }
 
         public void Show(int price, bool canBuy, Action onBuy, Action onCancel = null)
         {
             _onBuy = onBuy;
             _onCancel = onCancel;
+            _inputLock?.Lock(this);
 
             if (_priceText != null)
                 _priceText.text = price.ToString();
@@ -52,6 +61,7 @@ namespace Core.Boosts
         {
             _onBuy = null;
             _onCancel = null;
+            _inputLock?.Unlock(this);
             SetVisible(false);
         }
 

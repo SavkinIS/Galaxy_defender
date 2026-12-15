@@ -43,6 +43,9 @@ public class EnemyMap : MonoBehaviour
     }
 
     public LevelDataSO LevelData => _levelData;
+    public int Width => _width;
+    public int Height => _height;
+    public IReadOnlyList<Cell> Cells => _cells;
 
     private void Awake()
     {

@@ -89,6 +89,7 @@ namespace Core
         {
             _winPopUp.SetToLobbyCallback(ChangeScene);
             _gameOverPopUp.SetToLobbyCallback(ChangeScene);
+            _gameOverPopUp.SetRetryCallback(Retry);
             _exitButton.SetToLobbyCallback(ChangeScene);
             
             Log.Info($"{this.GetType().Name} Started");
@@ -97,6 +98,11 @@ namespace Core
         private void ChangeScene()
         {
             _globalRouter.ChangeScene(SceneId.Lobby);
+        }
+
+        private void Retry()
+        {
+            _globalRouter.ChangeScene(SceneId.Game);
         }
     }
 }

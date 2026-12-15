@@ -17,6 +17,7 @@ namespace Core.Ad
 
         private IAdsService _ads;
         private GamePauseService _pauseService;
+        private IInputLockService _inputLock;
         private Action _onAccepted;
         private Action _onDeclined;
         private bool _isVisible;
@@ -24,10 +25,11 @@ namespace Core.Ad
         public abstract AdRequestType Type { get; }
 
         [Inject]
-        public void Construct(IAdsService ads, GamePauseService pauseService)
+        public void Construct(IAdsService ads, GamePauseService pauseService, IInputLockService inputLock)
         {
             _ads = ads;
             _pauseService = pauseService;
+            _inputLock = inputLock;
         }
 
         public void Show(Action onAccepted, Action onDeclined = null)
@@ -55,6 +57,7 @@ namespace Core.Ad
             _onAccepted = onAccepted;
             _onDeclined = onDeclined;
             _isVisible = true;
+            _inputLock?.Lock(this);
 
             if (_messageText != null)
                 _messageText.text = GetMessage(Type);
@@ -81,6 +84,8 @@ namespace Core.Ad
 
             if (_declineButton != null)
                 _declineButton.onClick.RemoveListener(Decline);
+
+            _inputLock?.Unlock(this);
 
             if (_isVisible)
                 _pauseService?.Resume(this);
@@ -118,6 +123,7 @@ namespace Core.Ad
             GetPopupRoot().SetActive(false);
             gameObject.SetActive(false);
 
+            _inputLock?.Unlock(this);
             _pauseService?.Resume(this);
         }
 

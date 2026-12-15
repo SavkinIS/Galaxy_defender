@@ -26,6 +26,7 @@ public class BoosterHolder : MonoBehaviour
         ILevelProgressService progress = null, ITutorialProgress tutorialProgress = null)
     {
         SetBuyPopup(buyPopup);
+        _buyPopup?.SetInputLock(inputLock);
 
         var context = new BoosterContext(ships, waitingZones, enemyMap, pauseService, this, inputLock);
         _controller = new BoosterUsageController(catalog, purchase, context, inventory,

@@ -1,4 +1,5 @@
 using Galaxy.Data.Levels;
+using Galaxy.Infrastructure.Localization;
 using TMPro;
 using UnityEngine;
 namespace Galaxy.Lobby.Screens
@@ -12,12 +13,56 @@ namespace Galaxy.Lobby.Screens
         [SerializeField] private Color _hardColor;
         [SerializeField] private Color _veryHardColor;
 
+        private LevelBand _band = LevelBand.Normal;
+
+        private void OnEnable()
+        {
+            LocalizationService.Changed += OnLanguageChanged;
+
+            if (LocalizationService.IsInitialized)
+                RefreshLabel();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationService.Changed -= OnLanguageChanged;
+        }
+
         public void SetDifficulty( LevelBand band, string label)
         {
-            if (_label != null)
+            _band = band;
+
+            if (_label == null)
+                return;
+
+            _label.text = label;
+            _label.color = ColorFor(band);
+        }
+
+        private void OnLanguageChanged(Language language)
+        {
+            if (LocalizationService.IsInitialized)
+                RefreshLabel();
+        }
+
+        private void RefreshLabel()
+        {
+            if (_label == null)
+                return;
+
+            _label.text = LocalizationService.Get(DifficultyKey(_band));
+        }
+
+        private static string DifficultyKey(LevelBand band)
+        {
+            switch (band)
             {
-                _label.text = label;
-                _label.color = ColorFor(band);
+                case LevelBand.Hard:
+                    return LocalizationKeys.Difficulty.Hard;
+                case LevelBand.VeryHard:
+                    return LocalizationKeys.Difficulty.VeryHard;
+                default:
+                    return LocalizationKeys.Difficulty.Normal;
             }
         }
 

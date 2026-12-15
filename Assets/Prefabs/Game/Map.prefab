@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3459220849985573767}
   - component: {fileID: 8198524678602817978}
+  - component: {fileID: 5928374610283746501}
   m_Layer: 0
   m_Name: Map
   m_TagString: Untagged
@@ -2386,6 +2387,26 @@ MonoBehaviour:
   - {fileID: 2787679979876035062}
   - {fileID: 6816870144122633238}
   _levelData: {fileID: 11400000, guid: 9206377f8387e4a2ba26592d267e70e9, type: 2}
+--- !u!114 &5928374610283746501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4560086800126359779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3e8f1a4c6d2497fa5b0e2d7c4f6198a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _enemyMap: {fileID: 8198524678602817978}
+  _playAutomatically: 1
+  _startDelay: 1.5
+  _intervalRange: {x: 4, y: 7}
+  _waveDuration: 1.6
+  _amplitude: 0.35
+  _travelRatio: 0.55
+  _patterns: []
 --- !u!1001 &7378859602344877
 PrefabInstance:
   m_ObjectHideFlags: 0
