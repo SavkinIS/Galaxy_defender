@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Core.Currency;
 using Galaxy.Infrastructure.Ads;
 using Galaxy.Infrastructure.Localization;
@@ -15,6 +16,7 @@ namespace Core.Ad
         [SerializeField] private TMP_Text _rewardText;
         [SerializeField] private Button _finishButton;
         [SerializeField] private Button _doubleButton;
+        [SerializeField] private float _doubleCloseDelay = 2f;
 
         private ISoftCurrencyService _currency;
         private IAdsService _ads;
@@ -24,6 +26,7 @@ namespace Core.Ad
         private bool _isDoubled;
         private bool _isShowing;
         private Action _returnToLobbyCallback;
+        private Coroutine _closeRoutine;
 
         public event Action Finished;
 
@@ -39,11 +42,16 @@ namespace Core.Ad
 
         public void Show(int reward)
         {
+            StopCloseRoutine();
+
             _reward = Mathf.Max(0, reward);
             _hasReward = _reward > 0;
             _isDoubled = false;
             _isShowing = true;
             _inputLock?.Lock(this);
+
+            if (_finishButton != null)
+                _finishButton.interactable = true;
 
             Grant(_reward);
             RefreshReward();
@@ -70,6 +78,8 @@ namespace Core.Ad
 
         private void OnDestroy()
         {
+            StopCloseRoutine();
+
             if (_finishButton != null)
                 _finishButton.onClick.RemoveListener(Finish);
 
@@ -97,8 +107,32 @@ namespace Core.Ad
             Grant(_reward);
             RefreshReward();
             RefreshDoubleButton();
-            
-            _returnToLobbyCallback?.Invoke();
+
+            if (_finishButton != null)
+                _finishButton.interactable = false;
+
+            StopCloseRoutine();
+            _closeRoutine = StartCoroutine(CloseAfterDoubleReward());
+        }
+
+        private IEnumerator CloseAfterDoubleReward()
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0f, _doubleCloseDelay));
+            _closeRoutine = null;
+
+            if (!_isShowing)
+                yield break;
+
+            Finish();
+        }
+
+        private void StopCloseRoutine()
+        {
+            if (_closeRoutine == null)
+                return;
+
+            StopCoroutine(_closeRoutine);
+            _closeRoutine = null;
         }
 
         private void Finish()

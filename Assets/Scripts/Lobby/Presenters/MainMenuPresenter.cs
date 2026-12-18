@@ -22,7 +22,7 @@ namespace Galaxy.Lobby.Presenters
         private readonly IBoosterInventoryService _boosterInventory;
         private readonly IGameLaunchContext _launchContext;
         private readonly ILevelProgressService _progressService;
-        private readonly IAdsService _ads;
+        private readonly IInterstitialAdScheduler _interstitialAds;
         private readonly ITutorialProgress _tutorialProgress;
 
         public MainMenuPresenter(MainMenuScreen mainMenuScreen,
@@ -31,7 +31,7 @@ namespace Galaxy.Lobby.Presenters
             IBoosterInventoryService boosterInventory,
             IGameLaunchContext launchContext,
             ILevelProgressService progressService,
-            IAdsService ads,
+            IInterstitialAdScheduler interstitialAds,
             ITutorialProgress tutorialProgress)
         {
             _mainMenuScreen = mainMenuScreen;
@@ -41,7 +41,7 @@ namespace Galaxy.Lobby.Presenters
             _boosterInventory = boosterInventory;
             _launchContext = launchContext;
             _progressService = progressService;
-            _ads = ads;
+            _interstitialAds = interstitialAds;
             _tutorialProgress = tutorialProgress;
         }
 
@@ -67,7 +67,7 @@ namespace Galaxy.Lobby.Presenters
 
         public void Activate()
         {
-            _ads?.ShowInterstitial();
+            _interstitialAds?.TryShowAfterWin();
             RefreshLevelInfo();
             _mainMenuScreen.Show();
         }

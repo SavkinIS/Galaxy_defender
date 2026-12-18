@@ -27,6 +27,7 @@ namespace Galaxy.Infrastructure.Localization
             public const string WinDouble = "popup.win.double";
             public const string GameOverTitle = "popup.gameover.title";
             public const string WaitingZoneOverflow = "waiting_zone.overflow";
+            public const string ExitConfirm = "popup.exit.confirm";
         }
 
         public static class Menu

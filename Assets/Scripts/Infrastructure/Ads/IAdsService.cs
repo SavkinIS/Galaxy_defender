@@ -9,7 +9,8 @@ namespace Galaxy.Infrastructure.Ads
         
         void ShowRewarded(Action onRewarded, Action onClosed = null);
         
-        void ShowInterstitial();
+        /// <summary>Показывает interstitial. Возвращает false, если показ не состоялся.</summary>
+        bool ShowInterstitial();
 
         void CancelPending();
     }

@@ -58,18 +58,19 @@ namespace Galaxy.Infrastructure.Ads
             YG2.RewardedAdvShow(string.Empty);
         }
 
-        public void ShowInterstitial()
+        public bool ShowInterstitial()
         {
             if (_store != null && _store.HasNoAds)
-                return;
+                return false;
             
             if (!YG2.isSDKEnabled || YG2.nowAdsShow)
-                return;
+                return false;
             
             if (!YG2.isTimerAdvCompleted)
-                return;
+                return false;
             
             YG2.InterstitialAdvShow();
+            return true;
         }
 
         public void Dispose()

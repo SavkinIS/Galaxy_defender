@@ -14,6 +14,8 @@ namespace Galaxy.Infrastructure.Tutorial
         Escape = 1 << 5,
         Volley = 1 << 6,
 
+        AllBoosters = DeleteColor | ExtraSlot | Escape | Volley,
+
         All = Core | WaitingZones | DeleteColor | ExtraSlot | Escape | Volley
     }
 }

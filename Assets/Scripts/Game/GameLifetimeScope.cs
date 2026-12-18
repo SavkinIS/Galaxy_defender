@@ -43,6 +43,7 @@ namespace Galaxy.Game
         [SerializeField] private BoosterBuyPopup _boosterBuyPopup;
         [SerializeField] private ExitButton _exitButton;
         [SerializeField] private ShipCounterView _shipCounterView;
+        [SerializeField] private Core.UI.ConfirmPopup _confirmPopup;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -68,6 +69,9 @@ namespace Galaxy.Game
             builder.RegisterComponent(_boosterHolder);
             builder.RegisterComponent(_exitButton);
 
+            if (_confirmPopup != null)
+                builder.RegisterComponent(_confirmPopup);
+
             if (_shipCounterView != null)
                 builder.RegisterComponent(_shipCounterView);
 
@@ -83,6 +87,7 @@ namespace Galaxy.Game
             builder.Register<GameSessionHandler>(Lifetime.Scoped).AsSelf().As<IGameSessionHandler>().As<IStartable>();
             builder.Register<WaitingZonesController>(Lifetime.Scoped).AsSelf().As<IWaitingZonesController>();
 
+            builder.RegisterEntryPoint<ExitGamePresenter>();
             builder.RegisterEntryPoint<GameEntryPoint>();
 
         }

@@ -1,5 +1,7 @@
 using System;
 using Core.Ad;
+using Galaxy.Infrastructure.Ads;
+using Galaxy.Infrastructure.Levels;
 using Galaxy.Infrastructure.Parallax;
 using Galaxy.Infrastructure.Routing;
 using VContainer;
@@ -22,12 +24,15 @@ namespace Core
         private IParallaxSystem _parallaxSystem;
         private WinPopup _winPopUp;
         private GameOverPopup _gameOverPopUp;
-        private ExitButton _exitButton;
+        private IInterstitialAdScheduler _interstitialAds;
+        private ILevelProgressService _progressService;
+        private IGameLaunchContext _launchContext;
 
         [Inject]
         public void Construct(GameSessionSettingsSO settings, GamePauseService pauseService,
-            WinPopup winPopup, IGlobalRouter globalRouter, GameOverPopup gameOverPopup, ExitButton exitButton,
-            IParallaxSystem parallaxSystem)
+            WinPopup winPopup, IGlobalRouter globalRouter, GameOverPopup gameOverPopup,
+            IParallaxSystem parallaxSystem, IInterstitialAdScheduler interstitialAds,
+            ILevelProgressService progressService, IGameLaunchContext launchContext)
         {
             float parkingEmptyTimeScale = settings != null
                 ? settings.AcceleratedTimeScale
@@ -43,7 +48,9 @@ namespace Core
             _parallaxSystem = parallaxSystem;
             _winPopUp = winPopup;
             _gameOverPopUp = gameOverPopup;
-            _exitButton = exitButton;
+            _interstitialAds = interstitialAds;
+            _progressService = progressService;
+            _launchContext = launchContext;
         }
 
         public GameSessionState State { get; private set; } = GameSessionState.Running;
@@ -66,6 +73,7 @@ namespace Core
             State = GameSessionState.Won;
             _gameTimeHandler.Reset();
             _parallaxSystem?.MarkLevelWon();
+            _interstitialAds?.NotifyWin();
             BattleCompleted?.Invoke();
         }
 
@@ -90,7 +98,6 @@ namespace Core
             _winPopUp.SetToLobbyCallback(ChangeScene);
             _gameOverPopUp.SetToLobbyCallback(ChangeScene);
             _gameOverPopUp.SetRetryCallback(Retry);
-            _exitButton.SetToLobbyCallback(ChangeScene);
             
             Log.Info($"{this.GetType().Name} Started");
         }
@@ -102,6 +109,11 @@ namespace Core
 
         private void Retry()
         {
+            _launchContext?.ClearCheatOverrides();
+
+            if (_launchContext != null && _progressService != null)
+                _launchContext.SetLevel(_progressService.CurrentLevel);
+
             _globalRouter.ChangeScene(SceneId.Game);
         }
     }

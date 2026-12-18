@@ -142,6 +142,8 @@ public class RootLifetimeScope : LifetimeScope
     private void RegisterAds(IContainerBuilder builder)
     {
         builder.Register<YandexAdsService>(Lifetime.Singleton).AsSelf().As<IAdsService>();
+        builder.Register<InterstitialAdScheduler>(Lifetime.Singleton)
+            .AsSelf().As<IInterstitialAdScheduler>();
     }
 
     private void RegisterParallax(IContainerBuilder builder)

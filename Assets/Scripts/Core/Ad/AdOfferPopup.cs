@@ -132,7 +132,7 @@ namespace Core.Ad
             return _popupRoot != null ? _popupRoot : gameObject;
         }
 
-        private string GetMessage(AdRequestType type)
+        protected virtual string GetMessage(AdRequestType type)
         {
             switch (type)
             {
