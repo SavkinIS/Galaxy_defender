@@ -7,6 +7,8 @@ namespace Core.Store
     {
         bool IsReady { get; }
 
+        bool RealMoneyPurchasesEnabled { get; }
+
         bool HasNoAds { get; }
 
         IReadOnlyList<StoreOfferSO> Offers { get; }

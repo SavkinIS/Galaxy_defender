@@ -30,6 +30,7 @@ namespace Galaxy.Lobby.Screens
         private readonly List<BoosterRewardView> _boosterRewards = new List<BoosterRewardView>();
         private StoreOfferSO _offer;
         private Action<StoreOfferSO> _onBuy;
+        private bool _canBuy;
 
         public string ProductId => _productId;
 
@@ -49,14 +50,16 @@ namespace Galaxy.Lobby.Screens
                 _buyButton.onClick.RemoveListener(HandleBuy);
         }
 
-        public void Bind(StoreOfferSO offer, string price, bool owned, bool canBuy,
+        public void Bind(StoreOfferSO offer, string price, bool owned, bool canBuy, bool purchasesEnabled,
             BoosterCatalogSO boosterCatalog, Action<StoreOfferSO> onBuy, int currentLevel = int.MaxValue)
         {
             _offer = offer;
             _onBuy = onBuy;
+            _canBuy = canBuy && purchasesEnabled && !owned;
 
-            if (offer == null || owned)
+            if (offer == null || owned || !purchasesEnabled)
             {
+                _canBuy = false;
                 gameObject.SetActive(false);
                 return;
             }
@@ -90,7 +93,7 @@ namespace Galaxy.Lobby.Screens
                 _priceText.text = owned ? string.Empty : price;
 
             if (_buyButton != null)
-                _buyButton.interactable = canBuy && !owned;
+                _buyButton.interactable = _canBuy;
 
             if (_softRewardView != null)
                 _softRewardView.Bind(offer.SoftAmount);
@@ -180,7 +183,7 @@ namespace Galaxy.Lobby.Screens
 
         private void HandleBuy()
         {
-            if (_offer != null)
+            if (_offer != null && _canBuy)
                 _onBuy?.Invoke(_offer);
         }
     }

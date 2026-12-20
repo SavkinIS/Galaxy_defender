@@ -27,12 +27,25 @@ namespace Core.Store
 
         public bool TryGetPrice(StoreOfferSO offer, out string price)
         {
+            if (!StoreFeatureFlags.RealMoneyPurchasesEnabled)
+            {
+                price = string.Empty;
+                return false;
+            }
+
             price = offer != null ? offer.FallbackPrice : string.Empty;
             return !string.IsNullOrEmpty(price);
         }
 
         public void Purchase(StoreOfferSO offer, Action<bool> onComplete)
         {
+            if (!StoreFeatureFlags.RealMoneyPurchasesEnabled)
+            {
+                Log.Info("[Store] Purchase rejected: real-money purchases are disabled");
+                onComplete?.Invoke(false);
+                return;
+            }
+
             if (offer == null || !offer.HasReward)
             {
                 onComplete?.Invoke(false);

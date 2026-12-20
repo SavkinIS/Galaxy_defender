@@ -19,6 +19,7 @@ namespace Galaxy.Lobby.Screens
 
         private Dictionary<PanelType, SelectedButtons> _panelsButtonsDic;
         private Dictionary<PanelType, OffersPanels> _panelsDic;
+        private bool _purchasesEnabled = true;
 
         public SoftCurrencyView SoftCurrencyView => _softCurrencyView;
 
@@ -78,15 +79,59 @@ namespace Galaxy.Lobby.Screens
             gameObject.SetActive(false);
         }
 
+        public void ApplyPurchaseAvailability(bool purchasesEnabled)
+        {
+            _purchasesEnabled = purchasesEnabled;
+
+            if (_panelsButtonsDic == null || _panelsDic == null)
+                return;
+
+            if (!_purchasesEnabled && IsRealMoneyPanel(ActivePanel))
+            {
+                foreach (var panelType in _panelsButtonsDic.Keys)
+                {
+                    if (IsRealMoneyPanel(panelType))
+                        continue;
+
+                    ActivePanel = panelType;
+                    break;
+                }
+            }
+
+            RefreshPanels();
+        }
+
         public void SelectPanel(PanelType panelType)
         {
+            if (!_purchasesEnabled && IsRealMoneyPanel(panelType))
+                return;
+
             ActivePanel = panelType;
+            RefreshPanels();
+        }
+
+        private void RefreshPanels()
+        {
+            if (_panelsButtonsDic == null || _panelsDic == null)
+                return;
 
             foreach (var pair in _panelsButtonsDic)
-                pair.Value.SetActive(pair.Key == panelType);
+            {
+                var available = _purchasesEnabled || !IsRealMoneyPanel(pair.Key);
+                pair.Value.SetVisible(available);
+                pair.Value.SetActive(available && pair.Key == ActivePanel);
+            }
 
             foreach (var pair in _panelsDic)
-                pair.Value.SetVisible(pair.Key == panelType);
+            {
+                var available = _purchasesEnabled || !IsRealMoneyPanel(pair.Key);
+                pair.Value.SetVisible(available && pair.Key == ActivePanel);
+            }
+        }
+
+        private static bool IsRealMoneyPanel(PanelType panelType)
+        {
+            return panelType == PanelType.Packs || panelType == PanelType.Soft;
         }
 
         private void ToMainMenu() => BackRequested?.Invoke();

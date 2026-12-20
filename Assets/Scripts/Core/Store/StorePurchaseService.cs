@@ -28,7 +28,9 @@ namespace Core.Store
 
         public event Action<StoreOfferSO> Purchased;
 
-        public bool IsReady => _platform.IsReady;
+        public bool IsReady => RealMoneyPurchasesEnabled && _platform.IsReady;
+
+        public bool RealMoneyPurchasesEnabled => StoreFeatureFlags.RealMoneyPurchasesEnabled;
 
         public bool HasNoAds => _saveService.GetSaveData().NoAds;
 
@@ -55,6 +57,12 @@ namespace Core.Store
 
         public bool TryGetPrice(StoreOfferSO offer, out string price)
         {
+            if (!RealMoneyPurchasesEnabled)
+            {
+                price = string.Empty;
+                return false;
+            }
+
             if (_platform.TryGetPrice(offer, out price) && !string.IsNullOrEmpty(price))
                 return true;
 
@@ -64,7 +72,14 @@ namespace Core.Store
 
         public void Purchase(StoreOfferSO offer, Action<bool> onComplete)
         {
-            if (offer == null)
+            if (!RealMoneyPurchasesEnabled)
+            {
+                Log.Info("[Store] Purchase rejected: real-money purchases are disabled");
+                onComplete?.Invoke(false);
+                return;
+            }
+
+            if (offer == null || !offer.HasReward)
             {
                 onComplete?.Invoke(false);
                 return;

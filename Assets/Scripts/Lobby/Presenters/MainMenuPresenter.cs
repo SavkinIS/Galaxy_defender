@@ -1,5 +1,6 @@
 using System;
 using Core.Boosts;
+using Core.Store;
 using Galaxy.Data.Levels;
 using Galaxy.Infrastructure.Ads;
 using Galaxy.Infrastructure.Boosters;
@@ -24,6 +25,7 @@ namespace Galaxy.Lobby.Presenters
         private readonly ILevelProgressService _progressService;
         private readonly IInterstitialAdScheduler _interstitialAds;
         private readonly ITutorialProgress _tutorialProgress;
+        private readonly IStorePurchaseService _store;
 
         public MainMenuPresenter(MainMenuScreen mainMenuScreen,
             LobbyStateMachine lobbyStateMachine, IGlobalRouter globalRouter,
@@ -32,7 +34,8 @@ namespace Galaxy.Lobby.Presenters
             IGameLaunchContext launchContext,
             ILevelProgressService progressService,
             IInterstitialAdScheduler interstitialAds,
-            ITutorialProgress tutorialProgress)
+            ITutorialProgress tutorialProgress,
+            IStorePurchaseService store)
         {
             _mainMenuScreen = mainMenuScreen;
             _lobbyStateMachine = lobbyStateMachine;
@@ -43,11 +46,13 @@ namespace Galaxy.Lobby.Presenters
             _progressService = progressService;
             _interstitialAds = interstitialAds;
             _tutorialProgress = tutorialProgress;
+            _store = store;
         }
 
         public void Initialize()
         {
             _mainMenuScreen.Initialize(ChangeToGame, OpenShop, OpenSetting);
+            _mainMenuScreen.SetShopVisible(_store != null && _store.RealMoneyPurchasesEnabled);
          
             _mainMenuScreen.BoosterHolder?.InitShop(_boosterPurchase, _boosterInventory,
                 _mainMenuScreen.BoosterBuyPopup, _tutorialProgress);

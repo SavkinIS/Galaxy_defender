@@ -64,7 +64,7 @@ namespace Galaxy.Lobby.Presenters
 
         private void OnOfferRequested(StoreOfferSO offer)
         {
-            if (offer == null)
+            if (offer == null || !_store.RealMoneyPurchasesEnabled)
                 return;
 
             _store.Purchase(offer, success =>
@@ -87,6 +87,9 @@ namespace Galaxy.Lobby.Presenters
         {
             var cards = _screen.Offers;
             var currentLevel = _progress != null ? _progress.CurrentLevel : 1;
+            var purchasesEnabled = _store.RealMoneyPurchasesEnabled;
+
+            _screen.ApplyPurchaseAvailability(purchasesEnabled);
 
             for (var index = 0; index < cards.Count; index++)
             {
@@ -94,18 +97,20 @@ namespace Galaxy.Lobby.Presenters
                 if (card == null)
                     continue;
 
-                if (!_store.TryGetOffer(card.ProductId, out var offer))
+                if (!purchasesEnabled || !_store.TryGetOffer(card.ProductId, out var offer))
                 {
-                    card.Bind(null, string.Empty, false, false, _catalog, OnOfferRequested, currentLevel);
+                    card.Bind(null, string.Empty, false, false, purchasesEnabled, _catalog,
+                        OnOfferRequested, currentLevel);
                     continue;
                 }
 
                 _store.TryGetPrice(offer, out var price);
 
                 bool owned = _store.IsOwned(offer);
-                bool canBuy = _store.IsReady && !owned;
+                bool canBuy = purchasesEnabled && _store.IsReady && !owned;
 
-                card.Bind(offer, price, owned, canBuy, _catalog, OnOfferRequested, currentLevel);
+                card.Bind(offer, price, owned, canBuy, purchasesEnabled, _catalog,
+                    OnOfferRequested, currentLevel);
             }
         }
 

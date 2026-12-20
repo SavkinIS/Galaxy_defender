@@ -29,6 +29,12 @@ namespace Galaxy.Lobby.Screens.Shop
             _button.onClick.AddListener(() => onClick?.Invoke(_panelType));
         }
 
+        public void SetVisible(bool isVisible)
+        {
+            if (gameObject.activeSelf != isVisible)
+                gameObject.SetActive(isVisible);
+        }
+
         public void SetActive(bool isActive)
         {
             if (_isActive == isActive)

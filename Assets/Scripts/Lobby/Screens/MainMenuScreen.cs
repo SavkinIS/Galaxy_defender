@@ -50,6 +50,12 @@ namespace Galaxy.Lobby.Screens
             gameObject.SetActive(false);
         }
 
+        public void SetShopVisible(bool isVisible)
+        {
+            if (_changeToShop != null)
+                _changeToShop.gameObject.SetActive(isVisible);
+        }
+
         public void SetLevelInfo(string levelLabel, string difficultyLabel, LevelBand band)
         {
             if (_levelText != null)
