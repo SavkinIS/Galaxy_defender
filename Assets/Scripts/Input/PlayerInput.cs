@@ -4,15 +4,35 @@ using UnityEngine;
 public class PlayerInput : MonoBehaviour
 {
     private const int LeftMouseButton = 0;
-    private const int RightMouseButton = 1;
-    
+    private const float TouchMouseDuplicateWindow = 0.5f;
+
     public event Action<Vector2> MouseClicked;
+
+    private float _lastTouchTime = float.NegativeInfinity;
 
     private void Update()
     {
-        if (Input.GetMouseButtonDown(LeftMouseButton))
+        if (HandleTouch())
+            return;
+
+        if (Input.GetMouseButtonDown(LeftMouseButton) &&
+            Time.unscaledTime - _lastTouchTime > TouchMouseDuplicateWindow)
         {
             MouseClicked?.Invoke(Input.mousePosition);
         }
+    }
+
+    private bool HandleTouch()
+    {
+        if (Input.touchCount <= 0)
+            return false;
+
+        Touch touch = Input.GetTouch(0);
+        if (touch.phase != TouchPhase.Began)
+            return false;
+
+        _lastTouchTime = Time.unscaledTime;
+        MouseClicked?.Invoke(touch.position);
+        return true;
     }
 }

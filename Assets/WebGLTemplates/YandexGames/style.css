@@ -1,5 +1,9 @@
 html {
     box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: {{{ BACKGROUND_COLOR }}};
 }
 
 *, *:before, *:after {
@@ -7,8 +11,23 @@ html {
 }
 
 html, body {
+    width: 100%;
     height: 100%;
-	touch-action: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    background: {{{ BACKGROUND_COLOR }}};
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    height: 100dvh;
 }
 
 canvas {
@@ -20,27 +39,68 @@ body {
 }
 
 #unity-container {
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    position: relative;
+    height: 100dvh;
+    padding: 0;
+    /* Отступы под вырез (notch) и полосу жестов iPhone в ландшафтной ориентации */
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background: {{{ BACKGROUND_COLOR }}};
 }
 
 #unity-canvas {
     width: 100%;
     height: 100%;
+    display: block;
     background: {{{ BACKGROUND_COLOR }}};
-	touch-action: none;
+    touch-action: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 
 #loading-cover {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
+    z-index: 10;
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+/* Подсказка повернуть устройство: игра рассчитана на горизонтальную ориентацию */
+#rotate-device {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.94);
+    color: #ffffff;
+    font: 600 18px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    text-align: center;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+    #rotate-device {
+        display: flex;
+    }
 }
 
 #unity-loading-bar {

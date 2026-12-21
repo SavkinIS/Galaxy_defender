@@ -32,7 +32,10 @@ namespace Galaxy.Infrastructure.Parallax
 
         private void Update()
         {
-            Vector3 viewportMouse = _camera.ScreenToViewportPoint(Input.mousePosition);
+            Vector2 pointerPosition = Input.touchCount > 0
+                ? Input.GetTouch(0).position
+                : (Vector2)Input.mousePosition;
+            Vector3 viewportMouse = _camera.ScreenToViewportPoint(pointerPosition);
 
             Vector3 targetOffset = new Vector3(
                 (viewportMouse.x - 0.5f) * 2f * _maxOffset,
