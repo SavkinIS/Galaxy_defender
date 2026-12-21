@@ -40,15 +40,27 @@ body {
 
 #unity-container {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
+    margin: auto;
     width: 100%;
     height: 100%;
     height: 100dvh;
     padding: 0;
-    /* Отступы под вырез (notch) и полосу жестов iPhone в ландшафтной ориентации */
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     background: {{{ BACKGROUND_COLOR }}};
+}
+
+/* ПК: горизонтальное соотношение сторон 16:9 */
+html.is-desktop #unity-container {
+    width: min(100vw, calc(100dvh * 16 / 9));
+    height: min(100dvh, calc(100vw * 9 / 16));
+}
+
+/* Мобильные: вертикальное соотношение сторон 9:16 */
+html.is-mobile #unity-container {
+    width: min(calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+               calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 9 / 16));
+    height: min(calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+                calc((100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) * 16 / 9));
 }
 
 #unity-canvas {
@@ -76,14 +88,11 @@ body {
     align-items: center;
 }
 
-/* Подсказка повернуть устройство: игра рассчитана на горизонтальную ориентацию */
+/* Подсказка повернуть устройство: на мобильных игра рассчитана на вертикальную ориентацию */
 #rotate-device {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     z-index: 10000;
     align-items: center;
     justify-content: center;
@@ -97,8 +106,8 @@ body {
     user-select: none;
 }
 
-@media (orientation: portrait) and (pointer: coarse) {
-    #rotate-device {
+@media (orientation: landscape) {
+    html.is-mobile #rotate-device {
         display: flex;
     }
 }

@@ -58,7 +58,7 @@
             <div class="spinner"></div>
         </div>
     </div>
-    <div id="rotate-device">Поверните устройство горизонтально</div>
+    <div id="rotate-device">Поверните устройство вертикально</div>
 
     <!-- Additional body modules -->
 
@@ -104,7 +104,22 @@
             return false;
         }());
 
-        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        function IsMobileDevice() {
+            const userAgent = navigator.userAgent || "";
+            if (/iPhone|iPad|iPod|Android/i.test(userAgent))
+                return true;
+
+            // iPadOS 13+ представляется как Macintosh, но имеет сенсорный экран
+            if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+                return true;
+
+            return false;
+        }
+
+        const isMobileDevice = IsMobileDevice();
+        document.documentElement.classList.add(isMobileDevice ? "is-mobile" : "is-desktop");
+
+        if (isMobileDevice) {
             container.className = "unity-mobile";
             //config.devicePixelRatio = 1;
         }
