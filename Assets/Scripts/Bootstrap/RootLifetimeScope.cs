@@ -43,7 +43,9 @@ public class RootLifetimeScope : LifetimeScope
         builder.Register<InputLockService>(Lifetime.Singleton).AsSelf().As<IInputLockService>();
         builder.Register<TutorialProgress>(Lifetime.Singleton).AsSelf().As<ITutorialProgress>();
         builder.Register<SoftCurrencyService>(Lifetime.Singleton).As<ISoftCurrencyService>();
-        builder.Register<GlobalRouter>(Lifetime.Singleton).As<IGlobalRouter>();
+        builder.RegisterComponentOnNewGameObject<GlobalRouter>(Lifetime.Singleton, "GlobalRouter")
+            .DontDestroyOnLoad()
+            .As<IGlobalRouter>();
         builder.Register<FileSaveStorage>(Lifetime.Singleton).AsSelf().As<ISaveStorage>();
         builder.Register<SaveService>(Lifetime.Singleton).AsSelf().As<ISaveService>();
         builder.Register<BoosterInventoryService>(Lifetime.Singleton).AsSelf().As<IBoosterInventoryService>();

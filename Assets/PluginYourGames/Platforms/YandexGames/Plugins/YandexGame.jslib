@@ -41,10 +41,9 @@ mergeInto(LibraryManager.library,
 	},
 	
     LogStyledMessage: function(message, style) {
-		LogStyledMessage(UTF8ToString(message), UTF8ToString(style));
-    },
-	
-	LogStyledMessage: function(message) {
-		LogStyledMessage(UTF8ToString(message));
+		if (style === undefined)
+			window.LogStyledMessage(UTF8ToString(message));
+		else
+			window.LogStyledMessage(UTF8ToString(message), UTF8ToString(style));
     }
 });

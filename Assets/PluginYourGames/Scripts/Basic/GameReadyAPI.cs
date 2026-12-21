@@ -27,15 +27,15 @@
 
         public static void GameReadyAPI()
         {
-            if (!gameReadyDone)
-            {
+            if (gameReadyDone || !isSDKEnabled)
+                return;
+
 #if UNITY_EDITOR
-                if (!infoYG.Basic.autoGRA)
-                    Message("Game Ready API (manual call)");
+            if (!infoYG.Basic.autoGRA)
+                Message("Game Ready API (manual call)");
 #endif
-                gameReadyDone = true;
-                iPlatform.GameReadyAPI();
-            }
+            gameReadyDone = true;
+            iPlatform.GameReadyAPI();
         }
 
         private static void InvokeGameReadyAPI()

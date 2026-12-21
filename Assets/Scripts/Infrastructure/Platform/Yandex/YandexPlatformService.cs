@@ -12,9 +12,22 @@ namespace Galaxy.Infrastructure.Platform
         
         public void NotifyGameReady()
         {
+            if (YG2.isSDKEnabled)
+            {
+                YG2.GameReadyAPI();
+                return;
+            }
+
+            YG2.onGetSDKData -= OnSdkDataForGameReady;
+            YG2.onGetSDKData += OnSdkDataForGameReady;
+        }
+
+        private void OnSdkDataForGameReady()
+        {
+            YG2.onGetSDKData -= OnSdkDataForGameReady;
             YG2.GameReadyAPI();
         }
-        
+
         public YandexPlatformService()
         {
             YG2.onGetSDKData += OnSdkReady;

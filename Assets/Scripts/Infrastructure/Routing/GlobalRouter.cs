@@ -1,11 +1,11 @@
 using System;
-using System.Threading.Tasks;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Galaxy.Infrastructure.Routing
 {
-    public class GlobalRouter : IGlobalRouter
+    public class GlobalRouter : MonoBehaviour, IGlobalRouter
     {
         private bool _loadingInProcess;
         private bool _isSuccess;
@@ -14,46 +14,65 @@ namespace Galaxy.Infrastructure.Routing
         public event Action<bool> OnSceneLoaded;
         public event Action<float> OnSceneProgressChanged;
 
-
-        public async void ChangeScene(SceneId sceneToLoad)
+        public void ChangeScene(SceneId sceneToLoad)
         {
             if (_loadingInProcess)
                 return;
-            
+
+            StartCoroutine(ChangeSceneRoutine(sceneToLoad));
+        }
+
+        private IEnumerator ChangeSceneRoutine(SceneId sceneToLoad)
+        {
             _loadingInProcess = true;
             _isSuccess = false;
-            
+
+            OnSceneStartLoading?.Invoke();
+            yield return WaitUnscaled(1f);
+
+            AsyncOperation operation = null;
+
             try
             {
-                OnSceneStartLoading?.Invoke();
-                await Task.Delay(1000);
-               
-                AsyncOperation operation = SceneManager.LoadSceneAsync(BuildSettings.GetSceneName(sceneToLoad));
+                string sceneName = BuildSettings.GetSceneName(sceneToLoad);
+                operation = SceneManager.LoadSceneAsync(sceneName);
 
                 if (operation == null)
                 {
                     throw new NullReferenceException($"Cannot load scene '{sceneToLoad}'");
                 }
-                
-                while (!operation.isDone)
-                {
-                    OnSceneProgressChanged?.Invoke(operation.progress);
-                    await Task.Yield();
-                }
-
-                _isSuccess = true;
-                
-                await Task.Delay(1000);
             }
             catch (Exception e)
             {
                 Log.Error(e.ToString());
+                operation = null;
             }
-            finally
+
+            if (operation != null)
             {
-                _loadingInProcess = false;
-                OnSceneLoaded?.Invoke(_isSuccess);
-                _isSuccess = false;
+                while (!operation.isDone)
+                {
+                    OnSceneProgressChanged?.Invoke(operation.progress);
+                    yield return null;
+                }
+
+                _isSuccess = true;
+                yield return WaitUnscaled(1f);
+            }
+
+            _loadingInProcess = false;
+            OnSceneLoaded?.Invoke(_isSuccess);
+            _isSuccess = false;
+        }
+
+        private static IEnumerator WaitUnscaled(float seconds)
+        {
+            float elapsed = 0f;
+
+            while (elapsed < seconds)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
             }
         }
     }

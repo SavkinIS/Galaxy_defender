@@ -3169,29 +3169,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1272040579}
     m_Modifications:
-    - target: {fileID: 431902594727739908, guid: 4f204f0b4fe0d423aad251f9057d58f2, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 431902594727739908, guid: 4f204f0b4fe0d423aad251f9057d58f2, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2972601619679595222, guid: 4f204f0b4fe0d423aad251f9057d58f2, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2994400285699033212, guid: 4f204f0b4fe0d423aad251f9057d58f2, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 3193134640631714786, guid: 4f204f0b4fe0d423aad251f9057d58f2, type: 3}
       propertyPath: m_Name
       value: SettingScreen
-      objectReference: {fileID: 0}
-    - target: {fileID: 4599194123579623519, guid: 4f204f0b4fe0d423aad251f9057d58f2, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6235771725884654894, guid: 4f204f0b4fe0d423aad251f9057d58f2, type: 3}
       propertyPath: m_Pivot.x
@@ -3271,10 +3251,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6235771725884654894, guid: 4f204f0b4fe0d423aad251f9057d58f2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8881653541301136260, guid: 4f204f0b4fe0d423aad251f9057d58f2, type: 3}
-      propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
