@@ -8,6 +8,7 @@ using Galaxy.Data.Levels;
 using Galaxy.Game.Ship;
 using Galaxy.Infrastructure.Ads;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Leaderboards;
 using Galaxy.Infrastructure.Levels;
 using Galaxy.Infrastructure.Tutorial;
 using UnityEngine;
@@ -38,6 +39,7 @@ namespace Galaxy.Game
         private readonly BoosterBuyPopup _boosterBuyPopup;
         private readonly IGameLaunchContext _launchContext;
         private readonly ILevelProgressService _progressService;
+        private readonly ILeaderboardService _leaderboard;
         private readonly IEnemySelector _enemySelector;
         private readonly LevelCatalogSO _levelCatalog;
         private readonly GenerationSettingsCatalogSO _generationSettingsCatalog;
@@ -60,6 +62,7 @@ namespace Galaxy.Game
             BoosterBuyPopup boosterBuyPopup,
             IGameLaunchContext launchContext,
             ILevelProgressService progressService,
+            ILeaderboardService leaderboard,
             IEnemySelector enemySelector,
             LevelCatalogSO levelCatalog,
             GenerationSettingsCatalogSO generationSettingsCatalog,
@@ -87,6 +90,7 @@ namespace Galaxy.Game
             _boosterBuyPopup = boosterBuyPopup;
             _launchContext = launchContext;
             _progressService = progressService;
+            _leaderboard = leaderboard;
             _enemySelector = enemySelector;
             _levelCatalog = levelCatalog;
             _generationSettingsCatalog = generationSettingsCatalog;
@@ -326,6 +330,8 @@ namespace Galaxy.Game
                 Log.Info($"[Level] completed {_currentLevel}, next is {_progressService.CurrentLevel}");
             else
                 Log.Info($"[Level] {_currentLevel} already completed, no reward");
+
+            _leaderboard?.SubmitCompletedLevels(Math.Max(0, _progressService.CurrentLevel - 1));
 
             int reward = isFirstCompletion
                 ? (_sessionSettings != null

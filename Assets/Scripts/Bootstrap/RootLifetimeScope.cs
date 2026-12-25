@@ -7,6 +7,7 @@ using Galaxy.Data.Levels;
 using Galaxy.Infrastructure.Ads;
 using Galaxy.Infrastructure.Audio;
 using Galaxy.Infrastructure.Boosters;
+using Galaxy.Infrastructure.Leaderboards;
 using Galaxy.Infrastructure.Levels;
 using Galaxy.Infrastructure.Localization;
 using Galaxy.Infrastructure.Platform;
@@ -51,6 +52,7 @@ public class RootLifetimeScope : LifetimeScope
         RegisterStore(builder);
         RegisterAds(builder);
         RegisterAudio(builder);
+        builder.Register<YandexLeaderboardService>(Lifetime.Singleton).AsSelf().As<ILeaderboardService>();
         RegisterLocalization(builder);
         RegisterLevels(builder);
         RegisterTutorial(builder);

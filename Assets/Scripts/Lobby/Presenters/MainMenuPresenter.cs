@@ -51,7 +51,7 @@ namespace Galaxy.Lobby.Presenters
 
         public void Initialize()
         {
-            _mainMenuScreen.Initialize(ChangeToGame, OpenShop, OpenSetting);
+            _mainMenuScreen.Initialize(ChangeToGame, OpenShop, OpenSetting, OpenLeaderboard);
             _mainMenuScreen.SetShopVisible(_store != null && _store.RealMoneyPurchasesEnabled);
          
             _mainMenuScreen.BoosterHolder?.InitShop(_boosterPurchase, _boosterInventory,
@@ -121,6 +121,9 @@ namespace Galaxy.Lobby.Presenters
 
         private void OpenSetting()
             => ChangeState(LobbyStateId.Settings);
+
+        private void OpenLeaderboard()
+            => ChangeState(LobbyStateId.Leaderboard);
 
         private void ChangeState(LobbyStateId stateId)
         {

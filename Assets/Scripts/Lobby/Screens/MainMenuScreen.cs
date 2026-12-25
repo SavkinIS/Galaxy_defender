@@ -14,6 +14,7 @@ namespace Galaxy.Lobby.Screens
         [SerializeField] private Button _changeToGame;
         [SerializeField] private Button _changeToSettings;
         [SerializeField] private Button _changeToShop;
+        [SerializeField] private Button _changeToLeaderboard;
         [SerializeField] private SoftCurrencyView _softCurrencyView;
         [SerializeField] private BoosterHolder _boosterHolder;
         [SerializeField] private BoosterBuyPopup _boosterBuyPopup;
@@ -27,6 +28,7 @@ namespace Galaxy.Lobby.Screens
         private Action _changeToGameCallback;
         private Action _openShopCallback;
         private Action _openSettingCallback;
+        private Action _openLeaderboardCallback;
 
         public void OnEnable()
         {
@@ -65,11 +67,13 @@ namespace Galaxy.Lobby.Screens
                 _difficultyView.SetDifficulty(band, difficultyLabel);
         }
 
-        public void Initialize(Action changeToGameCallback, Action openShopCallback, Action openSettingCallback)
+        public void Initialize(Action changeToGameCallback, Action openShopCallback,
+            Action openSettingCallback, Action openLeaderboardCallback)
         {
             _changeToGameCallback = changeToGameCallback;
             _openShopCallback = openShopCallback;
             _openSettingCallback = openSettingCallback;
+            _openLeaderboardCallback = openLeaderboardCallback;
             gameObject.SetActive(false);
         }
 
@@ -80,11 +84,19 @@ namespace Galaxy.Lobby.Screens
             _changeToGame.onClick.AddListener(MoveToGame);
             _changeToSettings.onClick.AddListener(MoveToSetting);
             _changeToShop.onClick.AddListener(MoveToShop);
+
+            if (_changeToLeaderboard != null)
+                _changeToLeaderboard.onClick.AddListener(MoveToLeaderboard);
         }
 
         private void MoveToShop()
         {
             _openShopCallback?.Invoke();
+        }
+
+        private void MoveToLeaderboard()
+        {
+            _openLeaderboardCallback?.Invoke();
         }
 
         private void MoveToSetting()
@@ -102,6 +114,9 @@ namespace Galaxy.Lobby.Screens
             _changeToGame.onClick.RemoveAllListeners();
             _changeToSettings.onClick.RemoveAllListeners();
             _changeToShop.onClick.RemoveAllListeners();
+
+            if (_changeToLeaderboard != null)
+                _changeToLeaderboard.onClick.RemoveAllListeners();
         }
     }
 }

@@ -33,6 +33,56 @@ MonoBehaviour:
     enable: 1
     saveScoreAnonymousPlayers: 1
     listLBSim:
+    - technoName: Leaderboard
+      entries: '1. StarPilot: 24
+
+        2. Luna: 18
+
+        3. Player current:
+        12
+
+        4. anonymous: 7
+
+        5. Nova: 3'
+      isDefault: 0
+      isInvertSortOrder: 0
+      decimalOffset: 0
+      type: numeric
+      players:
+      - rank: 1
+        name: StarPilot
+        score: 24
+        photo: demo image
+        uniqueID: 101
+        extraData: 
+      - rank: 2
+        name: Luna
+        score: 18
+        photo: demo image
+        uniqueID: 102
+        extraData: 
+      - rank: 3
+        name: Player current
+        score: 12
+        photo: demo image
+        uniqueID: 000
+        extraData: 
+      - rank: 4
+        name: anonymous
+        score: 7
+        photo: anonymous
+        uniqueID: 104
+        extraData: 
+      - rank: 5
+        name: Nova
+        score: 3
+        photo: demo image
+        uniqueID: 105
+        extraData: 
+      currentPlayer:
+        rank: 3
+        score: 12
+        extraData: 
     - technoName: test
       entries: '1. Max: 10
 

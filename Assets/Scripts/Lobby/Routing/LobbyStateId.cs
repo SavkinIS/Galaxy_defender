@@ -2,6 +2,6 @@ namespace Galaxy.Lobby.Routing
 {
     public enum LobbyStateId
     {
-        MainMenu, Shop, Settings
+        MainMenu, Shop, Settings, Leaderboard
     }
 }

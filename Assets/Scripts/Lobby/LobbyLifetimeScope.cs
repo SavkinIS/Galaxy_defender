@@ -16,12 +16,14 @@ namespace Galaxy.Lobby
         [SerializeField] private MainMenuScreen _mainMenuScreen;
         [SerializeField] private ShopScreen _shopScreen;
         [SerializeField] private SettingsScreen _settingsScreen;
+        [SerializeField] private LeaderboardScreen _leaderboardScreen;
     
         protected override void Configure(IContainerBuilder builder)
         {
             builder.RegisterComponent(_mainMenuScreen);
             builder.RegisterComponent(_shopScreen);
             builder.RegisterComponent(_settingsScreen);
+            builder.RegisterComponent(_leaderboardScreen);
             
             builder.RegisterComponent(_mainMenuScreen.SoftCurrencyView).Keyed("Main");
             builder.RegisterComponent(_shopScreen.SoftCurrencyView).Keyed("Shop");
@@ -30,9 +32,11 @@ namespace Galaxy.Lobby
             builder.Register<MainMenuPresenter>(Lifetime.Scoped).AsSelf().As<IInitializable>().As<IDisposable>();
             builder.Register<ShopPresenter>(Lifetime.Scoped).AsSelf().As<IInitializable>();
             builder.Register<SettingPresenter>(Lifetime.Scoped).AsSelf().As<IInitializable>();
+            builder.Register<LeaderboardPresenter>(Lifetime.Scoped).AsSelf().As<IInitializable>().As<IDisposable>();
             builder.Register<MainMenuState>(Lifetime.Scoped).As<ILobbyState>();
             builder.Register<ShopState>(Lifetime.Scoped).As<ILobbyState>();
             builder.Register<SettingState>(Lifetime.Scoped).As<ILobbyState>();
+            builder.Register<LeaderboardState>(Lifetime.Scoped).As<ILobbyState>();
             builder.Register<SoftCurrencyPresenter>(Lifetime.Scoped).AsSelf().As<IStartable>();
 
             builder.RegisterEntryPoint<LobbyEntryPoint>();

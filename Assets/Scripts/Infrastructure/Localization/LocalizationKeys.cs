@@ -61,6 +61,15 @@ namespace Galaxy.Infrastructure.Localization
             public const string ShipsCount = "game.ships.count";
         }
 
+        public static class Leaderboard
+        {
+            public const string Title = "leaderboard.title";
+            public const string Button = "leaderboard.button";
+            public const string LevelsFormat = "leaderboard.levels_format";
+            public const string Empty = "leaderboard.empty";
+            public const string Anonymous = "leaderboard.anonymous";
+        }
+
         public static class Tutorial
         {
             public const string CoreIntro = "tutorial.core.intro";
