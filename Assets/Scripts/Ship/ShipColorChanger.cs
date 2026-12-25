@@ -8,6 +8,7 @@ public sealed class ShipColorChanger : MonoBehaviour
     [SerializeField] private TurbineFireEffect _turbineEffect;
 
     private Color _currentColor = Color.white;
+    private Material _baseVisualMaterial;
 
     public Color CurrentColor => _currentColor;
     public Renderer VisualRenderer => _shipRenderer;
@@ -19,6 +20,13 @@ public sealed class ShipColorChanger : MonoBehaviour
 
         if (_turbineEffect == null)
             _turbineEffect = GetComponentInChildren<TurbineFireEffect>(true);
+
+        if (_shipRenderer != null)
+        {
+            Material[] materials = _shipRenderer.sharedMaterials;
+            if (materials.Length > 0)
+                _baseVisualMaterial = materials[0];
+        }
     }
 
     public void SetColor(Color color)
@@ -26,28 +34,27 @@ public sealed class ShipColorChanger : MonoBehaviour
         _currentColor = color;
 
         if (_shipRenderer != null)
-            _shipRenderer.material.color = color;
+            ApplySharedMaterial(color);
 
-        ApplyToEffect(color);
     }
 
-    private void ApplyToEffect(Color color)
+    private void ApplySharedMaterial(Color color)
     {
-        return;
-        var systems = _turbineEffect != null ? _turbineEffect.ParticleSystems : null;
-        if (systems == null)
+        Material[] materials = _shipRenderer.sharedMaterials;
+        if (materials.Length == 0)
             return;
 
-        var gradient = new ParticleSystem.MinMaxGradient(color);
+        Material prototype = _baseVisualMaterial != null ? _baseVisualMaterial : materials[0];
+        Material bodyMaterial = SharedMaterialPalette.GetMaterial(prototype, color);
+        if (bodyMaterial == null)
+            return;
 
-        for (var index = 0; index < systems.Length; index++)
+        if (materials[0] != bodyMaterial)
         {
-            var particles = systems[index];
-            if (particles == null)
-                continue;
-
-            var main = particles.main;
-            main.startColor = gradient;
+            materials[0] = bodyMaterial;
+            _shipRenderer.sharedMaterials = materials;
         }
+
+        _shipRenderer.SetPropertyBlock(null, 0);
     }
 }

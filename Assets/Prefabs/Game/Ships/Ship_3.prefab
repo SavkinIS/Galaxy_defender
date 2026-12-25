@@ -508,6 +508,25 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &8300000000000000104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6735096670400510106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1a2b3c4d5e6f708192a3b4c5d6e7f80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _pushDistance: 0.12
+  _shakeAngle: 14
+  _pushDuration: 0.08
+  _returnDuration: 0.12
+  _shakeDuration: 0.28
+  _shakeVibrato: 16
+  _randomness: 60
 --- !u!114 &-4466253722961157791
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -520,7 +539,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec5756a85e774613b13af215b04e43b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _meshRenderer: {fileID: 5680677136544003285}
   _size: 3
   _currentBullets: {fileID: 5574241093981563613}
   _directionArrow: {fileID: 4780682856947012505}
@@ -1108,6 +1126,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 670215c5afae840178ff23ebdaf34ca9, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 670215c5afae840178ff23ebdaf34ca9, type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
       objectReference: {fileID: 2100000, guid: 28fe1f5aa76fe4230870f0e95794d198, type: 2}
@@ -1219,21 +1241,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4001, guid: 4d5e6f708192a3b4c5d6e7f801020304, type: 3}
   m_PrefabInstance: {fileID: 8300000000000000102}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8300000000000000104
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6735096670400510106}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f1a2b3c4d5e6f708192a3b4c5d6e7f80, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _pushDistance: 0.12
-  _shakeAngle: 14
-  _pushDuration: 0.08
-  _returnDuration: 0.12
-  _shakeDuration: 0.28
-  _shakeVibrato: 16

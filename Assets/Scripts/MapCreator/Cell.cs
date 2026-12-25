@@ -12,6 +12,14 @@ public class Cell : MonoBehaviour
     public Color Color { get; private set; }
     public MeshRenderer VisualRenderer => _meshRenderer;
 
+    private Material _baseMaterial;
+
+    private void Awake()
+    {
+        if (_meshRenderer != null)
+            _baseMaterial = _meshRenderer.sharedMaterial;
+    }
+
     public void SetIndex(int x, int y)
     {
         _x = x;
@@ -24,7 +32,15 @@ public class Cell : MonoBehaviour
             throw new NullReferenceException();
 
         Color = color;
-        _meshRenderer.material.color = color;
+
+        if (_baseMaterial == null)
+            _baseMaterial = _meshRenderer.sharedMaterial;
+
+        Material material = SharedMaterialPalette.GetMaterial(_baseMaterial, color);
+        if (material != null && _meshRenderer.sharedMaterial != material)
+            _meshRenderer.sharedMaterial = material;
+
+        _meshRenderer.SetPropertyBlock(null);
 
         if (hasColor)
             Enable();

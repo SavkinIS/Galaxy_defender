@@ -6,12 +6,11 @@ using UnityEngine;
 
 public class ShipView : MonoBehaviour
 {
-    private const string EmissionColorProperty = "_EmissionColor";
-
     [SerializeField] private int _size;
     [SerializeField] private BulletsCounterView _currentBullets;
     [SerializeField] private ShipDirectionArrow _directionArrow;
     [SerializeField] private ShipDisappearEffect _disappearEffect;
+    [SerializeField] private ShipAnimator _shipAnimator;
     [SerializeField] private ShipColorChanger _colorChanger;
     [SerializeField] private TurbineFireEffect _turbineEffect;
     [SerializeField] private ShipBlockedFeedback _blockedFeedback;
@@ -22,9 +21,6 @@ public class ShipView : MonoBehaviour
     private Coroutine _waitingRoutine;
     private Coroutine _volleyRoutine;
     private Tween _battleMovement;
-    private Tween _recoilTween;
-    private Vector3 _recoilBaseScale;
-    private bool _recoilBaseScaleCaptured;
     private bool _disappearing;
     private ShipData _shipData;
     private RimPlacement _placement;
@@ -51,6 +47,12 @@ public class ShipView : MonoBehaviour
             _blockedFeedback = GetComponent<ShipBlockedFeedback>();
 
         EnsureDisappearEffect();
+
+        if (_shipAnimator == null)
+            _shipAnimator = GetComponent<ShipAnimator>();
+
+        if (_shipAnimator == null)
+            _shipAnimator = gameObject.AddComponent<ShipAnimator>();
     }
 
     private void EnsureDisappearEffect()
@@ -62,6 +64,7 @@ public class ShipView : MonoBehaviour
     public void SetData(ShipData data)
     {
         _shipData = data;
+        _disappearing = false;
         SetColor(_shipData.Color);
         SetEffectActive(false);
         StopBlockedFeedback();
@@ -119,34 +122,7 @@ public class ShipView : MonoBehaviour
         if (_disappearing)
             return;
 
-        if (!_recoilBaseScaleCaptured)
-        {
-            _recoilBaseScale = transform.localScale;
-            _recoilBaseScaleCaptured = true;
-        }
-
-        if (_recoilTween != null)
-        {
-            _recoilTween.Kill();
-            _recoilTween = null;
-        }
-
-        transform.localScale = _recoilBaseScale;
-
-        var punch = _recoilBaseScale * 0.04f;
-        if (punch.sqrMagnitude <= 0.0000001f)
-            punch = Vector3.one * 0.04f;
-
-        _recoilTween = transform
-            .DOPunchScale(punch, 0.18f, 6, 0.5f)
-            .SetUpdate(true)
-            .SetLink(gameObject)
-            .OnComplete(() =>
-            {
-                transform.localScale = _recoilBaseScale;
-                _recoilTween = null;
-            })
-            .OnKill(() => transform.localScale = _recoilBaseScale);
+        _shipAnimator.PlayShotRecoil();
     }
 
     public void StartWaitingRoutine(IEnumerator routine)
@@ -274,7 +250,6 @@ public class ShipView : MonoBehaviour
         StopBlockedFeedback();
         _directionArrow?.Hide();
         _currentBullets.Disable();
-        StopRecoil();
 
         if (!gameObject.activeInHierarchy)
         {
@@ -282,89 +257,20 @@ public class ShipView : MonoBehaviour
             return;
         }
 
-        var startScale = _recoilBaseScaleCaptured ? _recoilBaseScale : transform.localScale;
+        var startScale = _shipAnimator.BaseScale;
         if (startScale == Vector3.zero)
             startScale = Vector3.one;
 
         transform.localScale = startScale;
 
-        var material = VisualRenderer != null ? VisualRenderer.material : null;
-        var startColor = material != null
-            ? material.color
+        var renderer = VisualRenderer;
+        var sharedMaterial = renderer != null ? renderer.sharedMaterial : null;
+        var startColor = sharedMaterial != null
+            ? sharedMaterial.color
             : (_shipData != null ? _shipData.Color : Color.white);
-
-        if (startColor.a <= 0.001f)
-            startColor = Color.white;
-
-        var radius = GetEffectRadius(out _);
-        var startPosition = transform.position;
 
         _disappearEffect?.Play(startColor);
 
-        var hasEmission = material != null && material.HasProperty(EmissionColorProperty);
-        var startEmission = hasEmission ? material.GetColor(EmissionColorProperty) : Color.black;
-
-        var sequence = DOTween.Sequence()
-            .SetUpdate(true)
-            .SetLink(gameObject);
-
-        sequence.Append(transform.DOScale(startScale * 1.12f, 0.07f).SetEase(Ease.OutQuad));
-        if (material != null)
-            sequence.Join(material.DOColor(Color.Lerp(startColor, Color.white, 0.9f), 0.07f));
-        if (hasEmission)
-            sequence.Join(material.DOColor(Color.Lerp(startColor, Color.white, 0.85f) * 2f,
-                EmissionColorProperty, 0.07f));
-
-        sequence.Append(transform.DOScale(Vector3.zero, 0.17f).SetEase(Ease.InQuad));
-        sequence.Join(transform.DOMoveY(startPosition.y + radius * 0.8f, 0.17f)
-            .SetEase(Ease.OutQuad));
-        if (material != null)
-            sequence.Join(material.DOColor(Color.Lerp(startColor, Color.black, 0.6f), 0.17f));
-        if (hasEmission)
-            sequence.Join(material.DOColor(Color.black, EmissionColorProperty, 0.17f));
-
-        sequence.OnComplete(() => FinishDisappear(startScale, startPosition, startColor,
-            startEmission, material));
-    }
-
-    private void FinishDisappear(Vector3 startScale, Vector3 startPosition, Color startColor,
-        Color startEmission, Material material)
-    {
-        if (material != null)
-        {
-            material.color = startColor;
-
-            if (material.HasProperty(EmissionColorProperty))
-                material.SetColor(EmissionColorProperty, startEmission);
-        }
-
-        transform.SetPositionAndRotation(startPosition, transform.rotation);
-        transform.localScale = startScale;
-        gameObject.SetActive(false);
-    }
-
-    private void StopRecoil()
-    {
-        if (_recoilTween == null)
-            return;
-
-        var recoil = _recoilTween;
-        _recoilTween = null;
-        recoil.Kill();
-    }
-
-    private float GetEffectRadius(out Vector3 center)
-    {
-        center = transform.position;
-
-        if (VisualRenderer == null)
-            return 0.5f;
-
-        var bounds = VisualRenderer.bounds;
-        center = bounds.center;
-
-        var size = bounds.size;
-        var largestSide = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
-        return Mathf.Max(0.05f, largestSide * 0.5f);
+        _shipAnimator.Play(renderer, startColor, startScale, () => gameObject.SetActive(false));
     }
 }
