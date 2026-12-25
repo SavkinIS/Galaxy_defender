@@ -33,6 +33,7 @@ namespace Galaxy.Infrastructure.Localization
         public static class Menu
         {
             public const string LevelFormat = "menu.level.format";
+            public const string Start = "menu.start";
         }
 
         public static class Difficulty

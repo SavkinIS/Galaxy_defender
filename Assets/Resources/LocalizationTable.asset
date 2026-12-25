@@ -248,12 +248,17 @@ MonoBehaviour:
   - Key: retry
     Ru: "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C"
     En: Retry
-    Tr: "Tekrar dene"
+    Tr: Tekrar dene
   - Key: decline
     Ru: "\u041E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u044C"
     En: Decline
     Tr: Reddet
   - Key: popup.exit.confirm
-    Ru: "\u0412\u044B\u0439\u0442\u0438 \u0432 \u043C\u0435\u043D\u044E? \u041F\u0440\u043E\u0433\u0440\u0435\u0441\u0441 \u0443\u0440\u043E\u0432\u043D\u044F \u0431\u0443\u0434\u0435\u0442 \u043F\u043E\u0442\u0435\u0440\u044F\u043D."
+    Ru: "\u0412\u044B\u0439\u0442\u0438 \u0432 \u043C\u0435\u043D\u044E? \u041F\u0440\u043E\u0433\u0440\u0435\u0441\u0441
+      \u0443\u0440\u043E\u0432\u043D\u044F \u0431\u0443\u0434\u0435\u0442 \u043F\u043E\u0442\u0435\u0440\u044F\u043D."
     En: Exit to menu? Level progress will be lost.
-    Tr: "Men\u00FCye d\xF6n? Seviye ilerlemesi kaybolacak."
+    Tr: "Men\xFCye d\xF6n? Seviye ilerlemesi kaybolacak."
+  - Key: menu.start
+    Ru: "\u0421\u0442\u0430\u0440\u0442"
+    En: Start
+    Tr: "Ba\u015Fla"
