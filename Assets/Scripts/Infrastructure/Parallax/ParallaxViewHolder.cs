@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Galaxy.Infrastructure.Parallax
 {
-    public sealed class ParallaxViewHolder : MonoBehaviour
+    public sealed class ParallaxViewHolder_old : MonoBehaviour
     {
         [SerializeField] private List<SpriteParallax> _parallaxes = new List<SpriteParallax>();
 

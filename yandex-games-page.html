@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Космический защитник. Puzzle — страница игры для Яндекс Игр</title>
+<style>
+:root{
+  --bg:#f5f6fa; --card:#ffffff; --text:#16181d; --muted:#5e6675; --line:#dde1e9;
+  --accent:#4f46e5; --accent-soft:#eef0ff; --ok:#0f7a4d; --ok-soft:#e3f5ec;
+  --warn:#8a5a00; --warn-soft:#fff2d4; --danger:#c62828; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1116; --card:#171a21; --text:#e8eaf0; --muted:#9aa2b1; --line:#2a303c;
+    --accent:#8f96ff; --accent-soft:#1e2140; --ok:#5fd39a; --ok-soft:#14301f;
+    --warn:#f0c066; --warn-soft:#33270f; --danger:#ff8a8a;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text); line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+.wrap{max-width:1060px;margin:0 auto;padding:24px 20px 64px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:6px 0 10px}
+.lede{color:var(--muted);margin:0 0 14px;max-width:76ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted)}
+.chip strong{color:var(--text);font-weight:600}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+nav.toc a{text-decoration:none;color:var(--text);font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+section.card>h2{margin:0 0 6px;font-size:20px;line-height:1.25}
+.section-note{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:80ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tab{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text);padding:7px 14px;border-radius:10px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab-note{font-size:12px;opacity:.8;margin-left:6px}
+.itab{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text);padding:7px 14px;border-radius:10px}
+.itab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ipanel[hidden]{display:none}
+.iap-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.iap-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.iap-head h3{margin:0;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.iap-item .specs{margin-bottom:4px}
+.iap-item .field{margin-top:10px;margin-bottom:8px}
+.btn{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);padding:5px 10px;border-radius:8px;transition:border-color .15s,color .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.copied{border-color:var(--ok);color:var(--ok)}
+.panel[hidden]{display:none}
+.panel-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.panel-bar .panel-title{font-size:13.5px;color:var(--muted)}
+.field{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.field-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.field-label{font-weight:600;font-size:14.5px}
+.req{color:var(--danger);margin-left:2px}
+.counter{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.counter.over{color:var(--danger);font-weight:600}
+.field textarea{display:block;width:100%;border:0;outline:0;resize:none;background:transparent;color:inherit;font:inherit;font-size:14.5px;line-height:1.55;padding:0;min-height:1.55em;overflow:hidden}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+table.spec{width:100%;border-collapse:collapse;font-size:14px}
+table.spec th,table.spec td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.spec th{color:var(--muted);font-weight:600;width:32%}
+table.spec tr:last-child th,table.spec tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.todo{background:var(--warn-soft);color:var(--warn)}
+.pill.info{background:var(--accent-soft);color:var(--accent)}
+.media-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.media-item h3{margin:0 0 4px;font-size:15px;line-height:1.3;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.media-item p{margin:0 0 6px;font-size:13.5px;color:var(--muted)}
+.specs{display:flex;flex-wrap:wrap;gap:6px}
+.spec-chip{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums}
+ul.plain{margin:8px 0 0;padding-left:18px;font-size:14px}
+ul.plain li{margin-bottom:4px}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;cursor:pointer}
+.checklist input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:0 0 auto}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:var(--text);color:var(--card);padding:8px 14px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:10}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer.page{color:var(--muted);font-size:12.5px;margin-top:8px}
+@media (max-width:640px){
+  .wrap{padding:16px 12px 48px}
+  section.card{padding:14px}
+  table.spec th{width:44%}
+}
+@media print{
+  nav.toc,.btn,.tabs{display:none}
+  section.card{break-inside:avoid;border-color:#bbb}
+  .field,.media-item{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="page">
+  <div class="eyebrow">Яндекс Игры · Консоль разработчика · Размещение → Страница игры</div>
+  <h1 id="top">Космический защитник. Puzzle — данные для публикации</h1>
+  <p class="lede">Готовые тексты и параметры для карточки игры (ID 178667). Скопируйте значение кнопкой «Копировать» и вставьте в нужное поле консоли на вкладке соответствующего языка — счётчики ниже показывают длину с учётом лимитов площадки.</p>
+  <div class="chips">
+    <span class="chip">ID <strong>178667</strong></span>
+    <span class="chip">Статус <strong>черновик</strong></span>
+    <span class="chip">Сборка <strong>WebGL_YandexGames_Build(8).zip</strong> — готово</span>
+    <span class="chip">Версия <strong>0.0.0.1</strong></span>
+    <span class="chip">Платформы: <strong>Десктоп, Android, iOS</strong></span>
+    <span class="chip">Языки контента: <strong>RU · EN · TR</strong></span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Разделы">
+  <a href="#texts">Тексты страницы</a>
+  <a href="#general">Общие параметры</a>
+  <a href="#media">Изображения и видео</a>
+  <a href="#money">Монетизация</a>
+  <a href="#iap">Инап-покупки</a>
+  <a href="#growth">Развитие игры</a>
+  <a href="#check">Чек-лист</a>
+</nav>
+
+<main>
+<section class="card" id="texts">
+  <h2>Тексты «Страницы игры»</h2>
+  <p class="section-note">В консоли уже есть вкладки «Русский» и «Английский» (сейчас заполнено 8%). Турецкий добавьте кнопкой «Добавить язык» — язык уже есть в сборке и в таблице локализации игры. Название и описание должны совпадать с названием на изображениях и обложке.</p>
+  <div class="tabs" role="tablist" aria-label="Язык страницы">
+    <button class="tab" role="tab" id="tab-ru" aria-controls="panel-ru" aria-selected="true" type="button">Русский</button>
+    <button class="tab" role="tab" id="tab-en" aria-controls="panel-en" aria-selected="false" type="button">English</button>
+    <button class="tab" role="tab" id="tab-tr" aria-controls="panel-tr" aria-selected="false" type="button">Türkçe<span class="tab-note">Добавить язык</span></button>
+  </div>
+  <div class="panel" id="panel-ru" role="tabpanel" aria-labelledby="tab-ru" lang="ru">
+    <div class="panel-bar">
+      <span class="panel-title">Вкладка «Русский» в консоли</span>
+      <button class="btn copy-all" type="button" data-panel="panel-ru">Скопировать все поля</button>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="ru-title">Название<span class="req">*</span></label>
+        <span class="counter" data-max="50"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="ru-title" data-max="50" rows="1">Космический защитник. Puzzle</textarea>
+      <p class="hint">Уже заполнено в черновике (28/50). Оставьте как есть — название должно совпадать с текстом на иконке и обложке.</p>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="ru-desc">Описание<span class="req">*</span></label>
+        <span class="counter" data-max="1000"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="ru-desc" data-max="1000" rows="4">«Космический защитник» — логическая головоломка в космосе для всей семьи. Врага окружают разноцветные блоки, а у вас в распоряжении звёздная эскадра. У каждого корабля свой цвет и запас выстрелов: он уничтожает только блоки своего цвета.
+
+Освободите кораблю путь к краю и отправьте его в бой. Корабль вылетит, если путь свободен, и будет стрелять по ближайшему к краю блоку своего цвета. Если на пути блок другого цвета — сначала уберите его. Когда боезапас кончится, корабль вернётся на базу с монетами.
+
+Корабль без цели ждёт в зоне ожидания, а мест немного: зоны переполнятся — вы проиграете. Лишнюю зону открывают за рекламу, а в трудный момент выручат бустеры: «Побег», «Удалить цвет», «Доп. место» и «Залп».
+
+Особенности:
+• 3D-графика и космическая атмосфера
+• Три уровня сложности: «Нормально», «Сложно», «Очень сложно»
+• Обучение для новичков
+• Четыре бустера, меняющие ход боя
+• Магазин: тратьте монеты на бустеры
+• Русский, английский и турецкий языки
+• Играйте в браузере на ПК и смартфоне</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="ru-short">Короткое описание</label>
+        <span class="counter" data-max="70"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="ru-short" data-max="70" rows="1">Космическая головоломка: отправляйте корабли в бой и разбивайте блоки!</textarea>
+      <p class="hint">Ровно 70 символов — впритык к лимиту.</p>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="ru-how">Как играть<span class="req">*</span></label>
+        <span class="counter" data-max="1000"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="ru-how" data-max="1000" rows="4">Управление простое: нажимайте на экран или кликайте мышью.
+
+1. Выберите корабль, у которого свободен путь к краю поля. Если путь перекрыт, корабль не вылетит.
+2. Корабль отправится в бой и начнёт стрелять по ближайшему к краю блоку своего цвета. Блоки других цветов не атакует — сначала уберите их.
+3. Когда боезапас закончится, корабль вернётся на базу и принесёт монеты. В бою одновременно не больше пяти кораблей.
+4. Если цели нет, корабль ждёт в зоне ожидания. Если зона переполнится, уровень проигран. Новую зону можно открыть, посмотрев рекламу.
+5. Разбейте все блоки, чтобы победить и получить награду.
+
+Бустеры:
+• «Побег» — отправить корабль в бой, даже если путь закрыт или в бою нет места.
+• «Удалить цвет» — убрать все блоки и корабли выбранного цвета.
+• «Доп. место» — добавить ещё одно место в бою.
+• «Залп» — все корабли из зон ожидания стреляют одновременно, даже по закрытым блокам.
+
+Совет: начинайте с корабля того цвета, чей блок стоит у края, — так освободится путь остальным.</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="ru-seo">Описание для поисковиков</label>
+        <span class="counter" data-max="160"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="ru-seo" data-max="160" rows="1">Космический защитник — бесплатная онлайн-головоломка в космосе: отправляйте корабли в бой, разбивайте цветные блоки и проходите уровни. Играйте в браузере!</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="ru-kw">Ключевые слова</label>
+        <span class="counter" data-max="100"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="ru-kw" data-max="100" rows="1">головоломка, космос, корабли, блоки, пазл, логика, для детей, бесплатно, онлайн</textarea>
+      <p class="hint">Поле «Ключевые слова» (0/100) в блоке «Общие параметры».</p>
+    </div>
+  </div>
+  <div class="panel" id="panel-en" role="tabpanel" aria-labelledby="tab-en" lang="en" hidden>
+    <div class="panel-bar">
+      <span class="panel-title">Вкладка «Английский» в консоли</span>
+      <button class="btn copy-all" type="button" data-panel="panel-en">Скопировать все поля</button>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="en-title">Название / Title<span class="req">*</span></label>
+        <span class="counter" data-max="50"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="en-title" data-max="50" rows="1">Galaxy Defender. Puzzle</textarea>
+      <p class="hint">Совпадает с productName проекта (Galaxy defender) и с русским названием по смыслу.</p>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="en-desc">Описание / Description<span class="req">*</span></label>
+        <span class="counter" data-max="1000"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="en-desc" data-max="1000" rows="4">Galaxy Defender is a logic puzzle set in space for the whole family. The enemy is surrounded by coloured blocks; you command a star squadron. Every ship has its own colour and limited ammo — it can only destroy blocks of its own colour.
+
+Clear the path to the edge and send a ship into battle. A ship can leave only when the path is free and shoots the nearest-to-edge block of its colour. If another colour is in the way, clear it first. When ammo runs out, the ship returns to base with coins.
+
+A ship with no target waits in the waiting zone, where space is limited. If the zones overflow, you lose. Unlock an extra zone by watching an ad and use boosters when things get tough: Escape, Delete colour, Extra slot and Volley.
+
+Features:
+• 3D visuals and a space atmosphere
+• Three difficulty levels: Normal, Hard, Very hard
+• A tutorial for newcomers
+• Four boosters to change the battle
+• A shop: spend coins on boosters
+• English, Russian, Turkish
+• Plays in the browser on desktop and mobile</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="en-short">Короткое описание / Short description</label>
+        <span class="counter" data-max="70"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="en-short" data-max="70" rows="1">Space puzzle: launch ships and clear every coloured enemy block!</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="en-how">Как играть / How to play<span class="req">*</span></label>
+        <span class="counter" data-max="1000"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="en-how" data-max="1000" rows="4">Controls are simple: tap the screen or click with your mouse.
+
+1. Pick a ship with a clear path to the field's edge. If the path is blocked, the ship cannot leave.
+2. The ship flies into battle and starts shooting the nearest-to-edge block of its own colour. It cannot attack other colours — clear them first.
+3. When ammo runs out, the ship returns to base with coins. No more than five ships fight at once.
+4. A ship with no target waits in the waiting zone. If the zone overflows, the level is lost. Watch an ad to unlock a new zone.
+5. Destroy all the blocks to win and earn your reward.
+
+Boosters:
+• Escape — send a ship into battle even if the path is blocked or there is no free slot.
+• Delete colour — remove all blocks and ships of the chosen colour.
+• Extra slot — add one more battle slot.
+• Volley — all ships from the waiting zones fire at once, even at blocked blocks.
+
+Tip: start with a ship whose colour matches the block at the edge — that clears the way for the others.</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="en-seo">Описание для поисковиков / SEO description</label>
+        <span class="counter" data-max="160"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="en-seo" data-max="160" rows="1">Galaxy Defender is a free online space puzzle: send ships into battle, clear coloured blocks and beat the levels. Play right in your browser!</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="en-kw">Ключевые слова / Keywords</label>
+        <span class="counter" data-max="100"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="en-kw" data-max="100" rows="1">puzzle, space, logic game, ships, blocks, brain teaser, free online game, galaxy</textarea>
+      <p class="hint">Для английской версии поля «Ключевые слова», если консоль попросит отдельный набор.</p>
+    </div>
+  </div>
+  <div class="panel" id="panel-tr" role="tabpanel" aria-labelledby="tab-tr" lang="tr" hidden>
+    <div class="panel-bar">
+      <span class="panel-title">Вкладка «Türkçe» — добавьте кнопкой «Добавить язык»</span>
+      <button class="btn copy-all" type="button" data-panel="panel-tr">Скопировать все поля</button>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="tr-title">Название / Başlık<span class="req">*</span></label>
+        <span class="counter" data-max="50"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="tr-title" data-max="50" rows="1">Galaksi Savunucusu. Puzzle</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="tr-desc">Описание / Açıklama<span class="req">*</span></label>
+        <span class="counter" data-max="1000"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="tr-desc" data-max="1000" rows="4">Galaksi Savunucusu, tüm aile için uzayda geçen bir mantık bulmacasıdır. Düşman renkli bloklarla çevrilidir, sizin emrinizde bir yıldız filosu var. Her geminin kendi rengi ve sınırlı mühimmatı vardır — yalnızca kendi rengindeki blokları yok eder.
+
+Geminin önünü kenara açın ve onu savaşa gönderin. Gemi ancak yol boşsa çıkabilir ve kendi rengindeki kenara en yakın bloğa ateş eder. Yolda başka renk varsa önce onu temizleyin. Mühimmat bittiğinde gemi üsse döner ve altın getirir.
+
+Hedefi olmayan gemi bekleme alanında bekler, yer sayısı sınırlıdır. Alanlar dolarsa kaybedersiniz. Reklamla ek alan açabilir, zor anlarda güçlendiricileri kullanabilirsiniz: Kaçış, Rengi sil, Ek yer ve Yaylım ateş.
+
+Özellikler:
+• 3D grafikler ve uzay atmosferi
+• Üç zorluk seviyesi: Normal, Zor, Çok zor
+• Yeni başlayanlar için eğitim
+• Savaşı değiştiren dört güçlendirici
+• Mağaza: altınlarınızı güçlendiricilere harcayın
+• Türkçe, Rusça ve İngilizce diller
+• Bilgisayarda ve telefonda tarayıcıda oynayın</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="tr-short">Короткое описание / Kısa açıklama</label>
+        <span class="counter" data-max="70"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="tr-short" data-max="70" rows="1">Uzay bulmacası: gemileri savaşa gönder, renkli blokları yok et!</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="tr-how">Как играть / Nasıl oynanır<span class="req">*</span></label>
+        <span class="counter" data-max="1000"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="tr-how" data-max="1000" rows="4">Kontroller basittir: ekrana dokunun veya farenin sol tuşuyla tıklayın.
+
+1. Kenara giden yolu açık olan bir gemi seçin. Yol kapalıysa gemi çıkamaz.
+2. Gemi savaşa gider ve kendi rengindeki kenara en yakın bloğa ateş etmeye başlar. Diğer renklere saldıramaz — önce onları temizleyin.
+3. Mühimmat bittiğinde gemi üsse döner ve altın getirir. Aynı anda en fazla beş gemi savaşabilir.
+4. Hedefi olmayan gemi bekleme alanında bekler. Alan dolarsa seviye kaybedilir. Yeni bir alan açmak için reklam izleyin.
+5. Kazanmak ve ödül almak için tüm blokları yok edin.
+
+Güçlendiriciler:
+• Kaçış — yol kapalı veya boş yer yoksa bile gemiyi savaşa gönderir.
+• Rengi sil — seçilen renkteki tüm blokları ve gemileri kaldırır.
+• Ek yer — savaşa bir yer daha ekler.
+• Yaylım ateş — bekleyen tüm gemiler kapalı bloklara bile aynı anda ateş eder.
+
+İpucu: kenardaki bloğun rengiyle eşleşen gemiyle başlayın — böylece diğerlerinin yolu açılır. İyi oyunlar!</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="tr-seo">Описание для поисковиков / SEO açıklaması</label>
+        <span class="counter" data-max="160"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="tr-seo" data-max="160" rows="1">Galaksi Savunucusu ücretsiz bir çevrimiçi uzay bulmacası: gemileri savaşa gönderin, renkli blokları yok edin ve seviyeleri geçin. Tarayıcıda oynayın!</textarea>
+    </div>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="tr-kw">Ключевые слова / Anahtar kelimeler</label>
+        <span class="counter" data-max="100"></span>
+        <button class="btn copy-btn" type="button">Копировать</button>
+      </div>
+      <textarea id="tr-kw" data-max="100" rows="1">bulmaca, uzay, mantık oyunu, gemiler, bloklar, ücretsiz oyun</textarea>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="general">
+  <h2>Общие параметры</h2>
+  <p class="section-note">Блок «Общие параметры» над «Страницей игры»: что уже стоит в черновике, а что осталось заполнить.</p>
+  <table class="spec">
+    <tbody>
+      <tr><th scope="row">Название игры</th><td>Космический защитник. Puzzle <span class="pill ok">заполнено</span></td></tr>
+      <tr><th scope="row">Платформы<span class="req">*</span></th><td>Десктоп, Android, iOS · ТВ — выключено <span class="pill ok">заполнено</span></td></tr>
+      <tr><th scope="row">Ориентация экрана<span class="req">*</span></th><td>Любая <span class="pill ok">заполнено</span></td></tr>
+      <tr><th scope="row">Возрастной рейтинг<span class="req">*</span></th><td>12+ <span class="pill info">выбрано в черновике</span><br>По дизайн-документу аудитория — дети 6–10 лет; в игре только космические сражения без крови и жестоких сцен. Если целевая аудитория именно детская, рассмотрите 6+.</td></tr>
+      <tr><th scope="row">Категории<span class="req">*</span></th><td>Головоломки (1 из 2) <span class="pill ok">заполнено</span></td></tr>
+      <tr><th scope="row">Теги</th><td>18 из 20 <span class="pill ok">заполнено</span></td></tr>
+      <tr><th scope="row">Ключевые слова</th><td>0/100 — пусто. Готовые наборы — во вкладках языков выше <span class="pill todo">заполнить</span></td></tr>
+      <tr><th scope="row">Языки контента игры<span class="req">*</span></th><td>Русский, Английский, Турецкий — совпадает с локализацией игры <span class="pill ok">заполнено</span></td></tr>
+      <tr><th scope="row">ZIP-архив сборки<span class="req">*</span></th><td>WebGL_YandexGames_Build(8).zip — Готово <span class="pill ok">заполнено</span></td></tr>
+      <tr><th scope="row">Версия</th><td>0.0.0.1 (7/100) <span class="pill ok">заполнено</span></td></tr>
+      <tr><th scope="row">Внешние домены</th><td>Выключено — игра не обращается к внешним доменам <span class="pill ok">верно</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="media">
+  <h2>Изображения и видео</h2>
+  <p class="section-note">В консоли ни один файл ещё не загружен — все слоты пустые. Требования взяты из формы. Если на изображении есть название игры, оно должно полностью совпадать с названием на выбранном языке: «Космический защитник. Puzzle», «Galaxy Defender. Puzzle» или «Galaksi Savunucusu. Puzzle».</p>
+  <div class="grid-2">
+    <article class="media-item">
+      <h3>Иконка<span class="req">*</span> <span class="pill todo">нужно загрузить</span></h3>
+      <div class="specs"><span class="spec-chip">512×512</span><span class="spec-chip">PNG</span></div>
+      <p>Корабль или эскадра на фоне космоса, крупный силуэт, который читается в маленьком размере. Если есть надпись — точно как в поле «Название».</p>
+    </article>
+    <article class="media-item">
+      <h3>Обложка<span class="req">*</span> <span class="pill todo">нужно загрузить</span></h3>
+      <div class="specs"><span class="spec-chip">800×470</span><span class="spec-chip">PNG</span></div>
+      <p>Кадр боя: поле с цветными блоками, корабли и элементы интерфейса. Хорошо, если виден цветовой принцип игры и название.</p>
+    </article>
+    <article class="media-item">
+      <h3>Скриншоты: десктопная версия<span class="req">*</span> <span class="pill todo">нужно загрузить</span></h3>
+      <div class="specs"><span class="spec-chip">1920×1080 или 1280×720</span><span class="spec-chip">PNG, JPEG</span><span class="spec-chip">от 2 до 10</span></div>
+      <p>Сделайте 6–8 кадров по сценарию ниже в одном разрешении и одной версии сборки.</p>
+    </article>
+    <article class="media-item">
+      <h3>Скриншоты: мобильная версия<span class="req">*</span> <span class="pill todo">нужно загрузить</span></h3>
+      <div class="specs"><span class="spec-chip">1080×1920 или 1920×1080</span><span class="spec-chip">PNG, JPEG</span><span class="spec-chip">от 2 до 10 одной ориентации</span></div>
+      <p>Ориентация экрана в черновике — «Любая», поэтому подойдут вертикальные кадры 1080×1920. Сделайте их с тех же сцен, что и для десктопа.</p>
+    </article>
+    <article class="media-item">
+      <h3>Горизонтальное видео геймплея<span class="req">*</span> <span class="pill todo">нужно загрузить</span></h3>
+      <div class="specs"><span class="spec-chip">16:9</span><span class="spec-chip">MP4</span><span class="spec-chip">высота от 400 px</span><span class="spec-chip">до 100 МБ</span><span class="spec-chip">до 28 с</span></div>
+      <p>Запись реального геймплея без озвучки и лишних монтажных вставок — сценарий ниже.</p>
+    </article>
+    <article class="media-item">
+      <h3>Вертикальное видео геймплея <span class="pill info">необязательно</span></h3>
+      <div class="specs"><span class="spec-chip">9:16</span><span class="spec-chip">MP4</span><span class="spec-chip">высота от 400 px</span><span class="spec-chip">до 100 МБ</span><span class="spec-chip">до 28 с</span></div>
+      <p>Тот же ролик, снятый в вертикальной ориентации для мобильной версии страницы.</p>
+    </article>
+    <article class="media-item">
+      <h3>Рекламные видео <span class="pill info">по желанию</span></h3>
+      <div class="specs"><span class="spec-chip">16:9 или 9:16</span><span class="spec-chip">MP4</span><span class="spec-chip">до 20 файлов</span><span class="spec-chip">мин. 1280×720 / 720×1280</span></div>
+      <p>Промо-ролики для продвижения. Можно нарезать из записанного геймплея.</p>
+    </article>
+  </div>
+  <h3>Что показать на скриншотах</h3>
+  <ul class="plain">
+    <li>Парковка кораблей и поле с цветными блоками — начало уровня.</li>
+    <li>Бой: корабли стреляют по блокам своего цвета.</li>
+    <li>Зона ожидания и предложение открыть дополнительную зону за рекламу.</li>
+    <li>Панель бустеров: «Побег», «Удалить цвет», «Доп. место», «Залп».</li>
+    <li>Магазин: монеты, стартовый набор, набор бустеров, отключение рекламы.</li>
+    <li>Экран победы с наградой и кнопкой удвоения награды.</li>
+    <li>Главное меню с выбором сложности: «Нормально», «Сложно», «Очень сложно».</li>
+  </ul>
+  <h3>Сценарий ролика (25–28 секунд)</h3>
+  <ul class="plain">
+    <li>0–3 с — поле и парковка кораблей, нажатие на свободный корабль.</li>
+    <li>3–9 с — корабль вылетает и разбивает блоки своего цвета.</li>
+    <li>9–15 с — второй корабль, зона ожидания, освобождение пути.</li>
+    <li>15–21 с — бустер «Залп» или «Удалить цвет».</li>
+    <li>21–27 с — экран победы и название «Космический защитник».</li>
+  </ul>
+</section>
+
+<section class="card" id="money">
+  <h2>Монетизация</h2>
+  <p class="section-note">Блоки «Инап-покупки» и «Реклама» в консоли. Ниже — что реально есть в игре, чтобы настройки площадки совпали со сборкой.</p>
+  <div class="grid-2">
+    <article class="media-item">
+      <h3>Инап-покупки <span class="pill info">задекларировать</span></h3>
+      <p>В консоли: «Задекларируйте товары и подключите покупки через SDK».</p>
+      <ul class="plain">
+        <li>монеты — внутриигровая валюта;</li>
+        <li>стартовый набор;</li>
+        <li>набор бустеров;</li>
+        <li>отключение рекламы.</li>
+      </ul>
+      <p>Если покупки за реальные деньги ещё не включены в сборке, не декларируйте их до включения — иначе на модерации будет расхождение с игрой.</p>
+    </article>
+    <article class="media-item">
+      <h3>Реклама <span class="pill todo">настроить показ</span></h3>
+      <p>В консоли: «Настройте показ рекламы для разных устройств».</p>
+      <ul class="plain">
+        <li>Rewarded: открыть закрытую зону ожидания, продолжить при переполнении зоны, удвоить награду за победу;</li>
+        <li>Interstitial: показ после победы с ограничением по времени сессии и кулдауну;</li>
+        <li>баннеры в игре не используются.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section class="card" id="growth">
+  <h2>Развитие игры</h2>
+  <p class="section-note">Блоки «Лидерборды» и «Флаги», а также «Страны и регионы».</p>
+  <table class="spec">
+    <tbody>
+      <tr><th scope="row">Лидерборды</th><td>В игровых скриптах вызовов лидербордов нет — модуль есть только в плагине Yandex Games. <span class="pill todo">не включать</span> Пока не подключите рекорды в игре, не заявляйте их в описании.</td></tr>
+      <tr><th scope="row">Флаги</th><td>Не используются в игре <span class="pill info">не нужно</span></td></tr>
+      <tr><th scope="row">Страны и регионы</th><td>«Нет ограничений» — выбрано в черновике <span class="pill ok">заполнено</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="iap">
+  <h2>Инап-покупки: товары для консоли</h2>
+  <p class="section-note">Форма «Новый товар» из консоли. ID товара должен в точности совпадать с <code>ProductId</code> в проекте (<code>Assets/Data/Shop</code>) — по нему игра вызывает покупку. Название — до 100 символов, описание — до 200, как в форме на скриншоте. Иконка — 256×256 PNG. Цена — базовая в рублях; в проекте указаны ориентиры <code>_fallbackPrice</code>, а EUR и USD консоль считает автоматически по курсу.</p>
+  <div class="tabs" role="tablist" aria-label="Язык описания товаров">
+    <button class="itab" role="tab" id="itab-ru" aria-controls="iap-ru" aria-selected="true" type="button">Русский</button>
+    <button class="itab" role="tab" id="itab-en" aria-controls="iap-en" aria-selected="false" type="button">English</button>
+    <button class="itab" role="tab" id="itab-tr" aria-controls="iap-tr" aria-selected="false" type="button">Türkçe</button>
+  </div>
+  <div class="ipanel" id="iap-ru" role="tabpanel" aria-labelledby="itab-ru" lang="ru">
+<div class="iap-item">
+      <div class="iap-head">
+        <h3>Отключение рекламы <span class="pill info">NoAds</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="NoAds">Копировать ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">250 ₽</span><span class="spec-chip">разовая</span><span class="spec-chip">NoAds.png · 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-noads-title">Название<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-noads-title" data-max="100" rows="1">Отключение рекламы</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-noads-desc">Описание</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-noads-desc" data-max="200" rows="2">Убирает рекламу между уровнями, а награды за просмотр ролика выдаются сразу. Разовая покупка — действует навсегда.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>Стартовый набор <span class="pill info">StarterPack</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="StarterPack">Копировать ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">300 ₽</span><span class="spec-chip">разовая</span><span class="spec-chip">5000 монет + по 5 бустеров + без рекламы</span><span class="spec-chip">StarterPack.png · 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-starter-title">Название<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-starter-title" data-max="100" rows="1">Стартовый набор</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-starter-desc">Описание</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-starter-desc" data-max="200" rows="2">5000 монет, по 5 бустеров каждого вида («Побег», «Удалить цвет», «Доп. место», «Залп») и отключение рекламы. Разовая покупка.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>Набор бустеров <span class="pill info">BoosterPack</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="BoosterPack">Копировать ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">250 ₽</span><span class="spec-chip">повторяемая</span><span class="spec-chip">по 10 бустеров каждого вида</span><span class="spec-chip">BoosterPack.png · 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-booster-title">Название<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-booster-title" data-max="100" rows="1">Набор бустеров</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-booster-desc">Описание</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-booster-desc" data-max="200" rows="2">По 10 бустеров каждого вида: «Побег», «Удалить цвет», «Доп. место» и «Залп». Пригодится на сложных уровнях. Можно покупать повторно.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>100 монет <span class="pill info">soft_100</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_100">Копировать ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">20 ₽</span><span class="spec-chip">повторяемая</span><span class="spec-chip">SoftOffer_100.png · нужна 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft100-title">Название<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft100-title" data-max="100" rows="1">100 монет</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft100-desc">Описание</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft100-desc" data-max="200" rows="2">Пополнение баланса на 100 монет. Монеты тратятся на бустеры в магазине: «Побег», «Удалить цвет», «Доп. место» и «Залп».</textarea>
+      </div>
+    </div>
+<div class="iap-item">
+      <div class="iap-head">
+        <h3>1000 монет <span class="pill info">soft_1000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_1000">Копировать ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">75 ₽</span><span class="spec-chip">повторяемая</span><span class="spec-chip">SoftOffer_1000.png · нужна 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft1000-title">Название<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft1000-title" data-max="100" rows="1">1000 монет</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft1000-desc">Описание</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft1000-desc" data-max="200" rows="2">Пополнение баланса на 1000 монет. Хватит на несколько бустеров для сложных уровней.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>5000 монет <span class="pill info">soft_5000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_5000">Копировать ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">100 ₽</span><span class="spec-chip">повторяемая</span><span class="spec-chip">SoftOffer_5000.png · нужна 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft5000-title">Название<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft5000-title" data-max="100" rows="1">5000 монет</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft5000-desc">Описание</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft5000-desc" data-max="200" rows="2">Пополнение баланса на 5000 монет. Большой запас для бустеров в магазине.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>10 000 монет <span class="pill info">soft_10000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_10000">Копировать ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">150 ₽</span><span class="spec-chip">повторяемая</span><span class="spec-chip">SoftOffer_10000.png · нужна 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft10000-title">Название<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft10000-title" data-max="100" rows="1">10 000 монет</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft10000-desc">Описание</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft10000-desc" data-max="200" rows="2">Пополнение баланса на 10 000 монет. Выгодный набор для игры без пауз.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>25 000 монет <span class="pill info">soft_25000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_25000">Копировать ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">200 ₽</span><span class="spec-chip">повторяемая</span><span class="spec-chip">SoftOffer_25000.png · нужна 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft25000-title">Название<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft25000-title" data-max="100" rows="1">25 000 монет</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft25000-desc">Описание</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft25000-desc" data-max="200" rows="2">Пополнение баланса на 25 000 монет. Хватит на любые бустеры на много уровней вперёд.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>100 000 монет <span class="pill info">soft_100000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_100000">Копировать ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">250 ₽</span><span class="spec-chip">повторяемая</span><span class="spec-chip">SoftOffer_100000.png · нужна 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft100000-title">Название<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft100000-title" data-max="100" rows="1">100 000 монет</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="ru-soft100000-desc">Описание</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Копировать</button>
+        </div>
+        <textarea id="ru-soft100000-desc" data-max="200" rows="2">Пополнение баланса на 100 000 монет. Максимальный запас монет для всех бустеров в магазине.</textarea>
+      </div>
+    </div>
+  </div>
+  <div class="ipanel" id="iap-en" role="tabpanel" aria-labelledby="itab-en" lang="en" hidden>
+<div class="iap-item">
+      <div class="iap-head">
+        <h3>Remove ads <span class="pill info">NoAds</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="NoAds">Copy ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">RUB 250</span><span class="spec-chip">one-time</span><span class="spec-chip">NoAds.png · 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-noads-title">Title<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-noads-title" data-max="100" rows="1">Remove ads</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-noads-desc">Description</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-noads-desc" data-max="200" rows="2">Removes ads between levels and grants video rewards instantly, without watching. One-time purchase — stays forever.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>Starter pack <span class="pill info">StarterPack</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="StarterPack">Copy ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">RUB 300</span><span class="spec-chip">one-time</span><span class="spec-chip">5000 coins + 5 of each booster + no ads</span><span class="spec-chip">StarterPack.png · 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-starter-title">Title<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-starter-title" data-max="100" rows="1">Starter pack</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-starter-desc">Description</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-starter-desc" data-max="200" rows="2">5,000 coins, 5 of each booster (Escape, Delete Colour, Extra Slot, Volley) and ad removal. One-time purchase.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>Booster pack <span class="pill info">BoosterPack</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="BoosterPack">Copy ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">RUB 250</span><span class="spec-chip">repeatable</span><span class="spec-chip">10 of each booster</span><span class="spec-chip">BoosterPack.png · 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-booster-title">Title<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-booster-title" data-max="100" rows="1">Booster pack</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-booster-desc">Description</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-booster-desc" data-max="200" rows="2">10 of each booster: Escape, Delete Colour, Extra Slot and Volley. Useful on tough levels. Can be purchased again.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>100 coins <span class="pill info">soft_100</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_100">Copy ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">RUB 20</span><span class="spec-chip">repeatable</span><span class="spec-chip">SoftOffer_100.png · needs 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft100-title">Title<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft100-title" data-max="100" rows="1">100 coins</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft100-desc">Description</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft100-desc" data-max="200" rows="2">Adds 100 coins to your balance. Spend them on boosters in the shop: Escape, Delete Colour, Extra Slot and Volley.</textarea>
+      </div>
+    </div>
+<div class="iap-item">
+      <div class="iap-head">
+        <h3>1000 coins <span class="pill info">soft_1000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_1000">Copy ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">RUB 75</span><span class="spec-chip">repeatable</span><span class="spec-chip">SoftOffer_1000.png · needs 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft1000-title">Title<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft1000-title" data-max="100" rows="1">1000 coins</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft1000-desc">Description</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft1000-desc" data-max="200" rows="2">Adds 1000 coins to your balance. Enough for several boosters on tough levels.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>5000 coins <span class="pill info">soft_5000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_5000">Copy ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">RUB 100</span><span class="spec-chip">repeatable</span><span class="spec-chip">SoftOffer_5000.png · needs 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft5000-title">Title<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft5000-title" data-max="100" rows="1">5000 coins</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft5000-desc">Description</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft5000-desc" data-max="200" rows="2">Adds 5000 coins to your balance. A solid stock of coins for boosters in the shop.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>10,000 coins <span class="pill info">soft_10000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_10000">Copy ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">RUB 150</span><span class="spec-chip">repeatable</span><span class="spec-chip">SoftOffer_10000.png · needs 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft10000-title">Title<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft10000-title" data-max="100" rows="1">10,000 coins</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft10000-desc">Description</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft10000-desc" data-max="200" rows="2">Adds 10,000 coins to your balance. A great value pack for long play sessions.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>25,000 coins <span class="pill info">soft_25000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_25000">Copy ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">RUB 200</span><span class="spec-chip">repeatable</span><span class="spec-chip">SoftOffer_25000.png · needs 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft25000-title">Title<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft25000-title" data-max="100" rows="1">25,000 coins</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft25000-desc">Description</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft25000-desc" data-max="200" rows="2">Adds 25,000 coins to your balance. Plenty of coins for boosters many levels ahead.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>100,000 coins <span class="pill info">soft_100000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_100000">Copy ID</button>
+      </div>
+      <div class="specs"><span class="spec-chip">RUB 250</span><span class="spec-chip">repeatable</span><span class="spec-chip">SoftOffer_100000.png · needs 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft100000-title">Title<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft100000-title" data-max="100" rows="1">100,000 coins</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="en-soft100000-desc">Description</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Copy</button>
+        </div>
+        <textarea id="en-soft100000-desc" data-max="200" rows="2">Adds 100,000 coins to your balance. The biggest stock of coins for every booster in the shop.</textarea>
+      </div>
+    </div>
+  </div>
+  <div class="ipanel" id="iap-tr" role="tabpanel" aria-labelledby="itab-tr" lang="tr" hidden>
+<div class="iap-item">
+      <div class="iap-head">
+        <h3>Reklamları kaldır <span class="pill info">NoAds</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="NoAds">ID'yi kopyala</button>
+      </div>
+      <div class="specs"><span class="spec-chip">250 RUB</span><span class="spec-chip">tek seferlik</span><span class="spec-chip">NoAds.png · 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-noads-title">Ad<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-noads-title" data-max="100" rows="1">Reklamları kaldır</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-noads-desc">Açıklama</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-noads-desc" data-max="200" rows="2">Seviyeler arasındaki reklamları kaldırır, video ödüllerini izlemeden verir. Tek seferlik, kalıcı satın alma.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>Başlangıç paketi <span class="pill info">StarterPack</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="StarterPack">ID'yi kopyala</button>
+      </div>
+      <div class="specs"><span class="spec-chip">300 RUB</span><span class="spec-chip">tek seferlik</span><span class="spec-chip">5000 altın + her güçlendiriciden 5 + reklamsız</span><span class="spec-chip">StarterPack.png · 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-starter-title">Ad<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-starter-title" data-max="100" rows="1">Başlangıç paketi</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-starter-desc">Açıklama</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-starter-desc" data-max="200" rows="2">5.000 altın, her güçlendiriciden 5 adet (Kaçış, Rengi sil, Ek yer, Yaylım ateş) ve reklamsız oyun. Tek seferlik satın alma.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>Güçlendirici paketi <span class="pill info">BoosterPack</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="BoosterPack">ID'yi kopyala</button>
+      </div>
+      <div class="specs"><span class="spec-chip">250 RUB</span><span class="spec-chip">tekrarlanabilir</span><span class="spec-chip">her güçlendiriciden 10 adet</span><span class="spec-chip">BoosterPack.png · 256×256</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-booster-title">Ad<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-booster-title" data-max="100" rows="1">Güçlendirici paketi</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-booster-desc">Açıklama</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-booster-desc" data-max="200" rows="2">Her güçlendiriciden 10 adet: Kaçış, Rengi sil, Ek yer ve Yaylım ateş. Zor seviyelerde yardımcı olur. Tekrar alınabilir.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>100 altın <span class="pill info">soft_100</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_100">ID'yi kopyala</button>
+      </div>
+      <div class="specs"><span class="spec-chip">20 RUB</span><span class="spec-chip">tekrarlanabilir</span><span class="spec-chip">SoftOffer_100.png · 256×256 gerekli</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft100-title">Ad<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft100-title" data-max="100" rows="1">100 altın</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft100-desc">Açıklama</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft100-desc" data-max="200" rows="2">Bakiyene 100 altın ekler. Mağazadaki güçlendiricilere harca: Kaçış, Rengi sil, Ek yer ve Yaylım ateş.</textarea>
+      </div>
+    </div>
+<div class="iap-item">
+      <div class="iap-head">
+        <h3>1000 altın <span class="pill info">soft_1000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_1000">ID'yi kopyala</button>
+      </div>
+      <div class="specs"><span class="spec-chip">75 RUB</span><span class="spec-chip">tekrarlanabilir</span><span class="spec-chip">SoftOffer_1000.png · 256×256 gerekli</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft1000-title">Ad<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft1000-title" data-max="100" rows="1">1000 altın</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft1000-desc">Açıklama</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft1000-desc" data-max="200" rows="2">Bakiyene 1000 altın ekler. Zor seviyeler için birkaç güçlendiriciye yeter.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>5000 altın <span class="pill info">soft_5000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_5000">ID'yi kopyala</button>
+      </div>
+      <div class="specs"><span class="spec-chip">100 RUB</span><span class="spec-chip">tekrarlanabilir</span><span class="spec-chip">SoftOffer_5000.png · 256×256 gerekli</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft5000-title">Ad<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft5000-title" data-max="100" rows="1">5000 altın</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft5000-desc">Açıklama</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft5000-desc" data-max="200" rows="2">Bakiyene 5000 altın ekler. Mağazadaki güçlendiriciler için büyük bir stok.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>10.000 altın <span class="pill info">soft_10000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_10000">ID'yi kopyala</button>
+      </div>
+      <div class="specs"><span class="spec-chip">150 RUB</span><span class="spec-chip">tekrarlanabilir</span><span class="spec-chip">SoftOffer_10000.png · 256×256 gerekli</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft10000-title">Ad<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft10000-title" data-max="100" rows="1">10.000 altın</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft10000-desc">Açıklama</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft10000-desc" data-max="200" rows="2">Bakiyene 10.000 altın ekler. Uzun oyun oturumları için avantajlı bir paket.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>25.000 altın <span class="pill info">soft_25000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_25000">ID'yi kopyala</button>
+      </div>
+      <div class="specs"><span class="spec-chip">200 RUB</span><span class="spec-chip">tekrarlanabilir</span><span class="spec-chip">SoftOffer_25000.png · 256×256 gerekli</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft25000-title">Ad<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft25000-title" data-max="100" rows="1">25.000 altın</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft25000-desc">Açıklama</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft25000-desc" data-max="200" rows="2">Bakiyene 25.000 altın ekler. Çok sayıda seviye için bol bol güçlendirici demek.</textarea>
+      </div>
+    </div>
+    <div class="iap-item">
+      <div class="iap-head">
+        <h3>100.000 altın <span class="pill info">soft_100000</span></h3>
+        <button class="btn iap-copy" type="button" data-copy="soft_100000">ID'yi kopyala</button>
+      </div>
+      <div class="specs"><span class="spec-chip">250 RUB</span><span class="spec-chip">tekrarlanabilir</span><span class="spec-chip">SoftOffer_100000.png · 256×256 gerekli</span></div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft100000-title">Ad<span class="req">*</span></label>
+          <span class="counter" data-max="100"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft100000-title" data-max="100" rows="1">100.000 altın</textarea>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="tr-soft100000-desc">Açıklama</label>
+          <span class="counter" data-max="200"></span>
+          <button class="btn copy-btn" type="button">Kopyala</button>
+        </div>
+        <textarea id="tr-soft100000-desc" data-max="200" rows="2">Bakiyene 100.000 altın ekler. Tüm güçlendiriciler için en büyük altın stoğu.</textarea>
+      </div>
+    </div>
+  </div>
+  <h3>Настройки в проекте</h3>
+  <table class="spec">
+    <tbody>
+      <tr><th scope="row">SettingsYG2.asset</th><td><code>Payments → purshases</code> заполнен всеми 9 товарами для симуляции покупок в редакторе: ID, названия, цены в RUB, признак расходуемого товара (<code>consumed</code>).</td></tr>
+      <tr><th scope="row">Модуль платежей</th><td>В сборке включён <code>Payments_yg</code>, покупка вызывается через <code>YG2.PurchaseByID(productId)</code>.</td></tr>
+      <tr><th scope="row">Флаг реальных покупок</th><td><code>StoreFeatureFlags.RealMoneyPurchasesEnabled = false</code> — сейчас магазин и покупки в игре выключены. <span class="pill todo">включить до публикации</span> Пока флаг выключен, не декларируйте товары: на модерации будет расхождение со сборкой.</td></tr>
+      <tr><th scope="row">Иконки 256×256</th><td><code>NoAds.png</code>, <code>StarterPack.png</code>, <code>BoosterPack.png</code> уже 256×256. Иконки монет <code>SoftOffer_*.png</code> — 179×156, для формы не подходят: <span class="pill todo">нужны квадратные 256×256</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="check">
+  <h2>Чек-лист перед сохранением и модерацией</h2>
+  <p class="section-note">Отмечайте пункты по мере заполнения консоли — состояние хранится только до перезагрузки страницы.</p>
+  <ul class="checklist">
+    <li><label><input type="checkbox"><span>Заполнены все поля вкладки «Русский»: название, описание, короткое описание, как играть, описание для поисковиков</span></label></li>
+    <li><label><input type="checkbox"><span>Заполнены все поля вкладки «Английский»</span></label></li>
+    <li><label><input type="checkbox"><span>Добавлен язык Türkçe кнопкой «Добавить язык» и заполнены его поля</span></label></li>
+    <li><label><input type="checkbox"><span>Заполнены «Ключевые слова» (0/100) в «Общих параметрах»</span></label></li>
+    <li><label><input type="checkbox"><span>Загружена иконка 512×512 PNG</span></label></li>
+    <li><label><input type="checkbox"><span>Загружена обложка 800×470 PNG</span></label></li>
+    <li><label><input type="checkbox"><span>Загружены 2–10 скриншотов десктопной версии (1920×1080 или 1280×720)</span></label></li>
+    <li><label><input type="checkbox"><span>Загружены 2–10 скриншотов мобильной версии (1080×1920 или 1920×1080)</span></label></li>
+    <li><label><input type="checkbox"><span>Загружено горизонтальное видео геймплея (16:9, до 28 с)</span></label></li>
+    <li><label><input type="checkbox"><span>Проверена настройка рекламы и, при необходимости, инап-покупок</span></label></li>
+    <li><label><input type="checkbox"><span>В консоли созданы 9 товаров с ID из проекта (NoAds, StarterPack, BoosterPack, soft_100 … soft_100000) и заполнены названия и описания на RU / EN / TR</span></label></li>
+    <li><label><input type="checkbox"><span>Включён <code>StoreFeatureFlags.RealMoneyPurchasesEnabled</code> и проверена покупка в сборке до декларирования товаров</span></label></li>
+    <li><label><input type="checkbox"><span>Загружены квадратные иконки 256×256 для всех товаров (иконки монет сейчас 179×156)</span></label></li>
+    <li><label><input type="checkbox"><span>Проверена сборка WebGL_YandexGames_Build(8).zip — статус «Готово»</span></label></li>
+    <li><label><input type="checkbox"><span>Проверен возрастной рейтинг (в черновике 12+) под целевую аудиторию</span></label></li>
+    <li><label><input type="checkbox"><span>Нажата кнопка «Сохранить», страница отправлена на модерацию</span></label></li>
+  </ul>
+</section>
+
+<script>
+(function(){
+  'use strict';
+  var toastTimer = null;
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1600);
+  }
+  function autosize(ta){ ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }
+  function updateCounter(field){
+    var ta = field.querySelector('textarea');
+    var counter = field.querySelector('.counter');
+    if (!ta || !counter) return;
+    var max = parseInt(counter.getAttribute('data-max') || ta.getAttribute('data-max'), 10);
+    var n = ta.value.length;
+    counter.textContent = n + '/' + max;
+    counter.classList.toggle('over', n > max);
+  }
+  function refreshPanel(panel){
+    panel.querySelectorAll('textarea').forEach(function(ta){
+      var field = ta.closest('.field');
+      updateCounter(field);
+      autosize(ta);
+    });
+  }
+
+  document.querySelectorAll('.field').forEach(function(field){
+    var ta = field.querySelector('textarea');
+    var counter = field.querySelector('.counter');
+    if (counter) counter.setAttribute('data-max', ta.getAttribute('data-max'));
+    updateCounter(field);
+    autosize(ta);
+    ta.addEventListener('input', function(){
+      updateCounter(field);
+      autosize(ta);
+    });
+  });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function activate(tab){
+    tabs.forEach(function(t){
+      var selected = t === tab;
+      t.setAttribute('aria-selected', selected ? 'true' : 'false');
+      t.tabIndex = selected ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel){
+        panel.hidden = !selected;
+        if (selected) refreshPanel(panel);
+      }
+    });
+  }
+  tabs.forEach(function(tab, i){
+    tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    tab.addEventListener('click', function(){ activate(tab); });
+    tab.addEventListener('keydown', function(e){
+      var idx = null;
+      if (e.key === 'ArrowRight') idx = (i + 1) % tabs.length;
+      if (e.key === 'ArrowLeft') idx = (i - 1 + tabs.length) % tabs.length;
+      if (idx !== null){
+        e.preventDefault();
+        tabs[idx].focus();
+        activate(tabs[idx]);
+      }
+    });
+  });
+
+  function legacyCopy(text, onDone){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    onDone(ok);
+  }
+  function copyText(text, onDone){
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ onDone(true); }, function(){ legacyCopy(text, onDone); });
+    } else {
+      legacyCopy(text, onDone);
+    }
+  }
+
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    var field = btn.closest('.field');
+    btn.addEventListener('click', function(){
+      var ta = field.querySelector('textarea');
+      copyText(ta.value, function(ok){
+        if (ok){
+          btn.classList.add('copied');
+          var prev = btn.textContent;
+          btn.textContent = 'Скопировано';
+          showToast('Поле скопировано');
+          setTimeout(function(){
+            btn.classList.remove('copied');
+            btn.textContent = prev;
+          }, 1400);
+        } else {
+          showToast('Не удалось скопировать — выделите текст вручную');
+        }
+      });
+    });
+  });
+
+  document.querySelectorAll('.copy-all').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var panel = document.getElementById(btn.getAttribute('data-panel'));
+      var parts = [];
+      panel.querySelectorAll('.field').forEach(function(field){
+        var label = field.querySelector('.field-label').textContent.split('*').join('').trim();
+        var value = field.querySelector('textarea').value;
+        parts.push(label + ':\n' + value);
+      });
+      copyText(parts.join('\n\n'), function(ok){
+        showToast(ok ? 'Все поля языка скопированы' : 'Не удалось скопировать');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.itab'));
+  function refresh(panel){
+    panel.querySelectorAll('textarea').forEach(function(ta){
+      ta.style.height = 'auto';
+      ta.style.height = ta.scrollHeight + 'px';
+    });
+  }
+  function activate(tab){
+    tabs.forEach(function(t){
+      var selected = t === tab;
+      t.setAttribute('aria-selected', selected ? 'true' : 'false');
+      t.tabIndex = selected ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel){
+        panel.hidden = !selected;
+        if (selected) refresh(panel);
+      }
+    });
+  }
+  tabs.forEach(function(tab, i){
+    tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    tab.addEventListener('click', function(){ activate(tab); });
+    tab.addEventListener('keydown', function(e){
+      var idx = null;
+      if (e.key === 'ArrowRight') idx = (i + 1) % tabs.length;
+      if (e.key === 'ArrowLeft') idx = (i - 1 + tabs.length) % tabs.length;
+      if (idx !== null){ e.preventDefault(); tabs[idx].focus(); activate(tabs[idx]); }
+    });
+  });
+  var toastTimer = null;
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1600);
+  }
+  function copyText(text, onDone){
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ onDone(true); }, function(){ onDone(false); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      onDone(ok);
+    }
+  }
+  document.querySelectorAll('.iap-copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-copy');
+      copyText(id, function(ok){ showToast(ok ? 'ID скопирован: ' + id : 'Не удалось скопировать ID'); });
+    });
+  });
+})();
+</script>
+</main>
+
+<footer class="page">
+  <p>Документ подготовлен по скриншоту консоли Яндекс Игр (23.12.2026) и материалам проекта: дизайн-документ «Galaxy Defender | Космический страж», таблица локализации RU / EN / TR, сцены Lobby / Game, бустеры и магазин. После вставки текстов проверьте итоги на вкладках языков в самой консоли.</p>
+</footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

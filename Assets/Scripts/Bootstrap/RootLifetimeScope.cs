@@ -24,8 +24,6 @@ public class RootLifetimeScope : LifetimeScope
     [SerializeField] private TutorialOverlay _tutorialOverlay;
     [SerializeField] private BoosterCatalogSO _boosterCatalog;
     [SerializeField] private StoreCatalogSO _storeCatalog;
-    [SerializeField] private ParallaxViewHolder _parallaxViewHolder;
-    [SerializeField] private ParallaxSettingSO _parallaxSetting;
     [SerializeField] private AudioMixer _audioMixer;
     [SerializeField] private AudioClip _backgroundMusic;
     [SerializeField] private LocalizationTableSO _localizationTable;
@@ -53,7 +51,6 @@ public class RootLifetimeScope : LifetimeScope
         RegisterBoosterCatalog(builder);
         RegisterStore(builder);
         RegisterAds(builder);
-        RegisterParallax(builder);
         RegisterAudio(builder);
         RegisterLocalization(builder);
         RegisterLevels(builder);
@@ -86,9 +83,6 @@ public class RootLifetimeScope : LifetimeScope
                 container.Resolve<TutorialOverlay>();
 
             container.Resolve<TutorialTargetRegistry>();
-
-            if (_parallaxViewHolder != null)
-                container.Resolve<ParallaxViewHolder>();
 
             container.Resolve<SaveOnExitHandler>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -146,35 +140,6 @@ public class RootLifetimeScope : LifetimeScope
         builder.Register<YandexAdsService>(Lifetime.Singleton).AsSelf().As<IAdsService>();
         builder.Register<InterstitialAdScheduler>(Lifetime.Singleton)
             .AsSelf().As<IInterstitialAdScheduler>();
-    }
-
-    private void RegisterParallax(IContainerBuilder builder)
-    {
-        ParallaxSettingSO setting = _parallaxSetting != null
-            ? _parallaxSetting
-            : Resources.Load<ParallaxSettingSO>("ParallaxCatalog");
-
-        if (setting == null)
-        {
-            Log.Error("[RootLifetimeScope] ParallaxSettingSO is missing. Assign it in the inspector " +
-                      "or place the asset at Assets/Resources/ParallaxCatalog.asset");
-            setting = ScriptableObject.CreateInstance<ParallaxSettingSO>();
-        }
-
-        builder.RegisterInstance(setting);
-
-        if (_parallaxViewHolder == null)
-        {
-            Log.Error("[RootLifetimeScope] ParallaxViewHolder prefab is missing. Assign " +
-                      "Assets/Prefabs/Parallax/Parallaxes.prefab in the inspector");
-            return;
-        }
-
-        builder.RegisterComponentInNewPrefab(_parallaxViewHolder, Lifetime.Singleton)
-            .DontDestroyOnLoad()
-            .Build();
-
-        builder.Register<ParallaxSystem>(Lifetime.Singleton).As<IParallaxSystem>().As<IStartable>();
     }
 
     private void RegisterAudio(IContainerBuilder builder)
