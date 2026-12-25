@@ -9,7 +9,6 @@ using Galaxy.Infrastructure.Audio;
 using Galaxy.Infrastructure.Boosters;
 using Galaxy.Infrastructure.Levels;
 using Galaxy.Infrastructure.Localization;
-using Galaxy.Infrastructure.Parallax;
 using Galaxy.Infrastructure.Platform;
 using Galaxy.Infrastructure.Routing;
 using Galaxy.Infrastructure.Tutorial;

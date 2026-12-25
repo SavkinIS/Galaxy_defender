@@ -2,7 +2,6 @@ using System;
 using Core.Ad;
 using Galaxy.Infrastructure.Ads;
 using Galaxy.Infrastructure.Levels;
-using Galaxy.Infrastructure.Parallax;
 using Galaxy.Infrastructure.Routing;
 using VContainer;
 using VContainer.Unity;
@@ -21,7 +20,6 @@ namespace Core
         private GameTimeHandler _gameTimeHandler;
         private GamePauseService _pauseService;
         private IGlobalRouter _globalRouter;
-        private IParallaxSystem _parallaxSystem;
         private WinPopup _winPopUp;
         private GameOverPopup _gameOverPopUp;
         private IInterstitialAdScheduler _interstitialAds;
@@ -31,7 +29,7 @@ namespace Core
         [Inject]
         public void Construct(GameSessionSettingsSO settings, GamePauseService pauseService,
             WinPopup winPopup, IGlobalRouter globalRouter, GameOverPopup gameOverPopup,
-            IParallaxSystem parallaxSystem, IInterstitialAdScheduler interstitialAds,
+            IInterstitialAdScheduler interstitialAds,
             ILevelProgressService progressService, IGameLaunchContext launchContext)
         {
             float parkingEmptyTimeScale = settings != null
@@ -45,7 +43,6 @@ namespace Core
                 _pauseService);
 
             _globalRouter = globalRouter;
-            _parallaxSystem = parallaxSystem;
             _winPopUp = winPopup;
             _gameOverPopUp = gameOverPopup;
             _interstitialAds = interstitialAds;
@@ -72,7 +69,6 @@ namespace Core
 
             State = GameSessionState.Won;
             _gameTimeHandler.Reset();
-            _parallaxSystem?.MarkLevelWon();
             _interstitialAds?.NotifyWin();
             BattleCompleted?.Invoke();
         }

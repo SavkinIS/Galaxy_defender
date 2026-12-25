@@ -7,6 +7,7 @@ using Core.Ship;
 using Core.Waiting;
 using Galaxy.Game.Ship;
 using Galaxy.Infrastructure.UI.Presenters;
+using Galaxy.Lobby.Screens;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -42,6 +43,8 @@ namespace Galaxy.Game
         [SerializeField] private BoosterHolder _boosterHolder;
         [SerializeField] private BoosterBuyPopup _boosterBuyPopup;
         [SerializeField] private ExitButton _exitButton;
+        [SerializeField] private ExitButton _settingsButton;
+        [SerializeField] private SettingsScreen _settingsScreen;
         [SerializeField] private ShipCounterView _shipCounterView;
         [SerializeField] private Core.UI.ConfirmPopup _confirmPopup;
 
@@ -68,6 +71,8 @@ namespace Galaxy.Game
             builder.RegisterComponent(_gameOverPopup);
             builder.RegisterComponent(_boosterHolder);
             builder.RegisterComponent(_exitButton);
+            builder.RegisterComponent(_settingsButton).Keyed("Settings");
+            builder.RegisterComponent(_settingsScreen);
 
             if (_confirmPopup != null)
                 builder.RegisterComponent(_confirmPopup);
@@ -88,6 +93,7 @@ namespace Galaxy.Game
             builder.Register<WaitingZonesController>(Lifetime.Scoped).AsSelf().As<IWaitingZonesController>();
 
             builder.RegisterEntryPoint<ExitGamePresenter>();
+            builder.RegisterEntryPoint<GameSettingsPresenter>();
             builder.RegisterEntryPoint<GameEntryPoint>();
 
         }
