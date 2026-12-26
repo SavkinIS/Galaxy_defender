@@ -4,6 +4,16 @@ public static class Log
 {
     public static bool Enabled = true;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ApplyBuildLogging()
+    {
+        if (Debug.isDebugBuild)
+            return;
+
+        Enabled = false;
+        Debug.unityLogger.logEnabled = false;
+    }
+
     public static void Info(string message)
     {
         if (Enabled)
@@ -18,6 +28,7 @@ public static class Log
 
     public static void Error(string message)
     {
-        Debug.LogError(message);
+        if (Enabled)
+            Debug.LogError(message);
     }
 }

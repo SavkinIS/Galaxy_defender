@@ -8,9 +8,8 @@ namespace Galaxy.Infrastructure.Leaderboards
 {
     public sealed class YandexLeaderboardService : ILeaderboardService, IDisposable
     {
-        public const string LeaderboardName = "Leaderboard";
-
         private const string PhotoSize = "small";
+        private const string LeaderboardName = "Leaderboard";
 
         public event Action<IReadOnlyList<LeaderboardEntry>> EntriesReceived;
 
@@ -79,7 +78,7 @@ namespace Galaxy.Infrastructure.Leaderboards
             if (isAnonymous || string.IsNullOrEmpty(photo))
                 return null;
 
-            if (photo == InfoYG.ANONYMOUS || photo == InfoYG.NO_DATA || photo == InfoYG.DEMO_IMAGE)
+            if (photo == InfoYG.ANONYMOUS || photo == InfoYG.NO_DATA)
                 return null;
 
             if (photo.Contains("/avatar/0/"))

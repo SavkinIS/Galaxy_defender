@@ -53,7 +53,7 @@ public class ShipsPuzzle : MonoBehaviour
     
     public void Initialize()
     {
-        Log.Enabled = _debugLogs;
+        Log.Enabled = _debugLogs && Debug.isDebugBuild;
         _parkingCreator.Configure(GenerationSettings);
         if (_availableWaitingSlots >= 0 && _availableWaitingSlots < RequestedWaitingSlots)
             Log.Warn($"Профиль запрашивает {RequestedWaitingSlots} мест ожидания, доступно {_availableWaitingSlots}. Генерация использует фактический лимит.");
