@@ -4,17 +4,17 @@ using UnityEngine.SceneManagement;
 
 public static class SharedMaterialPalette
 {
-    private const int MaxMaterialsPerPrototype = 10;
-    private const string AdditionColor = "_Color";
+    private const int MaxMaterials = 10;
+    private const float ColorTolerance = 0.001f;
 
     private sealed class Entry
     {
-        public Material Prototype;
         public Color Color;
         public Material Material;
     }
 
-    private static readonly List<Entry> Entries = new List<Entry>(MaxMaterialsPerPrototype);
+    private static readonly List<Entry> Entries = new List<Entry>(MaxMaterials);
+    private static Material _prototype;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -50,30 +50,28 @@ public static class SharedMaterialPalette
         }
 
         Entries.Clear();
+        _prototype = null;
     }
 
     public static Material GetMaterial(Material prototype, Color color)
     {
-        if (prototype == null)
+        if (_prototype == null)
+            _prototype = prototype;
+
+        if (_prototype == null)
             return null;
 
-        int countForPrototype = 0;
         int nearestIndex = -1;
         float nearestDistance = float.MaxValue;
 
         for (int i = 0; i < Entries.Count; i++)
         {
             Entry entry = Entries[i];
+            float distance = Distance(entry.Color, color);
 
-            if (entry.Prototype != prototype)
-                continue;
-
-            if (entry.Color == color)
+            if (distance <= ColorTolerance)
                 return entry.Material;
 
-            countForPrototype++;
-
-            float distance = Distance(entry.Color, color);
             if (distance < nearestDistance)
             {
                 nearestDistance = distance;
@@ -81,19 +79,18 @@ public static class SharedMaterialPalette
             }
         }
 
-        if (countForPrototype >= MaxMaterialsPerPrototype)
-            return nearestIndex >= 0 ? Entries[nearestIndex].Material : prototype;
+        if (Entries.Count >= MaxMaterials)
+            return nearestIndex >= 0 ? Entries[nearestIndex].Material : _prototype;
 
-        var material = new Material(prototype)
+        var material = new Material(_prototype)
         {
-            name = $"{prototype.name}{AdditionColor}",
+            name = $"{_prototype.name}_Color_{Entries.Count}",
             enableInstancing = true
         };
         material.color = color;
 
         Entries.Add(new Entry
         {
-            Prototype = prototype,
             Color = color,
             Material = material
         });

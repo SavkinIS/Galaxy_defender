@@ -33,6 +33,12 @@ public class Cell : MonoBehaviour
 
         Color = color;
 
+        if (!hasColor)
+        {
+            Disable();
+            return;
+        }
+
         if (_baseMaterial == null)
             _baseMaterial = _meshRenderer.sharedMaterial;
 
@@ -42,10 +48,7 @@ public class Cell : MonoBehaviour
 
         _meshRenderer.SetPropertyBlock(null);
 
-        if (hasColor)
-            Enable();
-        else
-            Disable();
+        Enable();
     }
 
     public void Enable()
