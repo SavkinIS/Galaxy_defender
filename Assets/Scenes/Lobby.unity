@@ -8060,6 +8060,7 @@ MonoBehaviour:
   _shopScreen: {fileID: 78754759}
   _settingsScreen: {fileID: 1001958048}
   _leaderboardScreen: {fileID: 1861000075}
+  _enemyMap: {fileID: 1991547301}
 --- !u!4 &2027634331
 Transform:
   m_ObjectHideFlags: 0
@@ -8624,6 +8625,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2f94df11de39c4535a80945d76d84729, type: 3}
+--- !u!114 &1991547301 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8198524678602817978, guid: b942e1b6671504110ad256f34606fc13, type: 3}
+  m_PrefabInstance: {fileID: 386089664}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55450322e14b4848a600e1d179aff8f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

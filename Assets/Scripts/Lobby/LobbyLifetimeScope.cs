@@ -17,6 +17,7 @@ namespace Galaxy.Lobby
         [SerializeField] private ShopScreen _shopScreen;
         [SerializeField] private SettingsScreen _settingsScreen;
         [SerializeField] private LeaderboardScreen _leaderboardScreen;
+        [SerializeField] private EnemyMap _enemyMap;
     
         protected override void Configure(IContainerBuilder builder)
         {
@@ -24,6 +25,8 @@ namespace Galaxy.Lobby
             builder.RegisterComponent(_shopScreen);
             builder.RegisterComponent(_settingsScreen);
             builder.RegisterComponent(_leaderboardScreen);
+
+            builder.RegisterComponent(_enemyMap);
             
             builder.RegisterComponent(_mainMenuScreen.SoftCurrencyView).Keyed("Main");
             builder.RegisterComponent(_shopScreen.SoftCurrencyView).Keyed("Shop");
