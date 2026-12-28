@@ -9,7 +9,6 @@ namespace Galaxy.Data.Levels
     {
         [SerializeField] private List<LevelDataSO> _enemies = new();
 
-        public IReadOnlyList<LevelDataSO> Enemies => _enemies;
         public int Count => _enemies?.Count ?? 0;
 
         public LevelDataSO Get(int index)

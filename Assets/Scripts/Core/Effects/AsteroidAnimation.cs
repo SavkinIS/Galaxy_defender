@@ -43,15 +43,15 @@ namespace Core.Effects
             }
         }
 
+        private void OnDisable()
+        {
+            transform.localPosition = _basePosition;
+        }
+
         private void PickNewTarget()
         {
             var offset = Random.insideUnitCircle * _driftRadius;
             _targetPosition = _basePosition + new Vector3(offset.x, offset.y, 0f);
-        }
-
-        private void OnDisable()
-        {
-            transform.localPosition = _basePosition;
         }
     }
 }

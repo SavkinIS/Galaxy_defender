@@ -7,9 +7,16 @@ namespace Core.Boosts
 {
     public sealed class BoosterPurchaseService : IBoosterPurchaseService
     {
+        private const int DefaultLevel = 1;
+
+        private const int PurchaseAmount = 1;
+
         private readonly BoosterCatalogSO _catalog;
+
         private readonly IBoosterInventoryService _inventory;
+
         private readonly ISoftCurrencyService _currency;
+
         private readonly ILevelProgressService _progress;
 
         public BoosterPurchaseService(BoosterCatalogSO catalog,
@@ -48,7 +55,7 @@ namespace Core.Boosts
             if (!TryGetConfig(type, out var config))
                 return false;
 
-            var level = _progress != null ? _progress.CurrentLevel : 1;
+            var level = _progress != null ? _progress.CurrentLevel : DefaultLevel;
             return config.UnlockLevel <= level;
         }
 
@@ -74,7 +81,7 @@ namespace Core.Boosts
             if (!_currency.TrySpend(config.Price))
                 return false;
 
-            _inventory.Add(type, 1);
+            _inventory.Add(type, PurchaseAmount);
             return true;
         }
 

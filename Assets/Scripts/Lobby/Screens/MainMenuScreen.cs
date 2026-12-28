@@ -11,24 +11,38 @@ namespace Galaxy.Lobby.Screens
     public class MainMenuScreen : MonoBehaviour
     {
         [SerializeField] private CanvasGroup _canvasGroup;
+
         [SerializeField] private Button _changeToGame;
+
         [SerializeField] private Button _changeToSettings;
+
         [SerializeField] private Button _changeToShop;
+
         [SerializeField] private Button _changeToLeaderboard;
+
         [SerializeField] private SoftCurrencyView _softCurrencyView;
+
         [SerializeField] private BoosterHolder _boosterHolder;
+
         [SerializeField] private BoosterBuyPopup _boosterBuyPopup;
+
         [SerializeField] private TMP_Text _levelText;
+
         [SerializeField] private DifficultyView _difficultyView;
-        
-        public SoftCurrencyView SoftCurrencyView=> _softCurrencyView;
-        public BoosterHolder BoosterHolder => _boosterHolder;
-        public BoosterBuyPopup BoosterBuyPopup => _boosterBuyPopup;
-        
+
         private Action _changeToGameCallback;
+
         private Action _openShopCallback;
+
         private Action _openSettingCallback;
+
         private Action _openLeaderboardCallback;
+
+        public SoftCurrencyView SoftCurrencyView=> _softCurrencyView;
+
+        public BoosterHolder BoosterHolder => _boosterHolder;
+
+        public BoosterBuyPopup BoosterBuyPopup => _boosterBuyPopup;
 
         public void OnEnable()
         {
@@ -45,7 +59,7 @@ namespace Galaxy.Lobby.Screens
             gameObject.SetActive(true);
             _canvasGroup.alpha = 1f;
         }
-        
+
         public void Hide()
         {
             _canvasGroup.alpha = 0f;

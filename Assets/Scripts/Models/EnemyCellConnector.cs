@@ -6,8 +6,11 @@ using UnityEngine;
 public class EnemyCellConnector : MonoBehaviour
 {
     [SerializeField] private List<PathPoint> _pathPointsDown;
+
     [SerializeField] private List<PathPoint> _pathPointsUp;
+
     [SerializeField] private List<PathPoint> _pathPointsLeft;
+
     [SerializeField] private List<PathPoint> _pathPointsRight;
 
     private Dictionary<PathPoint, ((int x, int y) startCellIndex, (int x, int y) direction)> _connections;
@@ -37,21 +40,6 @@ public class EnemyCellConnector : MonoBehaviour
         startCellIndex = (-1, -1);
         direction = (0, 0);
         return false;
-    }
-
-    public (int x, int y) GetSearchDirection(PathPoint point)
-    {
-        TryGetLine(point, out _, out var direction);
-        return direction;
-    }
-
-    public (int x, int y) GetCellIndex(PathPoint point)
-    {
-        if (TryGetLine(point, out var startCellIndex, out _))
-            return startCellIndex;
-
-        Log.Error($"{typeof(EnemyCellConnector)} не содержит сведений о необходимой точке {point}");
-        return (-1, -1);
     }
 
     private void BuildConnections()

@@ -4,11 +4,15 @@ using UnityEngine;
 public class ShipParkingCreator : MonoBehaviour
 {
     private PuzzleGenerationSettingsSO _generationSettings;
+
     private PuzzleGenerationSettingsSO _runtimeSettings;
+
     private Dictionary<int, int> _bulletsBySize;
 
     public int SmallShipSize => GetSettings().SmallShipSize;
+
     public int MediumShipSize => GetSettings().MediumShipSize;
+
     public int LargeShipSize => GetSettings().LargeShipSize;
 
     private void Awake()
@@ -82,44 +86,6 @@ public class ShipParkingCreator : MonoBehaviour
     {
         EnsureAmmoTable();
         return _bulletsBySize.TryGetValue(size, out int ammo) ? ammo : 0;
-    }
-
-    public List<ShipData> GenerateShipsForColor(int blocksCount, PuzzleDifficulty difficulty, Color color, int colorIndex)
-    {
-        EnsureAmmoTable();
-
-        List<int> sizePriority = GetSizePriority(difficulty);
-        var ships = new List<ShipData>();
-        int remainingBlocks = blocksCount;
-
-        while (remainingBlocks > 0)
-        {
-            int size = FindPreferredFittingSize(sizePriority, remainingBlocks);
-            int capacity = GetAmmoForSize(size);
-            if (capacity <= 0)
-                break;
-
-            int ammo = Mathf.Min(capacity, remainingBlocks);
-            if (ammo < capacity)
-                size = FindShipSize(ammo);
-
-            ships.Add(new ShipData(size, ammo, ammo, color, colorIndex));
-            remainingBlocks -= ammo;
-        }
-
-        return ships;
-    }
-
-    private int FindPreferredFittingSize(List<int> sizePriority, int remainingBlocks)
-    {
-        for (int i = 0; i < sizePriority.Count; i++)
-        {
-            int size = sizePriority[i];
-            if (GetAmmoForSize(size) <= remainingBlocks)
-                return size;
-        }
-
-        return sizePriority[sizePriority.Count - 1];
     }
 
     public int FindShipSize(int bullets)

@@ -6,7 +6,9 @@ namespace Core.Ship.States
     public class EscapeParkingState : IShipState
     {
         private readonly ShipParkingMover _shipParkingMover;
+
         private readonly Ship _ship;
+
         private bool _releasedCells;
 
         public EscapeParkingState(ShipParkingMover shipParkingMover, Ship ship)
@@ -31,6 +33,10 @@ namespace Core.Ship.States
                 OnComplete, OnPointReached);
         }
 
+        public void Exit()
+        {
+        }
+
         private void OnPointReached(PathPoint point)
         {
             if (_releasedCells == false)
@@ -43,10 +49,6 @@ namespace Core.Ship.States
         private void OnComplete()
         {
             _ship.ParkingEscaped();
-        }
-
-        public void Exit()
-        {
         }
     }
 }

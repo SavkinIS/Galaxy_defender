@@ -8,14 +8,23 @@ namespace Galaxy.Infrastructure.Audio
     public sealed class SfxPlayer : ISfxPlayer, IDisposable
     {
         private const int SourceCount = 6;
+
+        private const float SilenceThreshold = 0.0001f;
+
         private const string RootName = "[Audio] Sfx";
 
+        private const string SourceNameFormat = "Sfx{0}";
+
         private readonly IAudioService _audio;
+
         private readonly SfxLibrary _library;
+
         private readonly AudioSource[] _sources = new AudioSource[SourceCount];
 
         private Transform _root;
+
         private int _nextSource;
+
         private bool _disposed;
 
         public SfxPlayer(IAudioService audio, SfxLibrary library)
@@ -31,7 +40,7 @@ namespace Galaxy.Infrastructure.Audio
 
             var sfxVolume = _audio != null ? Mathf.Clamp01(_audio.SfxVolume) : 1f;
 
-            if (sfxVolume <= 0.0001f)
+            if (sfxVolume <= SilenceThreshold)
                 return;
 
             var clip = _library.GetClip(id);
@@ -86,7 +95,7 @@ namespace Galaxy.Infrastructure.Audio
 
             for (var index = 0; index < _sources.Length; index++)
             {
-                var sourceObject = new GameObject($"Sfx{index + 1}");
+                var sourceObject = new GameObject(string.Format(SourceNameFormat, index + 1));
                 sourceObject.transform.SetParent(_root, false);
 
                 var source = sourceObject.AddComponent<AudioSource>();

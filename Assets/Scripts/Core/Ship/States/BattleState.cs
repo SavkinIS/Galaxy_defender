@@ -5,6 +5,7 @@ namespace Core.Ship.States
     public class BattleState : IShipState
     {
         private readonly Ship _ship;
+
         private readonly BattleShipMover _shipMover;
 
         public BattleState(Ship ship, BattleShipMover  shipMover)
@@ -12,12 +13,17 @@ namespace Core.Ship.States
             _ship = ship;
             _shipMover = shipMover;
         }
-        
+
         public void Enter()
         {
             _shipMover.Move(
                 _ship.Transform,
                 OnComplete, OnPointReached);
+        }
+
+        public void Exit()
+        {
+            _shipMover.StopMove(_ship.Transform);
         }
 
         private void OnComplete()
@@ -30,11 +36,6 @@ namespace Core.Ship.States
             if (_ship.TryShoot(point))
             {
             }
-        }
-
-        public void Exit()
-        {
-            _shipMover.StopMove(_ship.Transform);
         }
     }
 }

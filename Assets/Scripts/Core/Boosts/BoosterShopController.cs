@@ -8,7 +8,9 @@ namespace Core.Boosts
     public sealed class BoosterShopController : IBoosterPanel, IDisposable
     {
         private readonly IBoosterPurchaseService _purchase;
+
         private readonly IBoosterInventoryService _inventory;
+
         private readonly ITutorialProgress _tutorialProgress;
 
         public BoosterShopController(IBoosterPurchaseService purchase, IBoosterInventoryService inventory,
@@ -23,6 +25,7 @@ namespace Core.Boosts
         }
 
         public event Action<BoosterType> StateChanged;
+
         public event Action<BoosterType> PurchaseRequested;
 
         public int GetCount(BoosterType type)

@@ -7,15 +7,6 @@ namespace Galaxy.Infrastructure.Localization
     [CreateAssetMenu(menuName = "Galaxy/Localization Table", fileName = "LocalizationTable")]
     public sealed class LocalizationTableSO : ScriptableObject
     {
-        [Serializable]
-        public sealed class Entry
-        {
-            public string Key;
-            [TextArea] public string Ru;
-            [TextArea] public string En;
-            [TextArea] public string Tr;
-        }
-
         [SerializeField] private List<Entry> _entries = new();
 
         public IReadOnlyList<Entry> Entries => _entries;
@@ -90,6 +81,18 @@ namespace Galaxy.Infrastructure.Localization
             }
 
             return false;
+        }
+
+        [Serializable]
+        public sealed class Entry
+        {
+            public string Key;
+
+            [TextArea] public string Ru;
+
+            [TextArea] public string En;
+
+            [TextArea] public string Tr;
         }
     }
 }

@@ -4,9 +4,9 @@ namespace Core.Currency
 {
     public interface ISoftCurrencyService
     {
-        int Balance { get; }
-
         event Action<int> BalanceChanged;
+
+        int Balance { get; }
 
         void Add(int amount);
 

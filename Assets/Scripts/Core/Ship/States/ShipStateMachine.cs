@@ -7,7 +7,7 @@ namespace Core.Ship.States
     public class ShipStateMachine : IDisposable
     {
         private readonly Dictionary<Type, IShipState> _states;
-        
+
         private IShipState _currentState;
 
         public ShipStateMachine(ShipParkingMover shipParkingMover, Ship ship, BattleShipMover shipBattleMover,
@@ -44,7 +44,7 @@ namespace Core.Ship.States
                 _currentState?.Enter();
             }
         }
-        
+
         public void Dispose()
         {
             _currentState?.Exit();

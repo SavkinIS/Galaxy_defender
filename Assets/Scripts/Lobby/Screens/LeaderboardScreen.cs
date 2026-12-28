@@ -11,9 +11,13 @@ namespace Galaxy.Lobby.Screens
     public class LeaderboardScreen : MonoBehaviour
     {
         [SerializeField] private CanvasGroup _canvasGroup;
+
         [SerializeField] private Button _toMainMenuBtn;
+
         [SerializeField] private RectTransform _content;
+
         [SerializeField] private LeaderboardRowView _rowTemplate;
+
         [SerializeField] private TMP_Text _messageText;
 
         public event Action BackRequested;

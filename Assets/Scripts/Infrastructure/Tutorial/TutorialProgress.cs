@@ -11,9 +11,9 @@ namespace Galaxy.Infrastructure.Tutorial
             _saveService = saveService;
         }
 
-        private SaveData Data => _saveService.GetSaveData();
-
         public int CurrentStep => Data.TutorialStep;
+
+        private SaveData Data => _saveService.GetSaveData();
 
         public bool IsCompleted(TutorialBlock block)
         {

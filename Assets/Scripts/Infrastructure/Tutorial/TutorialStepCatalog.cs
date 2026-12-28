@@ -102,7 +102,7 @@ namespace Galaxy.Infrastructure.Tutorial
 
         public static int Count(TutorialBlock block) 
             => Get(block).Count;
-        
+
         public static int GetOffset(TutorialBlock block)
         {
             var offset = 0;

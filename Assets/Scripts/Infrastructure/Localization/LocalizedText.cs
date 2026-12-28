@@ -6,6 +6,7 @@ namespace Galaxy.Infrastructure.Localization
     public sealed class LocalizedText : MonoBehaviour
     {
         [SerializeField] private TMP_Text _target;
+
         [SerializeField] private string _key;
 
         private void Awake()

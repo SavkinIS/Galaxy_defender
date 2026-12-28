@@ -12,13 +12,21 @@ using VContainer.Unity;
 namespace Galaxy.Lobby
 {
     public class LobbyLifetimeScope : LifetimeScope
-    { 
+    {
+        private const string MainCurrencyKey = "Main";
+
+        private const string ShopCurrencyKey = "Shop";
+
         [SerializeField] private MainMenuScreen _mainMenuScreen;
+
         [SerializeField] private ShopScreen _shopScreen;
+
         [SerializeField] private SettingsScreen _settingsScreen;
+
         [SerializeField] private LeaderboardScreen _leaderboardScreen;
+
         [SerializeField] private EnemyMap _enemyMap;
-    
+
         protected override void Configure(IContainerBuilder builder)
         {
             builder.RegisterComponent(_mainMenuScreen);
@@ -28,8 +36,8 @@ namespace Galaxy.Lobby
 
             builder.RegisterComponent(_enemyMap);
             
-            builder.RegisterComponent(_mainMenuScreen.SoftCurrencyView).Keyed("Main");
-            builder.RegisterComponent(_shopScreen.SoftCurrencyView).Keyed("Shop");
+            builder.RegisterComponent(_mainMenuScreen.SoftCurrencyView).Keyed(MainCurrencyKey);
+            builder.RegisterComponent(_shopScreen.SoftCurrencyView).Keyed(ShopCurrencyKey);
             
             builder.Register<LobbyStateMachine>(Lifetime.Scoped);
             builder.Register<MainMenuPresenter>(Lifetime.Scoped).AsSelf().As<IInitializable>().As<IDisposable>();

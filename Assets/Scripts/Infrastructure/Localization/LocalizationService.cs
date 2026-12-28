@@ -8,19 +8,25 @@ namespace Galaxy.Infrastructure.Localization
     
     public static class LocalizationService
     {
+        private const string LogPrefix = "[Localization]";
+
         private static readonly Dictionary<(string Key, Language Language), string> Overrides = new();
+
         private static readonly List<string> CachedKeys = new();
+
 #if UNITY_EDITOR
         private static readonly HashSet<string> ReportedMissingKeys = new();
 #endif
+
         private static LocalizationTableSO _table;
+
         private static ISaveService _saveService;
+
+        public static event Action<Language> Changed;
 
         public static Language Current { get; private set; } = Language.En;
 
         public static bool IsInitialized => _table != null;
-
-        public static event Action<Language> Changed;
 
         public static IReadOnlyList<string> Keys
         {
@@ -109,7 +115,7 @@ namespace Galaxy.Infrastructure.Localization
 
 #if UNITY_EDITOR
             if (ReportedMissingKeys.Add(key))
-                Log.Warn($"[Localization] Missing key '{key}' for language {Current}. Key will be shown as is.");
+                Log.Warn($"{LogPrefix} Missing key '{key}' for language {Current}. Key will be shown as is.");
 #endif
             return key;
         }
@@ -127,7 +133,7 @@ namespace Galaxy.Infrastructure.Localization
             }
             catch (FormatException exception)
             {
-                Log.Warn($"[Localization] Bad format for '{key}': {exception.Message}");
+                Log.Warn($"{LogPrefix} Bad format for '{key}': {exception.Message}");
                 return format;
             }
         }
@@ -191,7 +197,7 @@ namespace Galaxy.Infrastructure.Localization
             UnityEditor.AssetDatabase.SaveAssets();
 
             Overrides.Clear();
-            Log.Info($"[Localization] {saved} text(s) saved to the table asset.");
+            Log.Info($"{LogPrefix} {saved} text(s) saved to the table asset.");
 #endif
         }
     }

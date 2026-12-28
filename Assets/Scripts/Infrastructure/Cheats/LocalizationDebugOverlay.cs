@@ -6,15 +6,51 @@ using UnityEngine;
 public sealed class LocalizationDebugOverlay : MonoBehaviour
 {
     private const float PanelWidth = 640f;
+
     private const float KeyColumnWidth = 220f;
 
-    [SerializeField] private KeyCode _toggleKey = KeyCode.L;
+    private const float PanelMargin = 8f;
+
+    private const float PanelPadding = 16f;
+
+    private const float LanguageButtonWidth = 48f;
+
+    private const float ResetButtonWidth = 130f;
+
+    private const float SaveButtonWidth = 160f;
+
+    private const float SearchLabelWidth = 48f;
+
+    private const string HeaderPrefix = "Локализация · ";
+
+    private const string CloseHintFormat = "{0} — закрыть";
+
+    private const string RussianCodeLabel = "RU";
+
+    private const string EnglishCodeLabel = "EN";
+
+    private const string TurkishCodeLabel = "TR";
+
+    private const string ResetButtonFormat = "Сбросить ({0})";
+
+    private const string SaveButtonText = "Сохранить в ассет";
+
+    private const string SearchLabel = "Поиск";
+
+    private const string OverrideMarker = " *";
+
+    private static readonly Color ActiveLanguageButtonColor = new Color(0.4f, 0.85f, 0.4f);
 
     private readonly List<string> _filtered = new();
 
+    [SerializeField] private KeyCode _toggleKey = KeyCode.L;
+
     private bool _visible;
+
     private string _search = string.Empty;
+
     private Vector2 _scroll;
+
     private Language _language;
 
     private void Awake()
@@ -27,8 +63,6 @@ public sealed class LocalizationDebugOverlay : MonoBehaviour
     {
         LocalizationService.Changed -= OnLanguageChanged;
     }
-
-    private void OnLanguageChanged(Language language) => _language = language;
 
     private void Update()
     {
@@ -50,10 +84,10 @@ public sealed class LocalizationDebugOverlay : MonoBehaviour
         if (_visible == false)
             return;
 
-        Rect panel = new Rect(8f, 8f, PanelWidth, Screen.height - 16f);
+        Rect panel = new Rect(PanelMargin, PanelMargin, PanelWidth, Screen.height - PanelPadding);
         GUI.Box(panel, GUIContent.none);
 
-        GUILayout.BeginArea(new Rect(panel.x + 8f, panel.y + 8f, panel.width - 16f, panel.height - 16f));
+        GUILayout.BeginArea(new Rect(panel.x + PanelMargin, panel.y + PanelMargin, panel.width - PanelPadding, panel.height - PanelPadding));
 
         DrawHeader();
         DrawTools();
@@ -62,12 +96,14 @@ public sealed class LocalizationDebugOverlay : MonoBehaviour
         GUILayout.EndArea();
     }
 
+    private void OnLanguageChanged(Language language) => _language = language;
+
     private void DrawHeader()
     {
         GUILayout.BeginHorizontal();
-        GUILayout.Label($"Локализация · {_language}");
+        GUILayout.Label($"{HeaderPrefix}{_language}");
         GUILayout.FlexibleSpace();
-        GUILayout.Label($"{_toggleKey} — закрыть");
+        GUILayout.Label(string.Format(CloseHintFormat, _toggleKey));
         GUILayout.EndHorizontal();
     }
 
@@ -75,29 +111,29 @@ public sealed class LocalizationDebugOverlay : MonoBehaviour
     {
         GUILayout.BeginHorizontal();
 
-        if (DrawLanguageButton("RU", Language.Ru))
+        if (DrawLanguageButton(RussianCodeLabel, Language.Ru))
             LocalizationService.SetLanguage(Language.Ru);
 
-        if (DrawLanguageButton("EN", Language.En))
+        if (DrawLanguageButton(EnglishCodeLabel, Language.En))
             LocalizationService.SetLanguage(Language.En);
 
-        if (DrawLanguageButton("TR", Language.Tr))
+        if (DrawLanguageButton(TurkishCodeLabel, Language.Tr))
             LocalizationService.SetLanguage(Language.Tr);
 
         GUILayout.FlexibleSpace();
 
-        if (GUILayout.Button($"Сбросить ({LocalizationService.OverrideCount})", GUILayout.Width(130)))
+        if (GUILayout.Button(string.Format(ResetButtonFormat, LocalizationService.OverrideCount), GUILayout.Width(ResetButtonWidth)))
             LocalizationService.ClearAllOverrides();
 
 #if UNITY_EDITOR
-        if (GUILayout.Button("Сохранить в ассет", GUILayout.Width(160)))
+        if (GUILayout.Button(SaveButtonText, GUILayout.Width(SaveButtonWidth)))
             LocalizationService.SaveToTable();
 #endif
 
         GUILayout.EndHorizontal();
 
         GUILayout.BeginHorizontal();
-        GUILayout.Label("Поиск", GUILayout.Width(48));
+        GUILayout.Label(SearchLabel, GUILayout.Width(SearchLabelWidth));
 
         string search = GUILayout.TextField(_search ?? string.Empty);
 
@@ -115,9 +151,9 @@ public sealed class LocalizationDebugOverlay : MonoBehaviour
         Color previous = GUI.backgroundColor;
 
         if (_language == language)
-            GUI.backgroundColor = new Color(0.4f, 0.85f, 0.4f);
+            GUI.backgroundColor = ActiveLanguageButtonColor;
 
-        bool pressed = GUILayout.Button(title, GUILayout.Width(48));
+        bool pressed = GUILayout.Button(title, GUILayout.Width(LanguageButtonWidth));
         GUI.backgroundColor = previous;
 
         return pressed;
@@ -140,7 +176,7 @@ public sealed class LocalizationDebugOverlay : MonoBehaviour
         string current = value ?? string.Empty;
 
         GUILayout.BeginHorizontal();
-        GUILayout.Label(overridden ? key + " *" : key, GUILayout.Width(KeyColumnWidth));
+        GUILayout.Label(overridden ? key + OverrideMarker : key, GUILayout.Width(KeyColumnWidth));
         string edited = GUILayout.TextField(current);
         GUILayout.EndHorizontal();
 

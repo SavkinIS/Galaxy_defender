@@ -7,32 +7,74 @@ using UnityEngine;
 public class MapBatchParserWindow : EditorWindow
 {
     private const string DefaultOutputFolder = "Assets/MapData";
+
     private const string DefaultCatalogPath = "Assets/Resources/LevelCatalog.asset";
 
-    [Serializable]
-    private class Entry
-    {
-        public Texture2D Texture;
-        public bool Enabled = true;
-    }
+    private const string WindowTitle = "Batch Map Parser";
+
+    private const string LogPrefix = "[MapBatchParser]";
+
+    private const string AssetsFolderName = "Assets";
+
+    private const string LevelDataAssetSuffix = "_LevelData.asset";
+
+    private const string TextureAssetFilter = "t:Texture2D";
+
+    private const string LevelCatalogAssetFilter = "t:LevelCatalogSO";
+
+    private const string EnemiesPropertyName = "_enemies";
+
+    private const string DropAreaStyleName = "box";
+
+    private const float MinColorTolerance = 0.001f;
+
+    private const float MaxColorTolerance = 0.3f;
+
+    private const float SectionSpacing = 6f;
+
+    private const float MinWindowWidth = 430f;
+
+    private const float MinWindowHeight = 520f;
+
+    private const float DropAreaHeight = 46f;
+
+    private const float AddFolderButtonWidth = 150f;
+
+    private const float ClearButtonWidth = 90f;
+
+    private const float CounterLabelWidth = 200f;
+
+    private const float ScrollAreaHeight = 210f;
+
+    private const float EntryToggleWidth = 18f;
+
+    private const float ReadWriteLabelWidth = 130f;
+
+    private const float RemoveEntryButtonWidth = 22f;
+
+    private const float BrowseFolderButtonWidth = 28f;
+
+    private const float AddToCatalogToggleWidth = 180f;
+
+    private const float ParseButtonHeight = 34f;
 
     [SerializeField] private List<Entry> _entries = new List<Entry>();
+
     [SerializeField] private float _colorTolerance = 0.08f;
+
     [SerializeField] private string _outputFolder = DefaultOutputFolder;
+
     [SerializeField] private LevelCatalogSO _catalog;
+
     [SerializeField] private bool _addToCatalog = true;
+
     [SerializeField] private bool _autoEnableReadWrite = true;
 
     private Vector2 _listScroll;
-    private GUIStyle _dropStyle;
-    private bool _catalogResolved;
 
-    [MenuItem("Tools/Map Batch Parser")]
-    public static void ShowWindow()
-    {
-        var window = GetWindow<MapBatchParserWindow>(true, "Batch Map Parser", true);
-        window.minSize = new Vector2(430f, 520f);
-    }
+    private GUIStyle _dropStyle;
+
+    private bool _catalogResolved;
 
     private void OnEnable()
     {
@@ -50,17 +92,35 @@ public class MapBatchParserWindow : EditorWindow
         DrawDropArea();
         DrawToolbar();
         DrawEntryList();
-        EditorGUILayout.Space(6f);
+        EditorGUILayout.Space(SectionSpacing);
         DrawSettings();
-        EditorGUILayout.Space(6f);
+        EditorGUILayout.Space(SectionSpacing);
         DrawFooter();
+    }
+
+    [MenuItem("Tools/Map Batch Parser")]
+    public static void ShowWindow()
+    {
+        var window = GetWindow<MapBatchParserWindow>(true, WindowTitle, true);
+        window.minSize = new Vector2(MinWindowWidth, MinWindowHeight);
+    }
+
+    private static string ToProjectPath(string absolute)
+    {
+        string dataPath = Application.dataPath.Replace('\\', '/');
+        string normalized = absolute.Replace('\\', '/').TrimEnd('/');
+
+        if (!normalized.StartsWith(dataPath, StringComparison.Ordinal))
+            return normalized;
+
+        return AssetsFolderName + normalized.Substring(dataPath.Length);
     }
 
     private void DrawDropArea()
     {
         if (_dropStyle == null)
         {
-            _dropStyle = new GUIStyle("box")
+            _dropStyle = new GUIStyle(DropAreaStyleName)
             {
                 alignment = TextAnchor.MiddleCenter,
                 wordWrap = true,
@@ -68,7 +128,7 @@ public class MapBatchParserWindow : EditorWindow
             };
         }
 
-        Rect rect = GUILayoutUtility.GetRect(0f, 46f, GUILayout.ExpandWidth(true));
+        Rect rect = GUILayoutUtility.GetRect(0f, DropAreaHeight, GUILayout.ExpandWidth(true));
         GUI.Box(rect, "Перетащите спрайты или папки сюда", _dropStyle);
 
         Event evt = Event.current;
@@ -91,7 +151,7 @@ public class MapBatchParserWindow : EditorWindow
     {
         EditorGUILayout.BeginHorizontal();
 
-        if (GUILayout.Button("Добавить папку...", GUILayout.Width(150f)))
+        if (GUILayout.Button("Добавить папку...", GUILayout.Width(AddFolderButtonWidth)))
         {
             string absolute = EditorUtility.OpenFolderPanel("Папка с картами", Application.dataPath, string.Empty);
             if (!string.IsNullOrEmpty(absolute))
@@ -100,18 +160,18 @@ public class MapBatchParserWindow : EditorWindow
                 if (AssetDatabase.IsValidFolder(projectPath))
                     AddFolder(projectPath);
                 else
-                    Debug.LogWarning($"[MapBatchParser] Папка {absolute} находится вне проекта.");
+                    Debug.LogWarning($"{LogPrefix} Папка {absolute} находится вне проекта.");
             }
         }
 
-        if (GUILayout.Button("Очистить", GUILayout.Width(90f)))
+        if (GUILayout.Button("Очистить", GUILayout.Width(ClearButtonWidth)))
         {
             _entries.Clear();
         }
 
         GUILayout.FlexibleSpace();
         EditorGUILayout.LabelField($"Текстур: {_entries.Count}, выбрано: {EnabledCount()}", EditorStyles.miniBoldLabel,
-            GUILayout.Width(200f));
+            GUILayout.Width(CounterLabelWidth));
 
         EditorGUILayout.EndHorizontal();
     }
@@ -124,7 +184,7 @@ public class MapBatchParserWindow : EditorWindow
             return;
         }
 
-        _listScroll = EditorGUILayout.BeginScrollView(_listScroll, GUILayout.Height(210f));
+        _listScroll = EditorGUILayout.BeginScrollView(_listScroll, GUILayout.Height(ScrollAreaHeight));
 
         for (int i = _entries.Count - 1; i >= 0; i--)
         {
@@ -132,7 +192,7 @@ public class MapBatchParserWindow : EditorWindow
 
             EditorGUILayout.BeginHorizontal();
 
-            entry.Enabled = EditorGUILayout.Toggle(entry.Enabled, GUILayout.Width(18f));
+            entry.Enabled = EditorGUILayout.Toggle(entry.Enabled, GUILayout.Width(EntryToggleWidth));
 
             if (entry.Texture == null)
             {
@@ -148,11 +208,11 @@ public class MapBatchParserWindow : EditorWindow
                 {
                     EditorGUILayout.LabelField(
                         _autoEnableReadWrite ? "Read/Write включим" : "Нет Read/Write",
-                        EditorStyles.miniLabel, GUILayout.Width(130f));
+                        EditorStyles.miniLabel, GUILayout.Width(ReadWriteLabelWidth));
                 }
             }
 
-            bool remove = GUILayout.Button("×", GUILayout.Width(22f));
+            bool remove = GUILayout.Button("×", GUILayout.Width(RemoveEntryButtonWidth));
             EditorGUILayout.EndHorizontal();
 
             if (remove)
@@ -164,11 +224,11 @@ public class MapBatchParserWindow : EditorWindow
 
     private void DrawSettings()
     {
-        _colorTolerance = EditorGUILayout.Slider("Color tolerance", _colorTolerance, 0.001f, 0.3f);
+        _colorTolerance = EditorGUILayout.Slider("Color tolerance", _colorTolerance, MinColorTolerance, MaxColorTolerance);
 
         EditorGUILayout.BeginHorizontal();
         _outputFolder = EditorGUILayout.TextField("Папка вывода", _outputFolder);
-        if (GUILayout.Button("...", GUILayout.Width(28f)))
+        if (GUILayout.Button("...", GUILayout.Width(BrowseFolderButtonWidth)))
         {
             string absolute = EditorUtility.OpenFolderPanel("Папка для LevelDataSO", Application.dataPath, string.Empty);
             if (!string.IsNullOrEmpty(absolute))
@@ -180,7 +240,7 @@ public class MapBatchParserWindow : EditorWindow
         _autoEnableReadWrite = EditorGUILayout.Toggle("Включать Read/Write", _autoEnableReadWrite);
 
         EditorGUILayout.BeginHorizontal();
-        _addToCatalog = EditorGUILayout.Toggle("Дописать в каталог", _addToCatalog, GUILayout.Width(180f));
+        _addToCatalog = EditorGUILayout.Toggle("Дописать в каталог", _addToCatalog, GUILayout.Width(AddToCatalogToggleWidth));
         using (new EditorGUI.DisabledScope(!_addToCatalog))
         {
             _catalog = (LevelCatalogSO)EditorGUILayout.ObjectField(_catalog, typeof(LevelCatalogSO), false);
@@ -199,7 +259,7 @@ public class MapBatchParserWindow : EditorWindow
 
         using (new EditorGUI.DisabledScope(count == 0))
         {
-            if (GUILayout.Button($"Parse & Save ({count})", GUILayout.Height(34f)))
+            if (GUILayout.Button($"Parse & Save ({count})", GUILayout.Height(ParseButtonHeight)))
                 ParseAll();
         }
     }
@@ -227,7 +287,7 @@ public class MapBatchParserWindow : EditorWindow
                 Texture2D texture = targets[i];
 
                 if (EditorUtility.DisplayCancelableProgressBar(
-                        "Batch Map Parser",
+                        WindowTitle,
                         $"{texture.name} ({i + 1}/{targets.Count})",
                         (float)i / targets.Count))
                 {
@@ -246,7 +306,7 @@ public class MapBatchParserWindow : EditorWindow
                 catch (Exception exception)
                 {
                     failed++;
-                    Debug.LogError($"[MapBatchParser] Ошибка на {texture.name}: {exception.Message}");
+                    Debug.LogError($"{LogPrefix} Ошибка на {texture.name}: {exception.Message}");
                 }
             }
         }
@@ -267,7 +327,7 @@ public class MapBatchParserWindow : EditorWindow
             EditorGUIUtility.PingObject(created[created.Count - 1]);
         }
 
-        string summary = $"[MapBatchParser] Создано {created.Count} из {targets.Count}.";
+        string summary = $"{LogPrefix} Создано {created.Count} из {targets.Count}.";
         if (failed > 0) summary += $" Пропущено: {failed}.";
         if (cancelled) summary += " Отменено пользователем.";
 
@@ -281,14 +341,14 @@ public class MapBatchParserWindow : EditorWindow
     {
         if (!EnsureReadable(texture))
         {
-            Debug.LogWarning($"[MapBatchParser] {texture.name}: нет Read/Write, пропущена.");
+            Debug.LogWarning($"{LogPrefix} {texture.name}: нет Read/Write, пропущена.");
             return null;
         }
 
         List<ColorMapping> mappings = SpriteMapParser.ParsePalette(texture, _colorTolerance);
         if (mappings.Count == 0)
         {
-            Debug.LogWarning($"[MapBatchParser] {texture.name}: пустая палитра (все пиксели прозрачные).");
+            Debug.LogWarning($"{LogPrefix} {texture.name}: пустая палитра (все пиксели прозрачные).");
             return null;
         }
 
@@ -308,7 +368,7 @@ public class MapBatchParserWindow : EditorWindow
             SpriteMapParser.GenerateGridCells(texture, mappings, _colorTolerance));
         level.SetTexture(texture);
 
-        string path = AssetDatabase.GenerateUniqueAssetPath($"{_outputFolder}/{texture.name}_LevelData.asset");
+        string path = AssetDatabase.GenerateUniqueAssetPath($"{_outputFolder}/{texture.name}{LevelDataAssetSuffix}");
         AssetDatabase.CreateAsset(level, path);
         return level;
     }
@@ -329,10 +389,10 @@ public class MapBatchParserWindow : EditorWindow
     private void AppendToCatalog(List<LevelDataSO> created)
     {
         var serialized = new SerializedObject(_catalog);
-        SerializedProperty list = serialized.FindProperty("_enemies");
+        SerializedProperty list = serialized.FindProperty(EnemiesPropertyName);
         if (list == null)
         {
-            Debug.LogError("[MapBatchParser] В каталоге не найдено поле _enemies.");
+            Debug.LogError($"{LogPrefix} В каталоге не найдено поле {EnemiesPropertyName}.");
             return;
         }
 
@@ -367,7 +427,7 @@ public class MapBatchParserWindow : EditorWindow
         EditorUtility.SetDirty(_catalog);
         AssetDatabase.SaveAssets();
 
-        Debug.Log($"[MapBatchParser] Каталог: добавлено {added}, уже было {alreadyPresent}.");
+        Debug.Log($"{LogPrefix} Каталог: добавлено {added}, уже было {alreadyPresent}.");
     }
 
     private void AddObjects(UnityEngine.Object[] objects)
@@ -392,10 +452,10 @@ public class MapBatchParserWindow : EditorWindow
 
     private void AddFolder(string folderPath)
     {
-        string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { folderPath });
+        string[] guids = AssetDatabase.FindAssets(TextureAssetFilter, new[] { folderPath });
         if (guids.Length == 0)
         {
-            Debug.LogWarning($"[MapBatchParser] В папке {folderPath} нет текстур.");
+            Debug.LogWarning($"{LogPrefix} В папке {folderPath} нет текстур.");
             return;
         }
 
@@ -441,15 +501,15 @@ public class MapBatchParserWindow : EditorWindow
     {
         if (string.IsNullOrWhiteSpace(folder))
         {
-            Debug.LogError("[MapBatchParser] Не задана папка вывода.");
+            Debug.LogError(LogPrefix + " Не задана папка вывода.");
             return false;
         }
 
         folder = folder.Replace('\\', '/').Trim().TrimEnd('/');
-        if (!folder.StartsWith("Assets", StringComparison.Ordinal))
+        if (!folder.StartsWith(AssetsFolderName, StringComparison.Ordinal))
         {
-            EditorUtility.DisplayDialog("Batch Map Parser",
-                $"Папка вывода должна находиться внутри Assets.\nСейчас: {folder}", "OK");
+            EditorUtility.DisplayDialog(WindowTitle,
+                $"Папка вывода должна находиться внутри {AssetsFolderName}.\nСейчас: {folder}", "OK");
             return false;
         }
 
@@ -478,19 +538,16 @@ public class MapBatchParserWindow : EditorWindow
         _catalog = AssetDatabase.LoadAssetAtPath<LevelCatalogSO>(DefaultCatalogPath);
         if (_catalog != null) return;
 
-        string[] guids = AssetDatabase.FindAssets("t:LevelCatalogSO");
+        string[] guids = AssetDatabase.FindAssets(LevelCatalogAssetFilter);
         if (guids.Length > 0)
             _catalog = AssetDatabase.LoadAssetAtPath<LevelCatalogSO>(AssetDatabase.GUIDToAssetPath(guids[0]));
     }
 
-    private static string ToProjectPath(string absolute)
+    [Serializable]
+    private class Entry
     {
-        string dataPath = Application.dataPath.Replace('\\', '/');
-        string normalized = absolute.Replace('\\', '/').TrimEnd('/');
+        public Texture2D Texture;
 
-        if (!normalized.StartsWith(dataPath, StringComparison.Ordinal))
-            return normalized;
-
-        return "Assets" + normalized.Substring(dataPath.Length);
+        public bool Enabled = true;
     }
 }

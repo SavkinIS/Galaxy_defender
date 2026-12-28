@@ -7,16 +7,18 @@ namespace Galaxy.Data.Levels
     public struct GenerationSettingsEntry
     {
         [SerializeField] private PuzzleDifficulty _difficulty;
-        [SerializeField] private PuzzleGenerationSettingsSO _settings;
 
-        public PuzzleDifficulty Difficulty => _difficulty;
-        public PuzzleGenerationSettingsSO Settings => _settings;
+        [SerializeField] private PuzzleGenerationSettingsSO _settings;
 
         public GenerationSettingsEntry(PuzzleDifficulty difficulty, PuzzleGenerationSettingsSO settings)
         {
             _difficulty = difficulty;
             _settings = settings;
         }
+
+        public PuzzleDifficulty Difficulty => _difficulty;
+
+        public PuzzleGenerationSettingsSO Settings => _settings;
     }
 
     [CreateAssetMenu(fileName = "GenerationSettingsCatalog", menuName = "Galaxy/Generation Settings Catalog")]

@@ -10,15 +10,24 @@ namespace Core.Boosts
 {
     public sealed class BoosterUsageController : IBoosterPanel, IDisposable
     {
+        private const string LogPrefix = "[Boosters] ";
+
         private readonly Dictionary<BoosterType, IBooster> _boosters =
             new Dictionary<BoosterType, IBooster>();
+
         private readonly Dictionary<BoosterType, BoosterConfigSO> _configs =
             new Dictionary<BoosterType, BoosterConfigSO>();
+
         private readonly IBoosterInventoryService _inventory;
+
         private readonly IBoosterPurchaseService _purchase;
+
         private readonly BoosterContext _context;
+
         private readonly ILevelProgressService _progress;
+
         private readonly ITutorialProgress _tutorialProgress;
+
         private IBooster _active;
 
         public BoosterUsageController(BoosterCatalogSO catalog,
@@ -51,7 +60,7 @@ namespace Core.Boosts
                     if (_boosters.ContainsKey(config.Type))
                     {
                         Debug.LogWarning(
-                            $"[Boosters] Duplicate config for type {config.Type}: " +
+                            $"{LogPrefix}Duplicate config for type {config.Type}: " +
                             $"'{config.name}' is ignored.", config);
                         continue;
                     }
@@ -78,7 +87,9 @@ namespace Core.Boosts
         }
 
         public event Action<BoosterType> StateChanged;
+
         public event Action<BoosterType> PurchaseRequested;
+
         public event Action<BoosterType> Applied;
 
         public IReadOnlyCollection<BoosterType> Types => _boosters.Keys;
@@ -182,11 +193,6 @@ namespace Core.Boosts
             _active = null;
             Consume(type);
             return true;
-        }
-
-        public void CancelActive()
-        {
-            DeactivateActive();
         }
 
         public bool TryPurchase(BoosterType type)

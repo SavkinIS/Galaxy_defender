@@ -9,14 +9,19 @@ namespace Galaxy.Infrastructure.Leaderboards
     public sealed class YandexLeaderboardService : ILeaderboardService, IDisposable
     {
         private const string PhotoSize = "small";
+
         private const string LeaderboardName = "Leaderboard";
 
-        public event Action<IReadOnlyList<LeaderboardEntry>> EntriesReceived;
+        private const string PlaceholderAvatarPath = "/avatar/0/";
+
+        private const string UrlSchemePrefix = "http";
 
         public YandexLeaderboardService()
         {
             YG2.onGetLeaderboard += HandleLeaderboard;
         }
+
+        public event Action<IReadOnlyList<LeaderboardEntry>> EntriesReceived;
 
         public void RequestTop(int topCount, int aroundCount)
         {
@@ -32,14 +37,6 @@ namespace Galaxy.Infrastructure.Leaderboards
         public void Dispose()
         {
             YG2.onGetLeaderboard -= HandleLeaderboard;
-        }
-
-        private void HandleLeaderboard(LBData data)
-        {
-            if (data == null || data.technoName != LeaderboardName)
-                return;
-
-            EntriesReceived?.Invoke(BuildEntries(data));
         }
 
         private static IReadOnlyList<LeaderboardEntry> BuildEntries(LBData data)
@@ -81,13 +78,21 @@ namespace Galaxy.Infrastructure.Leaderboards
             if (photo == InfoYG.ANONYMOUS || photo == InfoYG.NO_DATA)
                 return null;
 
-            if (photo.Contains("/avatar/0/"))
+            if (photo.Contains(PlaceholderAvatarPath))
                 return null;
 
-            if (!photo.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            if (!photo.StartsWith(UrlSchemePrefix, StringComparison.OrdinalIgnoreCase))
                 return null;
 
             return photo;
+        }
+
+        private void HandleLeaderboard(LBData data)
+        {
+            if (data == null || data.technoName != LeaderboardName)
+                return;
+
+            EntriesReceived?.Invoke(BuildEntries(data));
         }
     }
 }

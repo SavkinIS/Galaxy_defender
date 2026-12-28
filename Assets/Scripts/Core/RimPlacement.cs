@@ -1,11 +1,17 @@
 public struct RimPlacement
 {
     public readonly int FrontX;
+
     public readonly int FrontY;
+
     public readonly int Dx;
+
     public readonly int Dy;
+
     public readonly int EndX;
+
     public readonly int EndY;
+
     public readonly int Score;
 
     public readonly int Glue;

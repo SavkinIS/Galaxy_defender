@@ -11,23 +11,30 @@ namespace Galaxy.Lobby.Screens
     public class ShopScreen : MonoBehaviour
     {
         [SerializeField] private CanvasGroup _canvasGroup;
+
         [SerializeField] private Button _toMainMenuBtn;
+
         [SerializeField] private SoftCurrencyView _softCurrencyView;
+
         [SerializeField] private List<SelectedButtons> _panelButtons = new List<SelectedButtons>();
+
         [SerializeField] private List<OffersPanels> _panels = new List<OffersPanels>();
+
         [SerializeField] private PanelType _defaultPanel = PanelType.Packs;
 
         private Dictionary<PanelType, SelectedButtons> _panelsButtonsDic;
+
         private Dictionary<PanelType, OffersPanels> _panelsDic;
+
         private bool _purchasesEnabled = true;
+
+        public event Action BackRequested;
 
         public SoftCurrencyView SoftCurrencyView => _softCurrencyView;
 
         public IReadOnlyList<ShopOfferItemView> Offers => GetCards(p => p.Offers);
 
         public PanelType ActivePanel { get; private set; }
-
-        public event Action BackRequested;
 
         private void OnEnable()
         {
@@ -110,6 +117,11 @@ namespace Galaxy.Lobby.Screens
             RefreshPanels();
         }
 
+        private static bool IsRealMoneyPanel(PanelType panelType)
+        {
+            return panelType == PanelType.Packs || panelType == PanelType.Soft;
+        }
+
         private void RefreshPanels()
         {
             if (_panelsButtonsDic == null || _panelsDic == null)
@@ -127,11 +139,6 @@ namespace Galaxy.Lobby.Screens
                 var available = _purchasesEnabled || !IsRealMoneyPanel(pair.Key);
                 pair.Value.SetVisible(available && pair.Key == ActivePanel);
             }
-        }
-
-        private static bool IsRealMoneyPanel(PanelType panelType)
-        {
-            return panelType == PanelType.Packs || panelType == PanelType.Soft;
         }
 
         private void ToMainMenu() => BackRequested?.Invoke();

@@ -10,6 +10,7 @@ namespace Core.Store
     public struct BoosterReward
     {
         public BoosterType Type;
+
         public int Count;
     }
     
@@ -18,20 +19,27 @@ namespace Core.Store
     {
         [Header("Product")]
         [SerializeField] private string _productId = "product_id";
+
         [SerializeField] private bool _repeatable;
 
         [Header("Presentation")]
         [SerializeField] private PanelType _panel = PanelType.Packs;
+
         [SerializeField] private StoreOfferTier _tier = StoreOfferTier.Basic;
+
         [SerializeField] private string _title = "Offer";
+
         [SerializeField, TextArea] private string _description;
+
         [SerializeField] private Sprite _icon;
-        [SerializeField] private string _badge;
+
         [SerializeField] private string _fallbackPrice = "";
 
         [Header("Reward")]
         [SerializeField] private int _softAmount;
+
         [SerializeField] private List<BoosterReward> _boosters = new List<BoosterReward>();
+
         [SerializeField] private bool _grantNoAds;
 
         public string ProductId => _productId;

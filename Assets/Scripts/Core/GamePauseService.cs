@@ -6,17 +6,21 @@ namespace Core
 {
     public sealed class GamePauseService
     {
+        private const float DefaultTimeScale = 1f;
+
+        private const float MinimumTimeScale = 0f;
+
         private readonly HashSet<object> _owners = new HashSet<object>();
 
-        private float _desiredTimeScale = 1f;
-
-        public bool IsPaused => _owners.Count > 0;
+        private float _desiredTimeScale = DefaultTimeScale;
 
         public event Action<bool> PauseChanged;
 
+        public bool IsPaused => _owners.Count > 0;
+
         public void ApplyTimeScale(float timeScale)
         {
-            _desiredTimeScale = Mathf.Max(0f, timeScale);
+            _desiredTimeScale = Mathf.Max(MinimumTimeScale, timeScale);
 
             if (IsPaused)
                 return;
@@ -37,7 +41,7 @@ namespace Core
             if (wasPaused)
                 return;
 
-            Time.timeScale = 0f;
+            Time.timeScale = MinimumTimeScale;
             PauseChanged?.Invoke(true);
         }
 

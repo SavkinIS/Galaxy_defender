@@ -7,6 +7,8 @@ public static class BootScenePlayMode
 {
     private const string BootScenePath = "Assets/Scenes/Boot.unity";
 
+    private const string LogPrefix = "[BootScenePlayMode]";
+
     static BootScenePlayMode()
     {
         EditorApplication.delayCall += Apply;
@@ -18,7 +20,7 @@ public static class BootScenePlayMode
 
         if (bootScene == null)
         {
-            Debug.LogWarning($"[BootScenePlayMode] Scene is missing at {BootScenePath}");
+            Debug.LogWarning($"{LogPrefix} Scene is missing at {BootScenePath}");
             return;
         }
 

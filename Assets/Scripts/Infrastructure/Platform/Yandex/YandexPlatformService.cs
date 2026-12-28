@@ -5,11 +5,25 @@ namespace Galaxy.Infrastructure.Platform
 {
     public class YandexPlatformService : IPlatformService
     {
-        public bool IsReady => YG2.isSDKEnabled;
-        public string Language { get;} = "ru-RU";
-        public bool IsMobile => YG2.platform.Contains("mobile", StringComparison.InvariantCultureIgnoreCase);
+        private const string RussianLocaleCode = "ru-RU";
+
+        private const string MobilePlatformMarker = "mobile";
+
+        public YandexPlatformService()
+        {
+            YG2.onGetSDKData += OnSdkReady;
+            if (YG2.isSDKEnabled)
+                OnSdkReady();
+        }
+
         public event Action Ready;
-        
+
+        public bool IsReady => YG2.isSDKEnabled;
+
+        public string Language { get;} = RussianLocaleCode;
+
+        public bool IsMobile => YG2.platform.Contains(MobilePlatformMarker, StringComparison.InvariantCultureIgnoreCase);
+
         public void NotifyGameReady()
         {
             if (YG2.isSDKEnabled)
@@ -28,12 +42,6 @@ namespace Galaxy.Infrastructure.Platform
             YG2.GameReadyAPI();
         }
 
-        public YandexPlatformService()
-        {
-            YG2.onGetSDKData += OnSdkReady;
-            if (YG2.isSDKEnabled)
-                OnSdkReady();
-        }
         private void OnSdkReady()
         {
             YG2.onGetSDKData -= OnSdkReady;

@@ -9,9 +9,13 @@ namespace Galaxy.Lobby.Screens
     public class LeaderboardRowView : MonoBehaviour
     {
         [SerializeField] private TMP_Text _rankText;
+
         [SerializeField] private TMP_Text _nameText;
+
         [SerializeField] private TMP_Text _levelsText;
+
         [SerializeField] private ImageLoadYG _photoLoader;
+
         [SerializeField] private GameObject _defaultAvatar;
 
         public void Bind(LeaderboardEntry entry)

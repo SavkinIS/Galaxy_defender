@@ -8,13 +8,21 @@ namespace Core.Ship
     public class Ship
     {
         private readonly ShipData _shipData;
+
         private readonly ShipView _view;
+
         private readonly ShipStateMachine _stateMachine;
+
         private readonly ShipParkingMover _shipParkingMover;
+
         private readonly Action<RimPlacement, int> _releaseParkingCells;
+
         private readonly ShipShooterProvider _shootProvider;
-        private bool _isOnParking;
+
         private readonly IShipsController _shipsController;
+
+        private bool _isOnParking;
+
         private bool _parkingCellsReleased;
 
         public Ship(ShipData shipData, ShipView view, ShipParkingMover shipParkingMover,
@@ -32,14 +40,15 @@ namespace Core.Ship
                 shipsController);
             _isOnParking = true;
         }
-        
+
         public Transform Transform => _view.transform;
 
         public bool IsOnParking => _isOnParking;
-        
+
         public RimPlacement Placement => _view.Placement;
+
         public bool IsX => Placement.Dx != 0 && Math.Abs(Placement.Dx) > Math.Abs(Placement.Dy);
-        
+
         public bool IsNoEmpty => _shipData.HasBullets;
 
         /// <summary>
@@ -70,7 +79,7 @@ namespace Core.Ship
             ReleaseParkingCells();
             _view.Hide();
         }
-        
+
         public void ForceRemove()
         {
             if (!IsNoEmpty)
@@ -206,6 +215,11 @@ namespace Core.Ship
             _view.StopVolleyRoutine();
         }
 
+        public void EndRound()
+        {
+            _stateMachine.ChangeState(typeof(EndBattleRoundState));
+        }
+
         private void Shoot()
         {
             _shipData.DecreaseBullets();
@@ -215,11 +229,6 @@ namespace Core.Ship
             {
                 _stateMachine.ChangeState((typeof(EscapeFromBattle)));
             }
-        }
-
-        public void EndRound()
-        {
-            _stateMachine.ChangeState(typeof(EndBattleRoundState));
         }
     }
 }

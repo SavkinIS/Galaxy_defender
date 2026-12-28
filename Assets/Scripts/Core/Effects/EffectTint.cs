@@ -6,15 +6,22 @@ namespace Core.Effects
 {
     public sealed class EffectTint : MonoBehaviour
     {
-        private static readonly int TintColorId = Shader.PropertyToID("_TintColor");
+        private const string TintColorProperty = "_TintColor";
+
+        private static readonly int TintColorId = Shader.PropertyToID(TintColorProperty);
 
         [SerializeField] private Renderer[] _renderers;
+
         [SerializeField] private TrailRenderer _trail;
+
         [SerializeField] private float _trailTime = 0.16f;
+
         [SerializeField] private float _trailWidth = 0.22f;
+
         [SerializeField] private float _trailMinVertexDistance = 0.05f;
 
         private MaterialPropertyBlock _block;
+
         private Tween _fade;
 
         private void Awake()

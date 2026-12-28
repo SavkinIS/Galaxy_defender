@@ -4,8 +4,6 @@ using UnityEngine;
 [Serializable]
 public class ShipData
 {
-    public event Action Cleared;
-    
     public ShipData (int size, int maxBullets, int currentBullets, Color color, int colorIndex)
     {
         Size = size;
@@ -15,13 +13,20 @@ public class ShipData
         ColorIndex = colorIndex;
     }
 
+    public event Action Cleared;
+
     public bool HasBullets => CurrentBullets > 0;
+
     public int Size { get;}
+
     public int MaxBullets { get;}
+
     public int ColorIndex{ get; }
+
     public Color Color { get; }
+
     public int CurrentBullets { get; private set;}
-    
+
     public void DecreaseBullets()
     {
         Spend(1);

@@ -4,13 +4,27 @@ using UnityEngine;
 
 public sealed class TransformLineupWindow : EditorWindow
 {
-    [SerializeField] private List<Transform> _transforms = new List<Transform>();
+    private const int MinTransformCount = 2;
 
-    [MenuItem("Tools/Transform Lineup")]
-    private static void OpenWindow()
-    {
-        GetWindow<TransformLineupWindow>("Transform Lineup");
-    }
+    private const float RowButtonWidth = 26f;
+
+    private const string WindowTitle = "Transform Lineup";
+
+    private const string UndoGroupName = "Align Transforms in Line";
+
+    private const string AddSelectedButtonLabel = "Добавить выделенные";
+
+    private const string AddSlotButtonLabel = "Добавить слот";
+
+    private const string AlignButtonLabel = "Выровнять между первым и последним";
+
+    private const string MoveUpButtonLabel = "↑";
+
+    private const string MoveDownButtonLabel = "↓";
+
+    private const string RemoveButtonLabel = "−";
+
+    [SerializeField] private List<Transform> _transforms = new List<Transform>();
 
     private void OnGUI()
     {
@@ -22,23 +36,29 @@ public sealed class TransformLineupWindow : EditorWindow
             DrawTransformRow(index);
 
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Добавить выделенные"))
+        if (GUILayout.Button(AddSelectedButtonLabel))
             AddSelectedTransforms();
-        if (GUILayout.Button("Добавить слот"))
+        if (GUILayout.Button(AddSlotButtonLabel))
             _transforms.Add(null);
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.Space();
-        using (new EditorGUI.DisabledScope(_transforms.Count < 2 || HasMissingTransforms()))
+        using (new EditorGUI.DisabledScope(_transforms.Count < MinTransformCount || HasMissingTransforms()))
         {
-            if (GUILayout.Button("Выровнять между первым и последним"))
+            if (GUILayout.Button(AlignButtonLabel))
                 AlignTransforms();
         }
 
-        if (_transforms.Count < 2)
+        if (_transforms.Count < MinTransformCount)
             EditorGUILayout.HelpBox("Добавь минимум два объекта.", MessageType.Warning);
         else if (HasMissingTransforms())
             EditorGUILayout.HelpBox("Заполни или удали пустые слоты перед выравниванием.", MessageType.Warning);
+    }
+
+    [MenuItem("Tools/Transform Lineup")]
+    private static void OpenWindow()
+    {
+        GetWindow<TransformLineupWindow>(WindowTitle);
     }
 
     private void DrawTransformRow(int index)
@@ -52,17 +72,17 @@ public sealed class TransformLineupWindow : EditorWindow
 
         using (new EditorGUI.DisabledScope(index == 0))
         {
-            if (GUILayout.Button("↑", GUILayout.Width(26)))
+            if (GUILayout.Button(MoveUpButtonLabel, GUILayout.Width(RowButtonWidth)))
                 SwapTransforms(index, index - 1);
         }
 
         using (new EditorGUI.DisabledScope(index == _transforms.Count - 1))
         {
-            if (GUILayout.Button("↓", GUILayout.Width(26)))
+            if (GUILayout.Button(MoveDownButtonLabel, GUILayout.Width(RowButtonWidth)))
                 SwapTransforms(index, index + 1);
         }
 
-        if (GUILayout.Button("−", GUILayout.Width(26)))
+        if (GUILayout.Button(RemoveButtonLabel, GUILayout.Width(RowButtonWidth)))
             _transforms.RemoveAt(index);
         EditorGUILayout.EndHorizontal();
     }
@@ -90,19 +110,19 @@ public sealed class TransformLineupWindow : EditorWindow
 
     private void AlignTransforms()
     {
-        if (_transforms.Count < 2 || HasMissingTransforms())
+        if (_transforms.Count < MinTransformCount || HasMissingTransforms())
             return;
 
         var startPosition = _transforms[0].position;
         var endPosition = _transforms[_transforms.Count - 1].position;
         Undo.IncrementCurrentGroup();
-        Undo.SetCurrentGroupName("Align Transforms in Line");
+        Undo.SetCurrentGroupName(UndoGroupName);
         var undoGroup = Undo.GetCurrentGroup();
 
         for (var index = 1; index < _transforms.Count - 1; index++)
         {
             var transform = _transforms[index];
-            Undo.RecordObject(transform, "Align Transforms in Line");
+            Undo.RecordObject(transform, UndoGroupName);
             transform.position = Vector3.Lerp(startPosition, endPosition, (float)index / (_transforms.Count - 1));
             PrefabUtility.RecordPrefabInstancePropertyModifications(transform);
         }

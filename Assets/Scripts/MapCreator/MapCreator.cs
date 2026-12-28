@@ -6,6 +6,7 @@ using UnityEngine;
 public class MapCreator : MonoBehaviour
 {
     [SerializeField] private LevelDataSO _levelData;
+
     [SerializeField] private LevelTemplate _levelTemplate;
 
     public void Generate()

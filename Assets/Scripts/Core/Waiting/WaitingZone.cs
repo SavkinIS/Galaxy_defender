@@ -4,9 +4,10 @@ namespace Core.Waiting
 {
     public class WaitingZone
     {
-        public WaitingZoneView View { get; }
         private readonly bool _isStarter;
+
         private Transform _ship;
+
         private bool _isLocked;
 
         public WaitingZone(WaitingZoneView view, bool isLocked = false)
@@ -16,10 +17,16 @@ namespace Core.Waiting
             _isStarter = !isLocked;
         }
 
+        public WaitingZoneView View { get; }
+
         public Transform ShipPosition => View.ShipPosition;
+
         public bool IsFree => _ship == null && ShipPosition != null && !_isLocked;
+
         public bool IsLocked => _isLocked;
+
         public bool IsStarter => _isStarter;
+
         public bool IsOccupied => _ship != null;
 
         public bool TryReserve(Transform ship)

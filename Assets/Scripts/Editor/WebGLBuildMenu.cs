@@ -8,12 +8,18 @@ public static class WebGLBuildMenu
 {
     private const string OutputPath = "Builds/WebGL";
 
+    private const string YandexGamesTemplateName = "PROJECT:YandexGames";
+
+    private const string LogPrefix = "[WebGLBuild]";
+
+    private const int BytesPerMegabyte = 1024 * 1024;
+
     [MenuItem("Galaxy Defender/Собрать WebGL")]
     public static void BuildWebGL()
     {
         if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL))
         {
-            Debug.LogError("[WebGLBuild] Не удалось переключиться на платформу WebGL.");
+            Debug.LogError(LogPrefix + " Не удалось переключиться на платформу WebGL.");
             return;
         }
 
@@ -22,7 +28,7 @@ public static class WebGLBuildMenu
         PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.FullWithoutStacktrace;
         PlayerSettings.WebGL.dataCaching = true;
         PlayerSettings.WebGL.threadsSupport = false;
-        PlayerSettings.WebGL.template = "PROJECT:YandexGames";
+        PlayerSettings.WebGL.template = YandexGamesTemplateName;
         PlayerSettings.runInBackground = false;
 
         var options = new BuildPlayerOptions
@@ -36,11 +42,11 @@ public static class WebGLBuildMenu
         BuildReport report = BuildPipeline.BuildPlayer(options);
         if (report.summary.result != BuildResult.Succeeded)
         {
-            Debug.LogError($"[WebGLBuild] Сборка завершилась с ошибкой: {report.summary.result}");
+            Debug.LogError($"{LogPrefix} Сборка завершилась с ошибкой: {report.summary.result}");
             return;
         }
 
-        Debug.Log($"[WebGLBuild] Сборка готова: {Path.GetFullPath(OutputPath)} ({report.summary.totalSize / (1024 * 1024)} МБ)");
+        Debug.Log($"{LogPrefix} Сборка готова: {Path.GetFullPath(OutputPath)} ({report.summary.totalSize / BytesPerMegabyte} МБ)");
         EditorUtility.RevealInFinder(Path.GetFullPath(OutputPath));
     }
 

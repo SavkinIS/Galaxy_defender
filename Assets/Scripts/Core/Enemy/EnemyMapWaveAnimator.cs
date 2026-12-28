@@ -23,28 +23,37 @@ public enum EnemyMapWavePattern
 
 public class EnemyMapWaveAnimator : MonoBehaviour
 {
-    [SerializeField] private EnemyMap _enemyMap;
+    private const float Epsilon = 0.0001f;
 
-    [SerializeField] private bool _playAutomatically = true;
-    [SerializeField] private float _startDelay = 1.5f;
-    [SerializeField] private Vector2 _intervalRange = new Vector2(4f, 7f);
+    private const float MinWaveDuration = 0.05f;
 
-    [SerializeField] private float _waveDuration = 1.6f;
-    [SerializeField] private float _amplitude = 0.35f;
-    [SerializeField] private float _travelRatio = 0.55f;
+    private const float MinPulseDuration = 0.01f;
 
-    [SerializeField] private List<EnemyMapWavePattern> _patterns = new List<EnemyMapWavePattern>();
+    private const float WaveSeedRange = 1000f;
 
-    private struct CellAnimation
-    {
-        public Cell Cell;
-        public Transform Transform;
-        public Vector3 BasePosition;
-        public float Delay;
-        public float Amplitude;
-        public bool Participates;
-        public bool Moved;
-    }
+    private const float NormalizedCenter = 0.5f;
+
+    private const float AverageFactor = 0.5f;
+
+    private const float DiagonalCrossScale = 2f;
+
+    private const float FullTurnRadians = 2f * Mathf.PI;
+
+    private const float SpiralRadiusWeight = 0.6f;
+
+    private const float SpiralAngleWeight = 0.4f;
+
+    private const float RingsScale = 3f;
+
+    private const float StripesScale = 4f;
+
+    private const float CheckerboardOffset = 0.5f;
+
+    private const float NoiseXFrequency = 12.9898f;
+
+    private const float NoiseYFrequency = 78.233f;
+
+    private const float NoiseAmplitude = 43758.5453f;
 
     private static readonly EnemyMapWavePattern[] DefaultPatterns =
     {
@@ -67,15 +76,41 @@ public class EnemyMapWaveAnimator : MonoBehaviour
     };
 
     private readonly List<EnemyMapWavePattern> _patternOrder = new List<EnemyMapWavePattern>();
+
+    [SerializeField] private EnemyMap _enemyMap;
+
+    [SerializeField] private bool _playAutomatically = true;
+
+    [SerializeField] private float _startDelay = 1.5f;
+
+    [SerializeField] private Vector2 _intervalRange = new Vector2(4f, 7f);
+
+    [SerializeField] private float _waveDuration = 1.6f;
+
+    [SerializeField] private float _amplitude = 0.35f;
+
+    [SerializeField] private float _travelRatio = 0.55f;
+
+    [SerializeField] private List<EnemyMapWavePattern> _patterns = new List<EnemyMapWavePattern>();
+
     private CellAnimation[] _cells;
+
     private IReadOnlyList<Cell> _cachedCellList;
+
     private EnemyMapWavePattern _lastPattern;
+
     private bool _hasLastPattern;
+
     private float _cooldown;
+
     private float _elapsed;
+
     private float _currentDuration;
+
     private float _pulseDuration;
+
     private float _waveSeed;
+
     private bool _isPlaying;
 
     private void Awake()
@@ -125,18 +160,6 @@ public class EnemyMapWaveAnimator : MonoBehaviour
         StartWave(NextPattern());
     }
 
-    public void PlayNext()
-    {
-        EnsureCellCache();
-
-        if (_patternOrder.Count == 0)
-            RebuildPatternOrder();
-
-        StopInternal();
-        _cooldown = 0f;
-        StartWave(NextPattern());
-    }
-
     public void Play(EnemyMapWavePattern pattern)
     {
         EnsureCellCache();
@@ -150,6 +173,22 @@ public class EnemyMapWaveAnimator : MonoBehaviour
     {
         StopInternal();
         _cooldown = GetRandomInterval();
+    }
+
+    private static float GetRadius(float dx, float dy, float maxDistance)
+    {
+        if (maxDistance <= Epsilon)
+            return 0f;
+
+        return Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / maxDistance);
+    }
+
+    private static float GetDiamond(float dx, float dy, float maxManhattan)
+    {
+        if (maxManhattan <= Epsilon)
+            return 0f;
+
+        return Mathf.Clamp01((Mathf.Abs(dx) + Mathf.Abs(dy)) / maxManhattan);
     }
 
     private EnemyMap ResolveMap()
@@ -247,15 +286,15 @@ public class EnemyMapWaveAnimator : MonoBehaviour
         var width = map.Width;
         var height = map.Height;
 
-        _currentDuration = Mathf.Max(0.05f, _waveDuration);
+        _currentDuration = Mathf.Max(MinWaveDuration, _waveDuration);
         var travelWindow = _currentDuration * Mathf.Clamp01(_travelRatio);
-        _pulseDuration = Mathf.Max(0.01f, _currentDuration - travelWindow);
+        _pulseDuration = Mathf.Max(MinPulseDuration, _currentDuration - travelWindow);
         _elapsed = 0f;
         _isPlaying = true;
-        _waveSeed = Random.value * 1000f;
+        _waveSeed = Random.value * WaveSeedRange;
 
-        var centerX = (width - 1) * 0.5f;
-        var centerY = (height - 1) * 0.5f;
+        var centerX = (width - 1) * NormalizedCenter;
+        var centerY = (height - 1) * NormalizedCenter;
         var maxDistance = Mathf.Sqrt(centerX * centerX + centerY * centerY);
         var maxManhattan = centerX + centerY;
 
@@ -284,8 +323,8 @@ public class EnemyMapWaveAnimator : MonoBehaviour
     private float GetPatternCoordinate(EnemyMapWavePattern pattern, int x, int y,
         int width, int height, float centerX, float centerY, float maxDistance, float maxManhattan)
     {
-        var nx = width > 1 ? Mathf.Clamp01(x / (float)(width - 1)) : 0.5f;
-        var ny = height > 1 ? Mathf.Clamp01(y / (float)(height - 1)) : 0.5f;
+        var nx = width > 1 ? Mathf.Clamp01(x / (float)(width - 1)) : NormalizedCenter;
+        var ny = height > 1 ? Mathf.Clamp01(y / (float)(height - 1)) : NormalizedCenter;
         var dx = x - centerX;
         var dy = y - centerY;
 
@@ -310,15 +349,15 @@ public class EnemyMapWaveAnimator : MonoBehaviour
                 return 1f - GetRadius(dx, dy, maxDistance);
 
             case EnemyMapWavePattern.Diagonal:
-                return (nx + ny) * 0.5f;
+                return (nx + ny) * AverageFactor;
 
             case EnemyMapWavePattern.DiagonalReverse:
-                return ((1f - nx) + ny) * 0.5f;
+                return ((1f - nx) + ny) * AverageFactor;
 
             case EnemyMapWavePattern.DiagonalCross:
                 var mainDiagonal = Mathf.Abs(nx - ny);
                 var antiDiagonal = Mathf.Abs(nx + ny - 1f);
-                return Mathf.Clamp01(Mathf.Min(mainDiagonal, antiDiagonal) * 2f);
+                return Mathf.Clamp01(Mathf.Min(mainDiagonal, antiDiagonal) * DiagonalCrossScale);
 
             case EnemyMapWavePattern.DiamondFromCenter:
                 return GetDiamond(dx, dy, maxManhattan);
@@ -328,40 +367,26 @@ public class EnemyMapWaveAnimator : MonoBehaviour
 
             case EnemyMapWavePattern.Spiral:
                 var radius = GetRadius(dx, dy, maxDistance);
-                var angle = Mathf.Atan2(dy, dx) / (2f * Mathf.PI) + 0.5f;
-                return Mathf.Clamp01(radius * 0.6f + angle * 0.4f);
+                var angle = Mathf.Atan2(dy, dx) / FullTurnRadians + NormalizedCenter;
+                return Mathf.Clamp01(radius * SpiralRadiusWeight + angle * SpiralAngleWeight);
 
             case EnemyMapWavePattern.Rings:
-                return Mathf.Repeat(GetRadius(dx, dy, maxDistance) * 3f, 1f);
+                return Mathf.Repeat(GetRadius(dx, dy, maxDistance) * RingsScale, 1f);
 
             case EnemyMapWavePattern.Stripes:
-                return Mathf.Repeat(nx * 4f, 1f);
+                return Mathf.Repeat(nx * StripesScale, 1f);
 
             case EnemyMapWavePattern.Checkerboard:
-                return ((x + y) & 1) == 0 ? 0f : 0.5f;
+                return ((x + y) & 1) == 0 ? 0f : CheckerboardOffset;
 
             case EnemyMapWavePattern.Random:
-                return Mathf.Repeat(Mathf.Sin(x * 12.9898f + y * 78.233f + _waveSeed) * 43758.5453f, 1f);
+                return Mathf.Repeat(
+                    Mathf.Sin(x * NoiseXFrequency + y * NoiseYFrequency + _waveSeed) * NoiseAmplitude,
+                    1f);
 
             default:
                 return nx;
         }
-    }
-
-    private static float GetRadius(float dx, float dy, float maxDistance)
-    {
-        if (maxDistance <= 0.0001f)
-            return 0f;
-
-        return Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / maxDistance);
-    }
-
-    private static float GetDiamond(float dx, float dy, float maxManhattan)
-    {
-        if (maxManhattan <= 0.0001f)
-            return 0f;
-
-        return Mathf.Clamp01((Mathf.Abs(dx) + Mathf.Abs(dy)) / maxManhattan);
     }
 
     private void ApplyWave(float elapsed)
@@ -383,7 +408,7 @@ public class EnemyMapWaveAnimator : MonoBehaviour
                     offset = Mathf.Sin(localTime * Mathf.PI) * entry.Amplitude;
             }
 
-            if (Mathf.Abs(offset) < 0.0001f)
+            if (Mathf.Abs(offset) < Epsilon)
             {
                 if (entry.Moved)
                 {
@@ -437,5 +462,22 @@ public class EnemyMapWaveAnimator : MonoBehaviour
         var min = Mathf.Max(0f, Mathf.Min(_intervalRange.x, _intervalRange.y));
         var max = Mathf.Max(0f, Mathf.Max(_intervalRange.x, _intervalRange.y));
         return Random.Range(min, max);
+    }
+
+    private struct CellAnimation
+    {
+        public Cell Cell;
+
+        public Transform Transform;
+
+        public Vector3 BasePosition;
+
+        public float Delay;
+
+        public float Amplitude;
+
+        public bool Participates;
+
+        public bool Moved;
     }
 }

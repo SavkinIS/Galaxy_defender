@@ -17,35 +17,56 @@ namespace Galaxy.Game
 
     public class GameLifetimeScope : LifetimeScope
     {
+        private const string SettingsRegistrationKey = "Settings";
+
         [SerializeField] private EnemyMap _enemyMap;
+
         [SerializeField] private ShipsPuzzle _puzzle;
+
         [SerializeField] private PlayerInput _playerInput;
+
         [SerializeField] private GameSessionSettingsSO _gameSessionSettings;
+
         [SerializeField] private ShipParkingMover _shipParkingMover;
+
         [SerializeField] private BattleShipMover _battleShipMover;
+
         [SerializeField] private EnemyCellConnector _enemyCellConnector;
+
         [SerializeField] private WaitingZonesHandler _waitingZones;
 
         [Space] [Header("Effects")] [SerializeField]
         private EffectPool _projectilePool;
 
         [SerializeField] private EffectPool _muzzleFlashPool;
+
         [SerializeField] private EffectPool _impactFlashPool;
+
         [SerializeField] private EffectPool _impactSparksPool;
 
         [Space] [Header("UI")] [SerializeField]
         private WinPopup _winPopup;
 
         [SerializeField] private SoftCurrencyView _softCurrencyView;
+
         [SerializeField] private AdUnlockZoneOffer _unlockZoneOffer;
+
         [SerializeField] private AdOverflowOffer _overflowOffer;
+
         [SerializeField] private GameOverPopup _gameOverPopup;
+
         [SerializeField] private BoosterHolder _boosterHolder;
+
         [SerializeField] private BoosterBuyPopup _boosterBuyPopup;
+
         [SerializeField] private ExitButton _exitButton;
+
         [SerializeField] private ExitButton _settingsButton;
+
         [SerializeField] private SettingsScreen _settingsScreen;
+
         [SerializeField] private ShipCounterView _shipCounterView;
+
         [SerializeField] private Core.UI.ConfirmPopup _confirmPopup;
 
         protected override void Configure(IContainerBuilder builder)
@@ -71,7 +92,7 @@ namespace Galaxy.Game
             builder.RegisterComponent(_gameOverPopup);
             builder.RegisterComponent(_boosterHolder);
             builder.RegisterComponent(_exitButton);
-            builder.RegisterComponent(_settingsButton).Keyed("Settings");
+            builder.RegisterComponent(_settingsButton).Keyed(SettingsRegistrationKey);
             builder.RegisterComponent(_settingsScreen);
 
             if (_confirmPopup != null)

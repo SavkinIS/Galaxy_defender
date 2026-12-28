@@ -11,52 +11,50 @@ public enum VolleySweep
 
 public class EnemyMap : MonoBehaviour
 {
+    private const string LogPrefix = "[EnemyMap]";
+
+    private const float CenterOffsetFactor = 0.5f;
+
     [SerializeField] private List<Cell> _cells =  new List<Cell>();
+
     [SerializeField] private LevelDataSO _levelData;
+
     [SerializeField] private VolleySweep _volleySweep = VolleySweep.Rings;
 
-    private struct CellLink
-    {
-        public Cell Cell;
-        public int ColorIndex;
-        public bool IsActive;
-        public bool IsTargeted;
-        public int Left;
-        public int Right;
-        public int Down;
-        public int Up;
-    }
-
     private CellLink[] _cellLinks;
+
     private int[] _firstInRows;
+
     private int[] _lastInRows;
+
     private int[] _firstInColumns;
+
     private int[] _lastInColumns;
+
     private int _width;
+
     private int _height;
+
     private int[] _volleyOrder;
-   
-    public VolleySweep Sweep
-    {
-        get => _volleySweep;
-        set => _volleySweep = value;
-    }
 
     public LevelDataSO LevelData => _levelData;
+
     public int Width => _width;
+
     public int Height => _height;
+
     public IReadOnlyList<Cell> Cells => _cells;
 
     private void Awake()
     {
         Build();
     }
-    
+
     public bool ApplyLevelData(LevelDataSO levelData)
     {
         if (levelData == null)
         {
-            Log.Error("[EnemyMap] Level data is missing");
+            Log.Error($"{LogPrefix} Level data is missing");
             return false;
         }
 
@@ -65,7 +63,7 @@ public class EnemyMap : MonoBehaviour
 
         if (expectedCells <= 0 || sceneCells != expectedCells)
         {
-            Log.Error($"[EnemyMap] Level '{levelData.name}' is {levelData.Width}x{levelData.Height} " +
+            Log.Error($"{LogPrefix} Level '{levelData.name}' is {levelData.Width}x{levelData.Height} " +
                       $"({expectedCells} cells), but the scene has {sceneCells}. Layout not applied.");
             return false;
         }
@@ -75,97 +73,6 @@ public class EnemyMap : MonoBehaviour
         return true;
     }
 
-    private void Build()
-    {
-        if (_levelData == null)
-        {
-            Log.Error("[EnemyMap] No level data assigned");
-            return;
-        }
-
-        _width = _levelData.Width;
-        _height = _levelData.Height;
-        _cellLinks = new CellLink[_width * _height];
-        _volleyOrder = null;
-
-        for (var index = 0; index < _cells.Count; index++)
-        {
-            var cell = _cells[index];
-
-            if (cell.X < 0 || cell.X >= _width || cell.Y < 0 || cell.Y >= _height)
-            {
-                Log.Error($"[EnemyMap] Cell {cell.X},{cell.Y} is outside the {_width}x{_height} grid");
-                continue;
-            }
-
-            var data = _levelData.GetCell(cell.X, cell.Y);
-
-            cell.SetColor(_levelData.GetColor(data.ColorIndex), data.HasColor);
-
-            if (!data.HasColor)
-                continue;
-
-            _cellLinks[cell.Y * _width + cell.X] = new CellLink
-            {
-                Cell = cell,
-                ColorIndex = data.ColorIndex,
-                IsActive = true,
-                Left = -1,
-                Right = -1,
-                Down = -1,
-                Up = -1
-            };
-        }
-
-        BuildLineIndex();
-    }
-
-    private void BuildLineIndex()
-    {
-        _firstInRows = new int[_height];
-        _lastInRows = new int[_height];
-        _firstInColumns = new int[_width];
-        _lastInColumns = new int[_width];
-
-        for (var x = 0; x < _width; x++)
-        {
-            _firstInColumns[x] = -1;
-            _lastInColumns[x] = -1;
-        }
-
-        for (var y = 0; y < _height; y++)
-        {
-            _firstInRows[y] = -1;
-            _lastInRows[y] = -1;
-
-            for (var x = 0; x < _width; x++)
-            {
-                var cellIndex = y * _width + x;
-
-                if (!_cellLinks[cellIndex].IsActive)
-                    continue;
-
-                var left = _lastInRows[y];
-                var down = _lastInColumns[x];
-                _cellLinks[cellIndex].Left = left;
-                _cellLinks[cellIndex].Down = down;
-
-                if (left >= 0)
-                    _cellLinks[left].Right = cellIndex;
-                else
-                    _firstInRows[y] = cellIndex;
-
-                if (down >= 0)
-                    _cellLinks[down].Up = cellIndex;
-                else
-                    _firstInColumns[x] = cellIndex;
-
-                _lastInRows[y] = cellIndex;
-                _lastInColumns[x] = cellIndex;
-            }
-        }
-    }
-    
     public void SetCell(Cell cell)
     {
         if (cell == null)
@@ -240,38 +147,6 @@ public class EnemyMap : MonoBehaviour
         return false;
     }
 
-    private bool TryResolveTargetIndex((int x, int y) startCellIndex,
-        (int x, int y) direction, int colorIndex, out int cellIndex)
-    {
-        cellIndex = -1;
-
-        if (startCellIndex.x < 0 || startCellIndex.x >= _width ||
-            startCellIndex.y < 0 || startCellIndex.y >= _height)
-            return false;
-
-        int resolved;
-
-        if (direction.x == 1 && direction.y == 0 && startCellIndex.x == 0)
-            resolved = _firstInRows[startCellIndex.y];
-        else if (direction.x == -1 && direction.y == 0 && startCellIndex.x == _width - 1)
-            resolved = _lastInRows[startCellIndex.y];
-        else if (direction.x == 0 && direction.y == 1 && startCellIndex.y == 0)
-            resolved = _firstInColumns[startCellIndex.x];
-        else if (direction.x == 0 && direction.y == -1 && startCellIndex.y == _height - 1)
-            resolved = _lastInColumns[startCellIndex.x];
-        else
-            return false;
-
-        if (resolved < 0 || !_cellLinks[resolved].IsActive || _cellLinks[resolved].IsTargeted)
-            return false;
-
-        if (_cellLinks[resolved].ColorIndex != colorIndex)
-            return false;
-
-        cellIndex = resolved;
-        return true;
-    }
-
     public void DestroyCell((int x, int y) targetCellIndex)
     {
         if (targetCellIndex.x < 0 || targetCellIndex.x >= _width ||
@@ -308,74 +183,6 @@ public class EnemyMap : MonoBehaviour
             _lastInColumns[targetCellIndex.x] = cell.Down;
       
         cell.Cell.Disable();
-    }
-   
-    public bool TryDestroyAnyCell(int colorIndex)
-    {
-        if (_cellLinks == null || _cellLinks.Length == 0)
-            return false;
-
-        var useRings = _volleySweep == VolleySweep.Rings;
-
-        if (useRings && (_volleyOrder == null || _volleyOrder.Length != _cellLinks.Length))
-            BuildVolleyOrder();
-
-        for (var offset = 0; offset < _cellLinks.Length; offset++)
-        {
-            var index = useRings ? _volleyOrder[offset] : offset;
-
-            if (!_cellLinks[index].IsActive || _cellLinks[index].ColorIndex != colorIndex)
-                continue;
-
-            var cell = _cellLinks[index].Cell;
-            DestroyCell((cell.X, cell.Y));
-            return true;
-        }
-
-        return false;
-    }
-
-    private void BuildVolleyOrder()
-    {
-        var total = _width * _height;
-        var entries = new List<VolleyEntry>(total);
-        var centerX = (_width - 1) * 0.5f;
-        var centerY = (_height - 1) * 0.5f;
-
-        for (var y = 0; y < _height; y++)
-        {
-            for (var x = 0; x < _width; x++)
-            {
-                var ring = Mathf.Min(Mathf.Min(x, y), Mathf.Min(_width - 1 - x, _height - 1 - y));
-                var angle = Mathf.Atan2(y - centerY, x - centerX);
-                entries.Add(new VolleyEntry(y * _width + x, ring, angle));
-            }
-        }
-
-        entries.Sort((left, right) =>
-        {
-            var byRing = left.Ring.CompareTo(right.Ring);
-            return byRing != 0 ? byRing : left.Angle.CompareTo(right.Angle);
-        });
-
-        _volleyOrder = new int[entries.Count];
-
-        for (var index = 0; index < entries.Count; index++)
-            _volleyOrder[index] = entries[index].Index;
-    }
-
-    private struct VolleyEntry
-    {
-        public readonly int Index;
-        public readonly int Ring;
-        public readonly float Angle;
-
-        public VolleyEntry(int index, int ring, float angle)
-        {
-            Index = index;
-            Ring = ring;
-            Angle = angle;
-        }
     }
 
     public int DestroyColor(int colorIndex)
@@ -435,5 +242,192 @@ public class EnemyMap : MonoBehaviour
         }
 
         return colors;
+    }
+
+    private void Build()
+    {
+        if (_levelData == null)
+        {
+            Log.Error($"{LogPrefix} No level data assigned");
+            return;
+        }
+
+        _width = _levelData.Width;
+        _height = _levelData.Height;
+        _cellLinks = new CellLink[_width * _height];
+        _volleyOrder = null;
+
+        for (var index = 0; index < _cells.Count; index++)
+        {
+            var cell = _cells[index];
+
+            if (cell.X < 0 || cell.X >= _width || cell.Y < 0 || cell.Y >= _height)
+            {
+                Log.Error($"{LogPrefix} Cell {cell.X},{cell.Y} is outside the {_width}x{_height} grid");
+                continue;
+            }
+
+            var data = _levelData.GetCell(cell.X, cell.Y);
+
+            cell.SetColor(_levelData.GetColor(data.ColorIndex), data.HasColor);
+
+            if (!data.HasColor)
+                continue;
+
+            _cellLinks[cell.Y * _width + cell.X] = new CellLink
+            {
+                Cell = cell,
+                ColorIndex = data.ColorIndex,
+                IsActive = true,
+                Left = -1,
+                Right = -1,
+                Down = -1,
+                Up = -1
+            };
+        }
+
+        BuildLineIndex();
+    }
+
+    private void BuildLineIndex()
+    {
+        _firstInRows = new int[_height];
+        _lastInRows = new int[_height];
+        _firstInColumns = new int[_width];
+        _lastInColumns = new int[_width];
+
+        for (var x = 0; x < _width; x++)
+        {
+            _firstInColumns[x] = -1;
+            _lastInColumns[x] = -1;
+        }
+
+        for (var y = 0; y < _height; y++)
+        {
+            _firstInRows[y] = -1;
+            _lastInRows[y] = -1;
+
+            for (var x = 0; x < _width; x++)
+            {
+                var cellIndex = y * _width + x;
+
+                if (!_cellLinks[cellIndex].IsActive)
+                    continue;
+
+                var left = _lastInRows[y];
+                var down = _lastInColumns[x];
+                _cellLinks[cellIndex].Left = left;
+                _cellLinks[cellIndex].Down = down;
+
+                if (left >= 0)
+                    _cellLinks[left].Right = cellIndex;
+                else
+                    _firstInRows[y] = cellIndex;
+
+                if (down >= 0)
+                    _cellLinks[down].Up = cellIndex;
+                else
+                    _firstInColumns[x] = cellIndex;
+
+                _lastInRows[y] = cellIndex;
+                _lastInColumns[x] = cellIndex;
+            }
+        }
+    }
+
+    private bool TryResolveTargetIndex((int x, int y) startCellIndex,
+        (int x, int y) direction, int colorIndex, out int cellIndex)
+    {
+        cellIndex = -1;
+
+        if (startCellIndex.x < 0 || startCellIndex.x >= _width ||
+            startCellIndex.y < 0 || startCellIndex.y >= _height)
+            return false;
+
+        int resolved;
+
+        if (direction.x == 1 && direction.y == 0 && startCellIndex.x == 0)
+            resolved = _firstInRows[startCellIndex.y];
+        else if (direction.x == -1 && direction.y == 0 && startCellIndex.x == _width - 1)
+            resolved = _lastInRows[startCellIndex.y];
+        else if (direction.x == 0 && direction.y == 1 && startCellIndex.y == 0)
+            resolved = _firstInColumns[startCellIndex.x];
+        else if (direction.x == 0 && direction.y == -1 && startCellIndex.y == _height - 1)
+            resolved = _lastInColumns[startCellIndex.x];
+        else
+            return false;
+
+        if (resolved < 0 || !_cellLinks[resolved].IsActive || _cellLinks[resolved].IsTargeted)
+            return false;
+
+        if (_cellLinks[resolved].ColorIndex != colorIndex)
+            return false;
+
+        cellIndex = resolved;
+        return true;
+    }
+
+    private void BuildVolleyOrder()
+    {
+        var total = _width * _height;
+        var entries = new List<VolleyEntry>(total);
+        var centerX = (_width - 1) * CenterOffsetFactor;
+        var centerY = (_height - 1) * CenterOffsetFactor;
+
+        for (var y = 0; y < _height; y++)
+        {
+            for (var x = 0; x < _width; x++)
+            {
+                var ring = Mathf.Min(Mathf.Min(x, y), Mathf.Min(_width - 1 - x, _height - 1 - y));
+                var angle = Mathf.Atan2(y - centerY, x - centerX);
+                entries.Add(new VolleyEntry(y * _width + x, ring, angle));
+            }
+        }
+
+        entries.Sort((left, right) =>
+        {
+            var byRing = left.Ring.CompareTo(right.Ring);
+            return byRing != 0 ? byRing : left.Angle.CompareTo(right.Angle);
+        });
+
+        _volleyOrder = new int[entries.Count];
+
+        for (var index = 0; index < entries.Count; index++)
+            _volleyOrder[index] = entries[index].Index;
+    }
+
+    private struct CellLink
+    {
+        public Cell Cell;
+
+        public int ColorIndex;
+
+        public bool IsActive;
+
+        public bool IsTargeted;
+
+        public int Left;
+
+        public int Right;
+
+        public int Down;
+
+        public int Up;
+    }
+
+    private struct VolleyEntry
+    {
+        public readonly int Index;
+
+        public readonly int Ring;
+
+        public readonly float Angle;
+
+        public VolleyEntry(int index, int ring, float angle)
+        {
+            Index = index;
+            Ring = ring;
+            Angle = angle;
+        }
     }
 }

@@ -9,9 +9,14 @@ namespace Galaxy.Game
 {
     public sealed class ExitGamePresenter : IStartable, IDisposable
     {
+        private const string LogPrefix = "[Exit]";
+
         private readonly ExitButton _exitButton;
+
         private readonly ConfirmPopup _confirmPopup;
+
         private readonly ITutorialService _tutorial;
+
         private readonly IGlobalRouter _globalRouter;
 
         [Inject]
@@ -38,7 +43,7 @@ namespace Galaxy.Game
         {
             if (_tutorial != null && _tutorial.IsActive)
             {
-                Log.Info("[Exit] Blocked: tutorial is active");
+                Log.Info(LogPrefix + " Blocked: tutorial is active");
                 return;
             }
 

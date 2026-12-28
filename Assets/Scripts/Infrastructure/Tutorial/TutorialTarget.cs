@@ -7,6 +7,7 @@ namespace Galaxy.Infrastructure.Tutorial
         [SerializeField] private TutorialTargetId _id = TutorialTargetId.None;
 
         private RectTransform _rect;
+
         private ITutorialTargetRegistry _registry;
 
         public TutorialTargetId Id => _id;

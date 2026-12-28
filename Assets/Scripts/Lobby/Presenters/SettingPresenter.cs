@@ -9,7 +9,9 @@ namespace Galaxy.Lobby.Presenters
     public class SettingPresenter : IInitializable
     {
         private readonly LobbyStateMachine _lobbyStateMachine;
+
         private readonly SettingsScreen _screen;
+
         private readonly IAudioService _audio;
 
         public SettingPresenter(SettingsScreen screen,

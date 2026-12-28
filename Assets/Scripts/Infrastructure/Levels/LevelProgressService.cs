@@ -4,13 +4,13 @@ namespace Galaxy.Infrastructure.Levels
 {
     public interface ILevelProgressService
     {
+        event Action<int> LevelChanged;
+
         int CurrentLevel { get; }
-       
+
         int LastEnemyTypeIndex { get; }
 
         int LastEnemyTypeIndexLevel { get; }
-
-        event Action<int> LevelChanged;
 
         bool CompleteLevel(int completedLevel);
 
@@ -26,7 +26,7 @@ namespace Galaxy.Infrastructure.Levels
             _saveService = saveService;
         }
 
-        private SaveData Save => _saveService.GetSaveData();
+        public event Action<int> LevelChanged;
 
         public int CurrentLevel
         {
@@ -41,7 +41,7 @@ namespace Galaxy.Infrastructure.Levels
 
         public int LastEnemyTypeIndexLevel => Save.LastEnemyTypeIndexLevel;
 
-        public event Action<int> LevelChanged;
+        private SaveData Save => _saveService.GetSaveData();
 
         public bool CompleteLevel(int completedLevel)
         {

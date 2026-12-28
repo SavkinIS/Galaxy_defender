@@ -9,39 +9,51 @@ namespace Galaxy.Infrastructure.Tutorial
 {
     public sealed class TutorialOverlay : MonoBehaviour
     {
+        private const int PulseCount = 4;
+
+        private const float PulseDuration = 0.45f;
+
+        private const float PulsePauseSeconds = 0.25f;
+
         [Header("Root")]
         [SerializeField] private CanvasGroup _canvasGroup;
 
         [SerializeField] private GameObject _background;
+
         [SerializeField] private GameObject _nextRoot;
+
         [SerializeField] private Button _nextButton;
+
         [SerializeField] private GameObject _textHolder;
 
         [SerializeField] private TMP_Text _text;
+
         [SerializeField] private GameObject _arrow;
 
         [SerializeField] private float _arrowOffset = 150f;
-       
+
         [SerializeField] private float _fadeDuration = 0.3f;
 
         [SerializeField] private float _hintDelay = 20f;
+
         [SerializeField] private float _hintPulseScale = 1.25f;
 
         private ITutorialService _tutorial;
+
         private ITutorialTargetRegistry _targets;
 
         private TutorialStep _currentStep;
+
         private float _stepTimer;
+
         private bool _hintStarted;
+
         private Coroutine _pulseCoroutine;
+
         private Coroutine _fadeCoroutine;
 
-        [Inject]
-        public void Construct(ITutorialService tutorial, ITutorialTargetRegistry targets)
-        {
-            _tutorial = tutorial;
-            _targets = targets;
-        }
+        private GameObject TextHolder =>
+            _textHolder != null ? _textHolder : (_text != null ? _text.gameObject : null);
 
         private void Start()
         {
@@ -72,11 +84,6 @@ namespace Galaxy.Infrastructure.Tutorial
             }
         }
 
-        private void OnNext()
-        {
-            _tutorial?.Next();
-        }
-
         private void Update()
         {
             FollowTarget();
@@ -96,6 +103,18 @@ namespace Galaxy.Infrastructure.Tutorial
 
             StopPulse();
             _pulseCoroutine = StartCoroutine(PulseArrow());
+        }
+
+        [Inject]
+        public void Construct(ITutorialService tutorial, ITutorialTargetRegistry targets)
+        {
+            _tutorial = tutorial;
+            _targets = targets;
+        }
+
+        private void OnNext()
+        {
+            _tutorial?.Next();
         }
 
         /// <summary>
@@ -141,18 +160,16 @@ namespace Galaxy.Infrastructure.Tutorial
                 yield break;
 
             var baseScale = _arrow.transform.localScale;
-            const int pulses = 4;
-            const float pulseDuration = 0.45f;
 
-            for (var pulse = 0; pulse < pulses; pulse++)
+            for (var pulse = 0; pulse < PulseCount; pulse++)
             {
                 var elapsed = 0f;
 
-                while (elapsed < pulseDuration)
+                while (elapsed < PulseDuration)
                 {
                     elapsed += Time.unscaledDeltaTime;
 
-                    var wave = Mathf.Sin(Mathf.Clamp01(elapsed / pulseDuration) * Mathf.PI);
+                    var wave = Mathf.Sin(Mathf.Clamp01(elapsed / PulseDuration) * Mathf.PI);
                     _arrow.transform.localScale = baseScale * (1f + (_hintPulseScale - 1f) * wave);
 
                     yield return null;
@@ -160,7 +177,7 @@ namespace Galaxy.Infrastructure.Tutorial
 
                 _arrow.transform.localScale = baseScale;
 
-                yield return new WaitForSecondsRealtime(0.25f);
+                yield return new WaitForSecondsRealtime(PulsePauseSeconds);
             }
 
             _pulseCoroutine = null;
@@ -202,9 +219,6 @@ namespace Galaxy.Infrastructure.Tutorial
         {
             Hide();
         }
-
-        private GameObject TextHolder =>
-            _textHolder != null ? _textHolder : (_text != null ? _text.gameObject : null);
 
         private string Resolve(TutorialStep step)
         {
@@ -253,7 +267,7 @@ namespace Galaxy.Infrastructure.Tutorial
 
             _fadeCoroutine = StartCoroutine(FadeIn(_currentStep));
         }
-        
+
         private IEnumerator FadeIn(TutorialStep step)
         {
             _canvasGroup.alpha = 0f;
@@ -282,7 +296,7 @@ namespace Galaxy.Infrastructure.Tutorial
 
             RevealPopup();
         }
-        
+
         private void RevealPopup()
         {
             if (_currentStep == null || _currentStep.Kind != TutorialStepKind.Info)

@@ -4,6 +4,8 @@ using UnityEngine;
 
 public static class SaveFolderTools
 {
+    private const string LogPrefix = "[Save]";
+
     [MenuItem("Tools/Save/Open Save Folder", false, 100)]
     public static void OpenSaveFolder()
     {
@@ -12,7 +14,7 @@ public static class SaveFolderTools
         if (!Directory.Exists(path))
             Directory.CreateDirectory(path);
 
-        Debug.Log($"[Save] persistentDataPath: {path}");
+        Debug.Log($"{LogPrefix} persistentDataPath: {path}");
         EditorUtility.RevealInFinder(path);
     }
 }

@@ -11,7 +11,9 @@ namespace Core.Ship.States
     public class VolleyState : IShipState
     {
         private const float ShotInterval = 0.08f;
+
         private const float MinStartDelay = 0f;
+
         private const float MaxStartDelay = 0.18f;
 
         private readonly Ship _ship;
@@ -24,6 +26,11 @@ namespace Core.Ship.States
         public void Enter()
         {
             _ship.StartVolleyRoutine(VolleyRoutine());
+        }
+
+        public void Exit()
+        {
+            _ship.StopVolleyRoutine();
         }
 
         private IEnumerator VolleyRoutine()
@@ -46,11 +53,6 @@ namespace Core.Ship.States
             }
 
             _ship.LeaveAfterVolley();
-        }
-
-        public void Exit()
-        {
-            _ship.StopVolleyRoutine();
         }
     }
 }

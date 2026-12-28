@@ -15,28 +15,40 @@ namespace Core.Ship
         private const int BaseBattleSlots = 5;
 
         private ShipsPuzzle _shipsPuzzle;
+
         private Dictionary<ShipView, Ship> _ships;
+
         private ShipParkingMover _shipParkingMover;
+
         private BattleShipMover _shipBattleMover;
+
         private EnemyMap _enemyMap;
+
         private EnemyCellConnector _enemyCellConnector;
+
         private ShipShooterProvider _shootProvider;
+
         private ShipShotFx _shotFx;
+
         private IWaitingZonesController _waitingZones;
+
         private IGameSessionHandler _gameSession;
+
         private IAdsService _ads;
+
         private IInputLockService _inputLock;
+
         private ISfxPlayer _sfx;
 
         private List<Ship> _activeShips =  new List<Ship>();
+
         private int _remainingParkingShips;
+
         private int _battleSlots = BaseBattleSlots;
+
         private bool _initialized;
+
         private bool _completionSuspended;
-
-        public int BattleSlots => _battleSlots;
-
-        public int ShipsInBattle => _activeShips?.Count ?? 0;
 
         public event Action<int, int> BattleShipsChanged;
 
@@ -45,6 +57,10 @@ namespace Core.Ship
         public event Action<Ship> ShipSentToBattle;
 
         public event Action<Ship> ShipEnteredWaiting;
+
+        public int BattleSlots => _battleSlots;
+
+        public int ShipsInBattle => _activeShips?.Count ?? 0;
 
         public bool HasShipsOnParking
         {
@@ -62,6 +78,10 @@ namespace Core.Ship
                 return false;
             }
         }
+
+        public bool HasFreeBattleSlot => _gameSession.IsRunning && _activeShips.Count < _battleSlots;
+
+        public bool HasPendingShots => _shootProvider != null && _shootProvider.HasPendingShots;
 
         [Inject]
         public void Construct(ShipsPuzzle shipsPuzzle, ShipParkingMover shipParkingMover,
@@ -83,7 +103,7 @@ namespace Core.Ship
 
             _shootProvider = new ShipShooterProvider(_enemyMap, _enemyCellConnector, _shotFx, OnShotResolved);
         }
-        
+
         public void MouseClicked(Vector2 screenPosition)
         {
             if (_inputLock != null && _inputLock.IsLocked)
@@ -123,12 +143,6 @@ namespace Core.Ship
             }
         }
 
-        private void PlayBlockedFeedback(ShipView shipView)
-        {
-            shipView?.PlayBlockedFeedback();
-            _sfx?.Play(SfxId.ShipBlocked);
-        }
-
         public bool TryEnterBattle(Ship ship, bool ignoreSlotLimit = false)
         {
             if (!_gameSession.IsRunning)
@@ -148,10 +162,6 @@ namespace Core.Ship
             ShipSentToBattle?.Invoke(ship);
             return true;
         }
-
-        public bool HasFreeBattleSlot => _gameSession.IsRunning && _activeShips.Count < _battleSlots;
-
-        public bool HasPendingShots => _shootProvider != null && _shootProvider.HasPendingShots;
 
         public void IncreaseBattleSlots(int delta)
         {
@@ -305,6 +315,38 @@ namespace Core.Ship
             return removable.Count;
         }
 
+        public void Initialize()
+        {
+            _shipsPuzzle.Initialize();
+
+            Dictionary<ShipData, ShipView> createdShips = _shipsPuzzle.CreatedShips;
+            _ships = new Dictionary<ShipView, Ship>();
+
+            if (createdShips != null)
+            {
+                foreach (var createdShip in createdShips)
+                {
+                    if (createdShip.Value != null && createdShip.Key != null)
+                        _ships[createdShip.Value] = new Ship(
+                            createdShip.Key,
+                            createdShip.Value,
+                            _shipParkingMover,
+                            _shipsPuzzle.ReleaseShipCells,
+                            _shipBattleMover, _shootProvider, this);
+                }
+            }
+
+            _remainingParkingShips = _ships.Count;
+            _initialized = true;
+            NotifyBattleShipsChanged();
+        }
+
+        private void PlayBlockedFeedback(ShipView shipView)
+        {
+            shipView?.PlayBlockedFeedback();
+            _sfx?.Play(SfxId.ShipBlocked);
+        }
+
         private void NotifyBattleShipsChanged()
         {
             BattleShipsChanged?.Invoke(ShipsInBattle, _battleSlots);
@@ -342,32 +384,6 @@ namespace Core.Ship
         private bool CanLeaveParking(Ship ship)
         {
             return _shipsPuzzle.HasClearExit(ship.Placement);
-        }
-        
-        public void Initialize()
-        {
-            _shipsPuzzle.Initialize();
-
-            Dictionary<ShipData, ShipView> createdShips = _shipsPuzzle.CreatedShips;
-            _ships = new Dictionary<ShipView, Ship>();
-
-            if (createdShips != null)
-            {
-                foreach (var createdShip in createdShips)
-                {
-                    if (createdShip.Value != null && createdShip.Key != null)
-                        _ships[createdShip.Value] = new Ship(
-                            createdShip.Key,
-                            createdShip.Value,
-                            _shipParkingMover,
-                            _shipsPuzzle.ReleaseShipCells,
-                            _shipBattleMover, _shootProvider, this);
-                }
-            }
-
-            _remainingParkingShips = _ships.Count;
-            _initialized = true;
-            NotifyBattleShipsChanged();
         }
     }
 }

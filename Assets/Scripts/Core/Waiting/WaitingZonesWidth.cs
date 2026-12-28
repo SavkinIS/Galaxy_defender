@@ -5,11 +5,15 @@ namespace Core.Waiting
     public class WaitingZonesWidth : MonoBehaviour
     {
         [SerializeField] private WaitingZonesHandler _zonesHandler;
+
         [SerializeField] private Transform _widthTarget;
+
         [SerializeField, Min(0f)] private float _widthPerZone;
+
         [SerializeField, HideInInspector] private float _fullWidth;
 
         private int _totalZones;
+
         private int _lastVisibleCount = -1;
 
         private Transform Target => _widthTarget != null ? _widthTarget : transform;
@@ -42,6 +46,28 @@ namespace Core.Waiting
         {
             Refresh(force: false);
         }
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            if (Application.isPlaying)
+                return;
+
+            if (_zonesHandler == null)
+                _zonesHandler = GetComponent<WaitingZonesHandler>();
+
+            if (_zonesHandler == null)
+                return;
+
+            CacheLayout();
+
+            var visibleCount = CountVisibleZones();
+            _lastVisibleCount = visibleCount;
+            Apply(visibleCount);
+
+            UnityEditor.EditorUtility.SetDirty(this);
+        }
+#endif
 
         private void OnZoneVisibilityChanged(WaitingZoneView view, bool isVisible)
         {
@@ -101,28 +127,6 @@ namespace Core.Waiting
                 ? currentWidth / visibleCount * _totalZones
                 : currentWidth;
         }
-
-#if UNITY_EDITOR
-        private void OnValidate()
-        {
-            if (Application.isPlaying)
-                return;
-
-            if (_zonesHandler == null)
-                _zonesHandler = GetComponent<WaitingZonesHandler>();
-
-            if (_zonesHandler == null)
-                return;
-
-            CacheLayout();
-
-            var visibleCount = CountVisibleZones();
-            _lastVisibleCount = visibleCount;
-            Apply(visibleCount);
-
-            UnityEditor.EditorUtility.SetDirty(this);
-        }
-#endif
 
         private int CountVisibleZones()
         {

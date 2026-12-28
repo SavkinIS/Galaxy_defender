@@ -4,9 +4,16 @@ using Utilites;
 
 public class LaunchTapeGenerator
 {
+    private const int GuardBlocksMultiplier = 4;
+
+    private const int GuardExtraSteps = 16;
+
     private readonly ShipParkingCreator _parkingCreator;
+
     private readonly PuzzleGenerationSettingsSO _settings;
+
     private readonly int _waitSlots;
+
     private readonly PuzzleDifficulty _difficulty;
 
     public LaunchTapeGenerator(
@@ -35,7 +42,7 @@ public class LaunchTapeGenerator
         var waiting = new List<ShipData>();
         var tape = new List<ShipData>();
         int lastColor = int.MinValue;
-        int guard = board.RemainingTotal * 4 + 16;
+        int guard = board.RemainingTotal * GuardBlocksMultiplier + GuardExtraSteps;
 
         while (board.RemainingTotal > 0 && guard-- > 0)
         {
@@ -83,6 +90,14 @@ public class LaunchTapeGenerator
         }
 
         return false;
+    }
+
+    private static void Fire(ShipData ship, EnemyBoard board)
+    {
+        int open = board.ExposedCount(ship.ColorIndex);
+        int shot = Mathf.Min(ship.CurrentBullets, open);
+        board.RemoveExposed(ship.ColorIndex, shot);
+        ship.Spend(shot);
     }
 
     private bool TryLaunchFromParking(
@@ -169,13 +184,5 @@ public class LaunchTapeGenerator
             (ordered[0], ordered[preferred]) = (ordered[preferred], ordered[0]);
 
         return ordered;
-    }
-
-    private static void Fire(ShipData ship, EnemyBoard board)
-    {
-        int open = board.ExposedCount(ship.ColorIndex);
-        int shot = Mathf.Min(ship.CurrentBullets, open);
-        board.RemoveExposed(ship.ColorIndex, shot);
-        ship.Spend(shot);
     }
 }

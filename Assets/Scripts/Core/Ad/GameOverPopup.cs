@@ -8,21 +8,14 @@ namespace Core.Ad
     public class GameOverPopup : MonoBehaviour
     {
         [SerializeField] private Button _endBtn;
+
         [SerializeField] private Button _retryBtn;
+
         private Action _onClickCallBack;
+
         private Action _onRetryCallBack;
+
         private IInputLockService _inputLock;
-
-        [Inject]
-        public void Construct(IInputLockService inputLock)
-        {
-            _inputLock = inputLock;
-        }
-
-        private void OnDestroy()
-        {
-            _inputLock?.Unlock(this);
-        }
 
         private void Start()
         {
@@ -36,6 +29,16 @@ namespace Core.Ad
             }
         }
 
+        private void OnDestroy()
+        {
+            _inputLock?.Unlock(this);
+        }
+
+        [Inject]
+        public void Construct(IInputLockService inputLock)
+        {
+            _inputLock = inputLock;
+        }
 
         public void Show()
         {
@@ -52,8 +55,7 @@ namespace Core.Ad
         {
             _onRetryCallBack = retry;
         }
-        
-        
+
         private void OnClick()
         {
             _onClickCallBack?.Invoke();

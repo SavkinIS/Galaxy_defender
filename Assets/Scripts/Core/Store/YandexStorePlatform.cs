@@ -15,6 +15,14 @@ namespace Core.Store
     /// </summary>
     public sealed class YandexStorePlatform : IStorePlatform, IDisposable
     {
+        private const string LogPrefix = "[Store] ";
+
+        private const string PurchaseRejectedMessage = "Purchase rejected: real-money purchases are disabled";
+
+        private const string PlatformNotReadyMessage = "Purchase rejected: platform is not ready";
+
+        private const string PurchaseInProgressMessage = "Purchase rejected: another purchase is in progress";
+
         private Action<bool> _pending;
 
         public YandexStorePlatform()
@@ -41,7 +49,7 @@ namespace Core.Store
         {
             if (!StoreFeatureFlags.RealMoneyPurchasesEnabled)
             {
-                Log.Info("[Store] Purchase rejected: real-money purchases are disabled");
+                Log.Info(LogPrefix + PurchaseRejectedMessage);
                 onComplete?.Invoke(false);
                 return;
             }
@@ -54,14 +62,14 @@ namespace Core.Store
 
             if (!IsReady)
             {
-                Log.Error("[Store] Purchase rejected: platform is not ready");
+                Log.Error(LogPrefix + PlatformNotReadyMessage);
                 onComplete?.Invoke(false);
                 return;
             }
 
             if (_pending != null)
             {
-                Log.Error("[Store] Purchase rejected: another purchase is in progress");
+                Log.Error(LogPrefix + PurchaseInProgressMessage);
                 onComplete?.Invoke(false);
                 return;
             }
@@ -84,7 +92,7 @@ namespace Core.Store
 
             if (callback == null)
             {
-                Log.Info($"[Store] Purchase '{productId}' confirmed without a pending request");
+                Log.Info($"{LogPrefix}Purchase '{productId}' confirmed without a pending request");
                 return;
             }
 

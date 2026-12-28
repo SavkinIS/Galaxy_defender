@@ -8,6 +8,7 @@ namespace Galaxy.Game.Ship
     public class BattleShipMover : MonoBehaviour
     {
         [SerializeField] float _duration;
+
         [SerializeField] Path _path;
 
         private Dictionary<Transform, Coroutine> _movementCoroutine = new();

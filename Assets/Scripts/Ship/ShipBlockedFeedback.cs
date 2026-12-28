@@ -5,17 +5,31 @@ using UnityEngine;
 public sealed class ShipBlockedFeedback : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float _pushDistance = 0.12f;
+
     [SerializeField, Min(0f)] private float _shakeAngle = 14f;
+
     [SerializeField, Min(0.01f)] private float _pushDuration = 0.08f;
+
     [SerializeField, Min(0.01f)] private float _returnDuration = 0.12f;
+
     [SerializeField, Min(0.01f)] private float _shakeDuration = 0.28f;
+
     [SerializeField, Min(1)] private int _shakeVibrato = 16;
+
     [SerializeField, Min(1)] private float _randomness = 60f;
 
     private Tween _feedbackTween;
+
     private Vector3 _basePosition;
+
     private Quaternion _baseRotation;
+
     private bool _hasBase;
+
+    private void OnDisable()
+    {
+        Stop();
+    }
 
     public void Play()
     {
@@ -48,11 +62,6 @@ public sealed class ShipBlockedFeedback : MonoBehaviour
         }
 
         Restore();
-    }
-
-    private void OnDisable()
-    {
-        Stop();
     }
 
     private void Restore()

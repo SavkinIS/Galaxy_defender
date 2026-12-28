@@ -5,8 +5,11 @@ using UnityEngine;
 public class ExitConnectorsHolder : MonoBehaviour
 {
     [SerializeField] private List<ExitConnector> _exitConnectorsX;
+
     [SerializeField] private List<ExitConnector> _exitConnectorsY;
+
     private Dictionary<int, ExitConnector> _connectorsByLines_Y;
+
     private Dictionary<int, ExitConnector> _connectorsByLines_X;
 
     private void Awake()

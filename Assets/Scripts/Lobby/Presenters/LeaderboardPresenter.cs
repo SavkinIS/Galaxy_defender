@@ -12,14 +12,19 @@ namespace Galaxy.Lobby.Presenters
     public class LeaderboardPresenter : IInitializable, IDisposable
     {
         private const int TopPlayersCount = 10;
+
         private const int AroundPlayersCount = 5;
 
         private readonly LeaderboardScreen _screen;
+
         private readonly LobbyStateMachine _stateMachine;
+
         private readonly ILeaderboardService _leaderboard;
+
         private readonly ILevelProgressService _progress;
 
         private IReadOnlyList<LeaderboardEntry> _lastEntries;
+
         private bool _isActive;
 
         public LeaderboardPresenter(LeaderboardScreen screen,

@@ -7,9 +7,13 @@ namespace Core.Ship
     public class ShipShooterProvider
     {
         private readonly EnemyMap _enemyMap;
+
         private readonly EnemyCellConnector _enemyCellConnector;
+
         private readonly ShipShotFx _shotFx;
+
         private readonly Action _onShotResolved;
+
         private int _pendingShots;
 
         public ShipShooterProvider(EnemyMap enemyMap, EnemyCellConnector enemyCellConnector,
@@ -45,7 +49,7 @@ namespace Core.Ship
             Launch(shooter, targetCell, targetCellIndex);
             return true;
         }
-        
+
         public bool TryVolleyShoot(int colorIndex, Transform shooter)
         {
             if (shooter == null)

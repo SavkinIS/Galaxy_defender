@@ -5,11 +5,18 @@ using UnityEngine;
 
 public class Mover
 {
+    private const float LookAheadProgressStep = 0.01f;
+
     private readonly Transform _moveObject;
+
     private readonly List<PathPoint> _path;
+
     private readonly float _duration;
+
     private readonly Action _onComplete;
+
     private readonly Rotator _rotator;
+
     private readonly Action<PathPoint> _onPointReached;
 
     public Mover(
@@ -93,7 +100,7 @@ public class Mover
 
                     var progress = Mathf.Clamp01((elapsed - segmentStartTime) / segmentDuration);
                     var position = EvaluateSegment(segmentStart, previousPoint, targetPoint, progress);
-                    var lookAhead = EvaluateSegment(segmentStart, previousPoint, targetPoint, Mathf.Min(1f, progress + 0.01f));
+                    var lookAhead = EvaluateSegment(segmentStart, previousPoint, targetPoint, Mathf.Min(1f, progress + LookAheadProgressStep));
                     _moveObject.position = position;
                     _rotator.LookAtPoint(lookAhead);
                     yield return null;

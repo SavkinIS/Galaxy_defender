@@ -5,10 +5,13 @@ using UnityEngine;
 public class PathSpriteHolder : MonoBehaviour
 {
     [SerializeField] private List<PathSpriteChanger> _spriteChangers;
+
     [SerializeField] private float _delay = 0.5f;
+
     [SerializeField, Min(1)] private int _groupSize = 4;
 
     private Coroutine _animationRoutine;
+
     private WaitForSeconds _waitDelay;
 
     private void OnEnable()
@@ -21,6 +24,17 @@ public class PathSpriteHolder : MonoBehaviour
     {
         StopAnimation();
     }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        if (_groupSize < 1)
+            _groupSize = 1;
+
+        if (_delay < 0f)
+            _delay = 0f;
+    }
+#endif
 
     public void StartAnimation()
     {
@@ -91,15 +105,4 @@ public class PathSpriteHolder : MonoBehaviour
                 changer.SetActive(phase >= 0 && i % groupSize == phase);
         }
     }
-
-#if UNITY_EDITOR
-    private void OnValidate()
-    {
-       if (_groupSize < 1)
-            _groupSize = 1;
-
-        if (_delay < 0f)
-            _delay = 0f;
-    }
-#endif
 }

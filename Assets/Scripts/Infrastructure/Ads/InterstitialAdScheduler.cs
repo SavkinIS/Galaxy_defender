@@ -13,12 +13,19 @@ namespace Galaxy.Infrastructure.Ads
     public sealed class InterstitialAdScheduler : IInterstitialAdScheduler
     {
         private const double FirstDelaySeconds = 5 * 60d;
+
         private const double CooldownSeconds = 2 * 60d;
 
+        private const string LogPrefix = "[Ads]";
+
         private readonly IAdsService _ads;
+
         private readonly ITutorialProgress _tutorialProgress;
+
         private readonly double _sessionStart;
+
         private double _lastShownAt = double.NegativeInfinity;
+
         private bool _winPending;
 
         public InterstitialAdScheduler(IAdsService ads, ITutorialProgress tutorialProgress)
@@ -44,19 +51,19 @@ namespace Galaxy.Infrastructure.Ads
 
             if (now - _sessionStart < FirstDelaySeconds)
             {
-                Log.Info($"[Ads] Interstitial skipped: session time {now - _sessionStart:0}s");
+                Log.Info($"{LogPrefix} Interstitial skipped: session time {now - _sessionStart:0}s");
                 return;
             }
 
             if (now - _lastShownAt < CooldownSeconds)
             {
-                Log.Info($"[Ads] Interstitial skipped: cooldown {now - _lastShownAt:0}s");
+                Log.Info($"{LogPrefix} Interstitial skipped: cooldown {now - _lastShownAt:0}s");
                 return;
             }
 
             if (!AllBoostersObtained())
             {
-                Log.Info("[Ads] Interstitial skipped: not all boosters obtained");
+                Log.Info($"{LogPrefix} Interstitial skipped: not all boosters obtained");
                 return;
             }
 

@@ -11,21 +11,35 @@ namespace Galaxy.Lobby.Screens
 {
     public class ShopItemView : MonoBehaviour
     {
-        [Header("Identity")]
+        private const string IdentityHeader = "Identity";
+
+        private const string VisualsHeader = "Visuals";
+
+        private const string InteractionHeader = "Interaction";
+
+        private const float DisabledAlpha = 0.4f;
+
+        [Header(IdentityHeader)]
         [SerializeField] private BoosterType _type;
+
         [SerializeField] private PanelType _panel = PanelType.Boosters;
 
-        [Header("Visuals")]
+        [Header(VisualsHeader)]
         [SerializeField] private Image _icon;
+
         [SerializeField] private TMP_Text _nameText;
+
         [SerializeField] private TMP_Text _countText;
+
         [SerializeField] private TMP_Text _priceText;
+
         [SerializeField] private CanvasGroup _canvasGroup;
 
-        [Header("Interaction")]
+        [Header(InteractionHeader)]
         [SerializeField] private Button _buyButton;
 
         private Action<BoosterType> _onBuy;
+
         private bool _hasConfig;
 
         public BoosterType Type => _type;
@@ -71,7 +85,7 @@ namespace Galaxy.Lobby.Screens
                 _buyButton.interactable = config != null && canPurchase;
 
             if (_canvasGroup != null)
-                _canvasGroup.alpha = config != null ? 1f : 0.4f;
+                _canvasGroup.alpha = config != null ? 1f : DisabledAlpha;
         }
 
         private static string NameKey(BoosterType type)

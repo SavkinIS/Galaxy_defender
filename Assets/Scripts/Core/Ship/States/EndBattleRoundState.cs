@@ -6,10 +6,15 @@ namespace Core.Ship.States
     public class EndBattleRoundState : IShipState
     {
         private readonly Ship _ship;
+
         private readonly BattleShipMover _battleMover;
+
         private readonly IShipsController _shipsController;
+
         private bool _hasReservation;
+
         private bool _hasArrived;
+
         private bool _isActive;
 
         public EndBattleRoundState(Ship ship, BattleShipMover battleMover,
@@ -51,6 +56,16 @@ namespace Core.Ship.States
             _shipsController.TryReserveWaitingZone(_ship, OnReserved, OnReserveFailed);
         }
 
+        public void Exit()
+        {
+            _isActive = false;
+            _ship.StopWaitingMovement();
+            if (!_hasArrived && _hasReservation)
+                _shipsController.ReleaseWaitingReservation(_ship);
+
+            _hasReservation = false;
+        }
+
         private void OnReserved(Transform target)
         {
             if (!_isActive)
@@ -73,16 +88,6 @@ namespace Core.Ship.States
             _hasArrived = true;
             _shipsController.OnShipWaiting(_ship);
             _ship.WaitingArrived();
-        }
-
-        public void Exit()
-        {
-            _isActive = false;
-            _ship.StopWaitingMovement();
-            if (!_hasArrived && _hasReservation)
-                _shipsController.ReleaseWaitingReservation(_ship);
-
-            _hasReservation = false;
         }
     }
 }

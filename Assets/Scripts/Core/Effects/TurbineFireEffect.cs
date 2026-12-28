@@ -6,6 +6,7 @@ namespace Core.Effects
     public sealed class TurbineFireEffect : MonoBehaviour
     {
         [SerializeField] private ParticleSystem[] _particleSystems;
+
         [SerializeField] private bool _playOnAwake = false;
 
         private bool _isActive;
@@ -26,6 +27,11 @@ namespace Core.Effects
         private void Awake()
         {
             SetActive(_playOnAwake);
+        }
+
+        private void OnDisable()
+        {
+            _isActive = false;
         }
 
         public void SetActive(bool active)
@@ -52,11 +58,6 @@ namespace Core.Effects
                     particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
                 }
             }
-        }
-
-        private void OnDisable()
-        {
-            _isActive = false;
         }
     }
 }

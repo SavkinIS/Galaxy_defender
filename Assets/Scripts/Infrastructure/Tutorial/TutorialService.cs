@@ -6,13 +6,20 @@ namespace Galaxy.Infrastructure.Tutorial
 {
     public sealed class TutorialService : ITutorialService, IDisposable
     {
+        private const string LogPrefix = "[Tutorial]";
+
         private readonly ITutorialProgress _progress;
+
         private readonly GamePauseService _pauseService;
+
         private readonly IInputLockService _inputLock;
 
         private IReadOnlyList<TutorialStep> _steps;
+
         private TutorialBlock _block = TutorialBlock.None;
+
         private int _index;
+
         private int _offset;
 
         public TutorialService(ITutorialProgress progress, GamePauseService pauseService,
@@ -22,6 +29,10 @@ namespace Galaxy.Infrastructure.Tutorial
             _pauseService = pauseService;
             _inputLock = inputLock;
         }
+
+        public event Action<TutorialStep> StepChanged;
+
+        public event Action<TutorialBlock> BlockCompleted;
 
         public bool IsActive => _block != TutorialBlock.None;
 
@@ -38,9 +49,6 @@ namespace Galaxy.Infrastructure.Tutorial
             }
         }
 
-        public event Action<TutorialStep> StepChanged;
-        public event Action<TutorialBlock> BlockCompleted;
-
         public bool TryStartBlock(TutorialBlock block)
         {
             if (block == TutorialBlock.None)
@@ -51,7 +59,7 @@ namespace Galaxy.Infrastructure.Tutorial
 
             if (IsActive)
             {
-                Log.Info($"[Tutorial] Block {_block} is active, {block} skipped");
+                Log.Info($"{LogPrefix} Block {_block} is active, {block} skipped");
                 return false;
             }
 
@@ -84,7 +92,7 @@ namespace Galaxy.Infrastructure.Tutorial
             if (step == null || step.Kind != TutorialStepKind.Action || step.WaitFor != action)
                 return;
 
-            Log.Info($"[Tutorial] Action {action} accepted for step {step.Index}");
+            Log.Info($"{LogPrefix} Action {action} accepted for step {step.Index}");
 
             Next();
         }
@@ -94,7 +102,7 @@ namespace Galaxy.Infrastructure.Tutorial
             if (!IsActive)
                 return;
 
-            Log.Info($"[Tutorial] Block {_block} cancelled, step {_index} is kept");
+            Log.Info($"{LogPrefix} Block {_block} cancelled, step {_index} is kept");
 
             ReleaseControl();
             ResetState();
@@ -120,7 +128,7 @@ namespace Galaxy.Infrastructure.Tutorial
             _offset = offset;
             _index = saved >= 0 && saved < steps.Count ? saved : 0;
 
-            Log.Info($"[Tutorial] Block {block} started at step {_index}");
+            Log.Info($"{LogPrefix} Block {block} started at step {_index}");
 
             EnterStep();
             return true;
@@ -159,7 +167,7 @@ namespace Galaxy.Infrastructure.Tutorial
             ReleaseControl();
             ResetState();
 
-            Log.Info($"[Tutorial] Block {completed} completed");
+            Log.Info($"{LogPrefix} Block {completed} completed");
 
             BlockCompleted?.Invoke(completed);
         }

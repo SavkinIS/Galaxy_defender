@@ -17,14 +17,21 @@ namespace Galaxy.Lobby.Screens
         };
 
         [SerializeField] private CanvasGroup _canvasGroup;
+
         [SerializeField] private Button _toMainMenuBtn;
+
         [SerializeField] private Slider _musicSlider;
+
         [SerializeField] private Slider _sfxSlider;
+
         [SerializeField] private TMP_Dropdown _languageDropdown;
 
         private Action _toMainMenu;
+
         private Action<float> _musicChanged;
+
         private Action<float> _sfxChanged;
+
         private Action<Language> _languageChanged;
 
         public void OnEnable()

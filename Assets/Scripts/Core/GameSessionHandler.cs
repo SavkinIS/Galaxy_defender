@@ -18,13 +18,37 @@ namespace Core
     public class GameSessionHandler : IGameSessionHandler, IDisposable, IStartable
     {
         private GameTimeHandler _gameTimeHandler;
+
         private GamePauseService _pauseService;
+
         private IGlobalRouter _globalRouter;
+
         private WinPopup _winPopUp;
+
         private GameOverPopup _gameOverPopUp;
+
         private IInterstitialAdScheduler _interstitialAds;
+
         private ILevelProgressService _progressService;
+
         private IGameLaunchContext _launchContext;
+
+        public event Action WaitingZoneOverflow;
+
+        public event Action BattleCompleted;
+
+        public GameSessionState State { get; private set; } = GameSessionState.Running;
+
+        public bool IsRunning => State == GameSessionState.Running;
+
+        public void Start()
+        {
+            _winPopUp.SetToLobbyCallback(ChangeScene);
+            _gameOverPopUp.SetToLobbyCallback(ChangeScene);
+            _gameOverPopUp.SetRetryCallback(Retry);
+            
+            Log.Info($"{this.GetType().Name} Started");
+        }
 
         [Inject]
         public void Construct(GameSessionSettingsSO settings, GamePauseService pauseService,
@@ -49,12 +73,6 @@ namespace Core
             _progressService = progressService;
             _launchContext = launchContext;
         }
-
-        public GameSessionState State { get; private set; } = GameSessionState.Running;
-        public bool IsRunning => State == GameSessionState.Running;
-
-        public event Action WaitingZoneOverflow;
-        public event Action BattleCompleted;
 
         public void UpdateTimeAcceleration(bool allBattleSlotsOccupied, bool shipsRemainOnParking)
         {
@@ -87,15 +105,6 @@ namespace Core
         {
             _gameTimeHandler.Reset();
             _pauseService?.ForceResume();
-        }
-
-        public void Start()
-        {
-            _winPopUp.SetToLobbyCallback(ChangeScene);
-            _gameOverPopUp.SetToLobbyCallback(ChangeScene);
-            _gameOverPopUp.SetRetryCallback(Retry);
-            
-            Log.Info($"{this.GetType().Name} Started");
         }
 
         private void ChangeScene()

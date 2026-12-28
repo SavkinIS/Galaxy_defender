@@ -6,7 +6,9 @@ namespace Galaxy.Game.Ship
     public class ShipParkingMover : MonoBehaviour
     {
         [SerializeField] ExitConnectorsHolder _exitConnectorsHolder;
+
         [SerializeField] float _duration;
+
         [SerializeField] Path _path;
 
         public void EscapeFromParking(

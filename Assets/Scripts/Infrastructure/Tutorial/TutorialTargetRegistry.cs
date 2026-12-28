@@ -9,14 +9,14 @@ namespace Galaxy.Infrastructure.Tutorial
         private readonly Dictionary<TutorialTargetId, List<RectTransform>> _targets =
             new Dictionary<TutorialTargetId, List<RectTransform>>();
 
-        public static ITutorialTargetRegistry Instance { get; private set; }
-
         public TutorialTargetRegistry()
         {
             Instance = this;
         }
 
         public event Action Changed;
+
+        public static ITutorialTargetRegistry Instance { get; private set; }
 
         public void Register(TutorialTargetId id, RectTransform target)
         {

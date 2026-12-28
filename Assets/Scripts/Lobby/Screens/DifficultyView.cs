@@ -6,11 +6,15 @@ namespace Galaxy.Lobby.Screens
 {
     public class DifficultyView : MonoBehaviour
     {
+        private const string LabelAccentHeader = "Label accent";
+
         [SerializeField] private TMP_Text _label;
 
-        [Header("Label accent")]
+        [Header(LabelAccentHeader)]
         [SerializeField] private Color _normalColor;
+
         [SerializeField] private Color _hardColor;
+
         [SerializeField] private Color _veryHardColor;
 
         private LevelBand _band = LevelBand.Normal;
@@ -39,6 +43,19 @@ namespace Galaxy.Lobby.Screens
             _label.color = ColorFor(band);
         }
 
+        private static string DifficultyKey(LevelBand band)
+        {
+            switch (band)
+            {
+                case LevelBand.Hard:
+                    return LocalizationKeys.Difficulty.Hard;
+                case LevelBand.VeryHard:
+                    return LocalizationKeys.Difficulty.VeryHard;
+                default:
+                    return LocalizationKeys.Difficulty.Normal;
+            }
+        }
+
         private void OnLanguageChanged(Language language)
         {
             if (LocalizationService.IsInitialized)
@@ -51,19 +68,6 @@ namespace Galaxy.Lobby.Screens
                 return;
 
             _label.text = LocalizationService.Get(DifficultyKey(_band));
-        }
-
-        private static string DifficultyKey(LevelBand band)
-        {
-            switch (band)
-            {
-                case LevelBand.Hard:
-                    return LocalizationKeys.Difficulty.Hard;
-                case LevelBand.VeryHard:
-                    return LocalizationKeys.Difficulty.VeryHard;
-                default:
-                    return LocalizationKeys.Difficulty.Normal;
-            }
         }
 
         private Color ColorFor(LevelBand band)

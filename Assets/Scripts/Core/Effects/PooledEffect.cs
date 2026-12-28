@@ -7,15 +7,27 @@ namespace Core.Effects
     
     public sealed class PooledEffect : MonoBehaviour
     {
+        private const float MinDiameter = 0.001f;
+
         [SerializeField] private EffectTint _tint;
+
         [SerializeField] private ProjectileMover _mover;
+
         [SerializeField] private ParticleBurst _burst;
 
         private Action<PooledEffect> _release;
+
         private float _releaseTime;
+
         private bool _scheduled;
 
-        public bool CanMove => _mover != null;
+        private void Update()
+        {
+            if (!_scheduled || Time.unscaledTime < _releaseTime)
+                return;
+
+            ReleaseNow();
+        }
 
         public void Bind(Action<PooledEffect> release)
         {
@@ -24,7 +36,7 @@ namespace Core.Effects
 
         public void SetSize(float diameter)
         {
-            transform.localScale = Vector3.one * Mathf.Max(0.001f, diameter);
+            transform.localScale = Vector3.one * Mathf.Max(MinDiameter, diameter);
         }
 
         public void SetColor(Color color, float radius)
@@ -79,14 +91,6 @@ namespace Core.Effects
                 _release.Invoke(this);
             else
                 Destroy(gameObject);
-        }
-
-        private void Update()
-        {
-            if (!_scheduled || Time.unscaledTime < _releaseTime)
-                return;
-
-            ReleaseNow();
         }
     }
 }

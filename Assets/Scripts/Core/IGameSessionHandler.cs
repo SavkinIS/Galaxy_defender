@@ -6,10 +6,14 @@ namespace Core
     {
         event Action BattleCompleted;
 
-        bool IsRunning { get; }
         event Action WaitingZoneOverflow;
+
+        bool IsRunning { get; }
+
         void UpdateTimeAcceleration(bool allBattleSlotsOccupied, bool shipsRemainOnParking);
+
         void HandleBattleCompleted();
+
         void HandleWaitingZoneOverflow();
     }
 }

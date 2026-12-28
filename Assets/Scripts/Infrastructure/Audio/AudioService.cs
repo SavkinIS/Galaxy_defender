@@ -8,19 +8,24 @@ namespace Galaxy.Infrastructure.Audio
     {
         private const float MinDecibels = -80f;
 
+        private const float MinLinearVolume = 0.0001f;
+
+        private const float DecibelMultiplier = 20f;
+
+        private const string DefaultMusicParameter = "MusicVolume";
+
+        private const string DefaultSfxParameter = "SfxVolume";
+
         private readonly ISaveService _saveService;
+
         private readonly AudioMixer _mixer;
+
         private readonly string _musicParameter;
+
         private readonly string _sfxParameter;
 
-        public float MusicVolume { get; private set; }
-        public float SfxVolume { get; private set; }
-
-        public event Action<float> MusicVolumeChanged;
-        public event Action<float> SfxVolumeChanged;
-
         public AudioService(ISaveService saveService, AudioMixer mixer = null,
-            string musicParameter = "MusicVolume", string sfxParameter = "SfxVolume")
+            string musicParameter = DefaultMusicParameter, string sfxParameter = DefaultSfxParameter)
         {
             _saveService = saveService;
             _mixer = mixer;
@@ -34,6 +39,14 @@ namespace Galaxy.Infrastructure.Audio
             ApplyToMixer(_musicParameter, MusicVolume);
             ApplyToMixer(_sfxParameter, SfxVolume);
         }
+
+        public event Action<float> MusicVolumeChanged;
+
+        public event Action<float> SfxVolumeChanged;
+
+        public float MusicVolume { get; private set; }
+
+        public float SfxVolume { get; private set; }
 
         public void SetMusicVolume(float value)
         {
@@ -70,9 +83,9 @@ namespace Galaxy.Infrastructure.Audio
             if (_mixer == null || string.IsNullOrEmpty(parameter))
                 return;
 
-            float decibels = linearVolume <= 0.0001f
+            float decibels = linearVolume <= MinLinearVolume
                 ? MinDecibels
-                : Mathf.Log10(linearVolume) * 20f;
+                : Mathf.Log10(linearVolume) * DecibelMultiplier;
 
             _mixer.SetFloat(parameter, Mathf.Clamp(decibels, MinDecibels, 0f));
         }

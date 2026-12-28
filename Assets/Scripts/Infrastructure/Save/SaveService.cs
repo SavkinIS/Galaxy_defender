@@ -2,8 +2,13 @@ using System;
 
 public class SaveService  : ISaveService
 {
-   private SaveData _saveData = new SaveData();
+   private const int TutorialCompletedMigrationVersion = 3;
+
+   private const string LogPrefix = "[SaveService]";
+
    private readonly ISaveStorage _fileSaveStorage;
+
+   private SaveData _saveData = new SaveData();
 
    public SaveService(ISaveStorage  fileSaveStorage)
    {
@@ -11,7 +16,7 @@ public class SaveService  : ISaveService
 
       Load();
    }
-   
+
    public SaveData GetSaveData()
    {
       return _saveData;
@@ -39,30 +44,31 @@ public class SaveService  : ISaveService
       }
       catch (Exception e)
       {
-         Log.Error($"[SaveService] Save file is broken, creating new: {e}");
+         Log.Error($"{LogPrefix} Save file is broken, creating new: {e}");
          CreateNew();
       }
    }
-   private void Migrate(SaveData data)
-   {
-      if (data.Version < 3 && data.TutorialCompleted)
-         data.TutorialMask = (int)Galaxy.Infrastructure.Tutorial.TutorialBlock.All;
 
-      if (data.Version < SaveData.CurrentVersion)
-         data.Version = SaveData.CurrentVersion;
-   }
-   
    public void Save()
    {
       if (_saveData == null)
       {
-         Log.Error("[SaveService] Save skipped: save data is not loaded");
+         Log.Error($"{LogPrefix} Save skipped: save data is not loaded");
          return;
       }
 
       string json = Newtonsoft.Json.JsonConvert.SerializeObject(_saveData);
       if (!_fileSaveStorage.TryWrite(json))
-         Log.Error("[SaveService] Failed to write save file");
+         Log.Error($"{LogPrefix} Failed to write save file");
+   }
+
+   private void Migrate(SaveData data)
+   {
+      if (data.Version < TutorialCompletedMigrationVersion && data.TutorialCompleted)
+         data.TutorialMask = (int)Galaxy.Infrastructure.Tutorial.TutorialBlock.All;
+
+      if (data.Version < SaveData.CurrentVersion)
+         data.Version = SaveData.CurrentVersion;
    }
 
    private void CreateNew()

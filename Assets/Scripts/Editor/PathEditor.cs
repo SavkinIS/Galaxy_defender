@@ -5,6 +5,28 @@ using UnityEngine;
 [CustomEditor(typeof(Path))]
 public class PathEditor : Editor
 {
+    private const float BezierLineWidth = 2f;
+
+    private const string PathObjectName = "Path";
+
+    private const string PathPointNamePrefix = "Path Point ";
+
+    private const string ScenePointLabelPrefix = "Point ";
+
+    private const string PointsPropertyName = "_points";
+
+    private const string TargetPointPropertyName = "_targetPont";
+
+    private const string CreatePathPointUndoName = "Create Path Point";
+
+    private const string ParentPathPointUndoName = "Parent Path Point";
+
+    private const string CreatePathUndoName = "Create Path";
+
+    private const string MovePathPointUndoName = "Move Path Point";
+
+    private const string MovePathControlPointUndoName = "Move Path Control Point";
+
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
@@ -28,7 +50,7 @@ public class PathEditor : Editor
     {
         SerializedObject serializedPath = new SerializedObject(path);
         serializedPath.Update();
-        SerializedProperty points = serializedPath.FindProperty("_points");
+        SerializedProperty points = serializedPath.FindProperty(PointsPropertyName);
         
         if (points == null || !points.isArray)
         {
@@ -62,13 +84,13 @@ public class PathEditor : Editor
             return;
         }
 
-        pointObject.name = $"Path Point {points.arraySize + 1}";
-        Undo.RegisterCreatedObjectUndo(pointObject, "Create Path Point");
-        Undo.SetTransformParent(pointObject.transform, path.transform, "Parent Path Point");
+        pointObject.name = $"{PathPointNamePrefix}{points.arraySize + 1}";
+        Undo.RegisterCreatedObjectUndo(pointObject, CreatePathPointUndoName);
+        Undo.SetTransformParent(pointObject.transform, path.transform, ParentPathPointUndoName);
         pointObject.transform.position = position;
 
         serializedPath.Update();
-        points = serializedPath.FindProperty("_points");
+        points = serializedPath.FindProperty(PointsPropertyName);
         points.arraySize++;
         points.GetArrayElementAtIndex(points.arraySize - 1).objectReferenceValue = newPoint;
         serializedPath.ApplyModifiedProperties();
@@ -77,7 +99,7 @@ public class PathEditor : Editor
         {
             SerializedObject serializedPreviousPoint = new SerializedObject(previousPoint);
             serializedPreviousPoint.Update();
-            SerializedProperty targetPoint = serializedPreviousPoint.FindProperty("_targetPont");
+            SerializedProperty targetPoint = serializedPreviousPoint.FindProperty(TargetPointPropertyName);
             if (targetPoint != null)
             {
                 targetPoint.objectReferenceValue = newPoint;
@@ -91,8 +113,8 @@ public class PathEditor : Editor
     [MenuItem("GameObject/Path/Create Path", false, 10)]
     private static void CreatePath()
     {
-        GameObject pathObject = new GameObject("Path");
-        Undo.RegisterCreatedObjectUndo(pathObject, "Create Path");
+        GameObject pathObject = new GameObject(PathObjectName);
+        Undo.RegisterCreatedObjectUndo(pathObject, CreatePathUndoName);
         Undo.AddComponent<Path>(pathObject);
         Selection.activeGameObject = pathObject;
     }
@@ -112,12 +134,12 @@ public class PathEditor : Editor
             Vector3 movedPosition = Handles.PositionHandle(point.transform.position, Quaternion.identity);
             if (EditorGUI.EndChangeCheck())
             {
-                Undo.RecordObject(point.transform, "Move Path Point");
+                Undo.RecordObject(point.transform, MovePathPointUndoName);
                 point.transform.position = movedPosition;
                 EditorUtility.SetDirty(point.transform);
             }
 
-            Handles.Label(point.transform.position, $"Point {index + 1}");
+            Handles.Label(point.transform.position, $"{ScenePointLabelPrefix}{index + 1}");
         }
 
         for (int index = 0; index < path.PointCount; index++)
@@ -141,13 +163,13 @@ public class PathEditor : Editor
 
             Handles.DrawLine(startPosition, outgoing);
             Handles.DrawLine(endPosition, incoming);
-            Handles.DrawBezier(startPosition, endPosition, outgoing, incoming, Color.cyan, null, 2f);
+            Handles.DrawBezier(startPosition, endPosition, outgoing, incoming, Color.cyan, null, BezierLineWidth);
 
             EditorGUI.BeginChangeCheck();
             Vector3 movedOutgoing = Handles.PositionHandle(outgoing, Quaternion.identity);
             if (EditorGUI.EndChangeCheck())
             {
-                Undo.RecordObject(startPoint, "Move Path Control Point");
+                Undo.RecordObject(startPoint, MovePathControlPointUndoName);
                 startPoint.SetOutgoingControlPoint(movedOutgoing);
                 EditorUtility.SetDirty(startPoint);
             }
@@ -156,7 +178,7 @@ public class PathEditor : Editor
             Vector3 movedIncoming = Handles.PositionHandle(incoming, Quaternion.identity);
             if (EditorGUI.EndChangeCheck())
             {
-                Undo.RecordObject(endPoint, "Move Path Control Point");
+                Undo.RecordObject(endPoint, MovePathControlPointUndoName);
                 endPoint.SetIncomingControlPoint(movedIncoming);
                 EditorUtility.SetDirty(endPoint);
             }

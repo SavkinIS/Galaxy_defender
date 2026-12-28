@@ -5,34 +5,14 @@ using UnityEngine.SceneManagement;
 public static class SharedMaterialPalette
 {
     private const int MaxMaterials = 10;
+
     private const float ColorTolerance = 0.001f;
 
-    private sealed class Entry
-    {
-        public Color Color;
-        public Material Material;
-    }
+    private const string ColorNameInfix = "_Color_";
 
     private static readonly List<Entry> Entries = new List<Entry>(MaxMaterials);
+
     private static Material _prototype;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics()
-    {
-        Reset();
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void Subscribe()
-    {
-        SceneManager.sceneUnloaded -= OnSceneUnloaded;
-        SceneManager.sceneUnloaded += OnSceneUnloaded;
-    }
-
-    private static void OnSceneUnloaded(Scene scene)
-    {
-        Reset();
-    }
 
     public static void Reset()
     {
@@ -51,6 +31,19 @@ public static class SharedMaterialPalette
 
         Entries.Clear();
         _prototype = null;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Reset();
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Subscribe()
+    {
+        SceneManager.sceneUnloaded -= OnSceneUnloaded;
+        SceneManager.sceneUnloaded += OnSceneUnloaded;
     }
 
     public static Material GetMaterial(Material prototype, Color color)
@@ -84,7 +77,7 @@ public static class SharedMaterialPalette
 
         var material = new Material(_prototype)
         {
-            name = $"{_prototype.name}_Color_{Entries.Count}",
+            name = $"{_prototype.name}{ColorNameInfix}{Entries.Count}",
             enableInstancing = true
         };
         material.color = color;
@@ -98,11 +91,23 @@ public static class SharedMaterialPalette
         return material;
     }
 
+    private static void OnSceneUnloaded(Scene scene)
+    {
+        Reset();
+    }
+
     private static float Distance(Color a, Color b)
     {
         float dr = a.r - b.r;
         float dg = a.g - b.g;
         float db = a.b - b.b;
         return dr * dr + dg * dg + db * db;
+    }
+
+    private sealed class Entry
+    {
+        public Color Color;
+
+        public Material Material;
     }
 }

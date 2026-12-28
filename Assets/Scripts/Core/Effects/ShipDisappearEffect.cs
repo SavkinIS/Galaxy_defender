@@ -26,6 +26,5 @@ namespace Core.Effects
             _flash.Play(true);
             
         }
-
     }
 }

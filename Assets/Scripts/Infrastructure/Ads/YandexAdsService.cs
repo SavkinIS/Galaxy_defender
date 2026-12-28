@@ -7,11 +7,16 @@ namespace Galaxy.Infrastructure.Ads
 {
     public sealed class YandexAdsService : IAdsService, IDisposable
     {
+        private const string LogPrefix = "[Ads]";
+
         private readonly IStorePurchaseService _store;
 
         private Action _onRewarded;
+
         private Action _onClosed;
+
         private bool _pending;
+
         private bool _rewardGranted;
 
         public YandexAdsService(IStorePurchaseService store)
@@ -24,29 +29,29 @@ namespace Galaxy.Infrastructure.Ads
             YG2.onCloseAnyAdv += HandleAnyAdvClosed;
         }
 
-
         public bool IsShowing => _pending || YG2.nowAdsShow;
+
         public bool IsRewardedReady => YG2.isSDKEnabled && !YG2.nowAdsShow && !_pending;
-        
+
         public void ShowRewarded(Action onRewarded, Action onClosed = null)
         {
             if (_pending)
             {
-                Log.Warn("[Ads] Rewarded request is already active");
+                Log.Warn($"{LogPrefix} Rewarded request is already active");
                 onClosed?.Invoke();
                 return;
             }
             
             if (_store != null && _store.HasNoAds)
             {
-                Log.Info("[Ads] NoAds is active, reward granted without showing");
+                Log.Info($"{LogPrefix} NoAds is active, reward granted without showing");
                 onRewarded?.Invoke();
                 return;
             }
             
             if (!YG2.isSDKEnabled || YG2.nowAdsShow)
             {
-                Log.Warn($"[Ads] Rewarded skipped. sdk={YG2.isSDKEnabled}, showing={YG2.nowAdsShow}");
+                Log.Warn($"{LogPrefix} Rewarded skipped. sdk={YG2.isSDKEnabled}, showing={YG2.nowAdsShow}");
                 onClosed?.Invoke();
                 return;
             }
@@ -82,6 +87,17 @@ namespace Galaxy.Infrastructure.Ads
             YG2.onCloseAnyAdv -= HandleAnyAdvClosed;
         }
 
+        public void CancelPending()
+        {
+            if (!_pending)
+                return;
+            
+            Action onClosed = _onClosed;
+            ResetPending();
+            Log.Warn($"{LogPrefix} Pending request cancelled");
+            onClosed?.Invoke();
+        }
+
         private static void HandleAnyAdvOpened()
         {
             AudioListener.pause = true;
@@ -91,7 +107,7 @@ namespace Galaxy.Infrastructure.Ads
         {
             AudioListener.pause = false;
         }
-        
+
         private void HandleReward(string id)
         {
             if (!_pending || _rewardGranted)
@@ -101,6 +117,7 @@ namespace Galaxy.Infrastructure.Ads
             _onRewarded = null;
             onRewarded?.Invoke();
         }
+
         private void HandleRewardedClosed()
         {
             if (!_pending)
@@ -110,38 +127,27 @@ namespace Galaxy.Infrastructure.Ads
             ResetPending();
             if (!rewarded)
             {
-                Log.Info("[Ads] Rewarded closed without reward");
+                Log.Info($"{LogPrefix} Rewarded closed without reward");
                 onClosed?.Invoke();
             }
         }
-        
+
         private void HandleRewardedError()
         {
             if (!_pending)
                 return;
             Action onClosed = _onClosed;
             ResetPending();
-            Log.Warn("[Ads] Rewarded error");
+            Log.Warn($"{LogPrefix} Rewarded error");
             onClosed?.Invoke();
         }
-        
+
         private void ResetPending()
         {
             _pending = false;
             _rewardGranted = false;
             _onRewarded = null;
             _onClosed = null;
-        }
-        
-        public void CancelPending()
-        {
-            if (!_pending)
-                return;
-            
-            Action onClosed = _onClosed;
-            ResetPending();
-            Log.Warn("[Ads] Pending request cancelled");
-            onClosed?.Invoke();
         }
     }
 }

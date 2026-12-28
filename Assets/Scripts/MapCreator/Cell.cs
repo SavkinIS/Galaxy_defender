@@ -4,15 +4,22 @@ using UnityEngine;
 public class Cell : MonoBehaviour
 {
     [SerializeField] private MeshRenderer _meshRenderer;
+
     [SerializeField] private int _x = 0;
+
     [SerializeField] private int _y = 0;
-    public int Y => _y;
-    public int X => _x;
-    public bool IsActive => gameObject.activeSelf;
-    public Color Color { get; private set; }
-    public MeshRenderer VisualRenderer => _meshRenderer;
 
     private Material _baseMaterial;
+
+    public int Y => _y;
+
+    public int X => _x;
+
+    public bool IsActive => gameObject.activeSelf;
+
+    public Color Color { get; private set; }
+
+    public MeshRenderer VisualRenderer => _meshRenderer;
 
     private void Awake()
     {
@@ -25,7 +32,7 @@ public class Cell : MonoBehaviour
         _x = x;
         _y = y;
     }
-    
+
     public void SetColor(Color color, bool hasColor)
     {
         if (_meshRenderer == null)
@@ -55,7 +62,7 @@ public class Cell : MonoBehaviour
     {
         gameObject.SetActive(true);
     }
-    
+
     public void Disable()
     {
         gameObject.SetActive(false);

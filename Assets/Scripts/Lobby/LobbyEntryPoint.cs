@@ -8,10 +8,22 @@ namespace Galaxy.Lobby
 {
     public class LobbyEntryPoint : IStartable
     {
+        private const int DefaultLevel = 1;
+
+        private const int InvalidEnemyTypeIndex = -1;
+
+        private const string LogPrefix = "[Lobby]";
+
+        private const string MissingLevelLogFormat = LogPrefix + " No level data at index {0}";
+
         private readonly LobbyStateMachine _stateMachine;
+
         private readonly EnemyMap _enemyMap;
+
         private readonly LevelCatalogSO _levelCatalog;
+
         private readonly IEnemySelector _enemySelector;
+
         private readonly ILevelProgressService _progressService;
 
         public LobbyEntryPoint(LobbyStateMachine stateMachine, IReadOnlyList<ILobbyState> states,
@@ -27,7 +39,7 @@ namespace Galaxy.Lobby
             foreach (var state in states)
                 _stateMachine.RegisterState(state);
         }
-        
+
         public void Start()
         {
             ApplyEnemyMapLevel();
@@ -39,12 +51,12 @@ namespace Galaxy.Lobby
             if (_enemyMap == null || _levelCatalog == null || _levelCatalog.Count == 0)
                 return;
 
-            var level = _progressService != null ? _progressService.CurrentLevel : 1;
+            var level = _progressService != null ? _progressService.CurrentLevel : DefaultLevel;
             var profile = LevelBandResolver.Resolve(level);
             var lastIndex = _progressService != null &&
                             _progressService.LastEnemyTypeIndexLevel == profile.Level
-                ? -1
-                : _progressService?.LastEnemyTypeIndex ?? -1;
+                ? InvalidEnemyTypeIndex
+                : _progressService?.LastEnemyTypeIndex ?? InvalidEnemyTypeIndex;
 
             var index = _enemySelector.ResolveTypeIndex(profile.Level, profile.Seed,
                 _levelCatalog.Count, lastIndex);
@@ -52,7 +64,7 @@ namespace Galaxy.Lobby
 
             if (levelData == null)
             {
-                Log.Error($"[Lobby] No level data at index {index}");
+                Log.Error(string.Format(MissingLevelLogFormat, index));
                 return;
             }
 

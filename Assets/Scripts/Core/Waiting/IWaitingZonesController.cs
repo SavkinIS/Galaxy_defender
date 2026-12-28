@@ -25,8 +25,11 @@ namespace Core.Waiting
         /// ship is reserved in it, otherwise the reservation fails.
         /// </summary>
         void TryReserve(Transform ship, Action<Transform> onReserved, Action onFailed = null);
+
         void PlaceShip(Transform ship);
+
         void ReleaseShip(Transform ship);
+
         void MouseClicked(Vector2 screenPosition);
     }
 }

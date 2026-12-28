@@ -12,9 +12,9 @@ namespace Core.Currency
             _saveService = saveService;
         }
 
-        public int Balance => _saveService.GetSaveData().SoftValue;
-
         public event Action<int> BalanceChanged;
+
+        public int Balance => _saveService.GetSaveData().SoftValue;
 
         public void Add(int amount)
         {

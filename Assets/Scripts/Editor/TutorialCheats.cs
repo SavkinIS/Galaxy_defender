@@ -6,6 +6,8 @@ using UnityEngine;
 
 public static class TutorialCheats
 {
+    private const string LogPrefix = "[TutorialCheat]";
+
     [MenuItem("Tools/Galaxy/Tutorial/Reset All", false, 300)]
     private static void ResetAll()
     {
@@ -18,7 +20,7 @@ public static class TutorialCheats
         data.TutorialCompleted = false;
 
         Write(data, storage);
-        Debug.Log("[TutorialCheat] Reset: mask=0, step=0, boosters=0");
+        Debug.Log(LogPrefix + " Reset: mask=0, step=0, boosters=0");
     }
 
     [MenuItem("Tools/Galaxy/Tutorial/Complete All", false, 301)]
@@ -31,7 +33,7 @@ public static class TutorialCheats
         data.TutorialStep = 0;
 
         Write(data, storage);
-        Debug.Log($"[TutorialCheat] Completed all blocks: mask={data.TutorialMask}");
+        Debug.Log($"{LogPrefix} Completed all blocks: mask={data.TutorialMask}");
     }
 
     [MenuItem("Tools/Galaxy/Tutorial/Show State", false, 302)]
@@ -42,7 +44,7 @@ public static class TutorialCheats
 
         var mask = (TutorialBlock)data.TutorialMask;
 
-        Debug.Log($"[TutorialCheat] Mask={data.TutorialMask} ({mask}), " +
+        Debug.Log($"{LogPrefix} Mask={data.TutorialMask} ({mask}), " +
                   $"step={data.TutorialStep}, boosters={data.GrantedBoosters}");
     }
 
@@ -50,13 +52,13 @@ public static class TutorialCheats
     {
         if (!storage.TryWrite(JsonConvert.SerializeObject(data)))
         {
-            Debug.LogError("[TutorialCheat] Failed to write save file");
+            Debug.LogError(LogPrefix + " Failed to write save file");
             return;
         }
 
         if (EditorApplication.isPlaying)
         {
-            Debug.LogWarning("[TutorialCheat] Play is running — " +
+            Debug.LogWarning(LogPrefix + " Play is running — " +
                              "the file will be overwritten from memory on exit");
         }
     }
@@ -68,7 +70,7 @@ public static class TutorialCheats
 
         if (!storage.TryRead(out var content) || string.IsNullOrEmpty(content))
         {
-            Debug.LogError("[TutorialCheat] Save file not found. Run the game once");
+            Debug.LogError(LogPrefix + " Save file not found. Run the game once");
             return false;
         }
 
@@ -78,13 +80,13 @@ public static class TutorialCheats
         }
         catch (Exception e)
         {
-            Debug.LogError($"[TutorialCheat] Save file is broken: {e}");
+            Debug.LogError($"{LogPrefix} Save file is broken: {e}");
             return false;
         }
 
         if (data == null)
         {
-            Debug.LogError("[TutorialCheat] Save file is empty");
+            Debug.LogError(LogPrefix + " Save file is empty");
             return false;
         }
 

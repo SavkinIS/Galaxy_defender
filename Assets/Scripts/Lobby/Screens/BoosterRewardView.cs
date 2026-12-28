@@ -7,6 +7,7 @@ namespace Galaxy.Lobby.Screens
     public class BoosterRewardView : MonoBehaviour
     {
         [SerializeField] private Image _icon;
+
         [SerializeField] private TMP_Text _countText;
 
         public void Bind(Sprite icon, int count)

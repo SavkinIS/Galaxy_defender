@@ -10,7 +10,9 @@ namespace Galaxy.Game
     public sealed class GameSettingsPresenter : IStartable, IDisposable
     {
         private readonly ExitButton _settingsButton;
+
         private readonly SettingsScreen _screen;
+
         private readonly IAudioService _audio;
 
         public GameSettingsPresenter([Key("Settings")] ExitButton settingsButton,

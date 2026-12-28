@@ -4,11 +4,16 @@ namespace Core.Ship.States
 {
     public class WaitingState : IShipState
     {
+        private const float CheckIntervalSeconds = 0.1f;
+
         private readonly Ship _ship;
+
         private readonly BattleShipMover _battleMover;
+
         private readonly IShipsController _shipsController;
+
         private readonly UnityEngine.WaitForSeconds _checkInterval =
-            new UnityEngine.WaitForSeconds(0.1f);
+            new UnityEngine.WaitForSeconds(CheckIntervalSeconds);
 
         public WaitingState(Ship ship, BattleShipMover battleMover, IShipsController shipsController)
         {
@@ -20,6 +25,11 @@ namespace Core.Ship.States
         public void Enter()
         {
             _ship.StartWaitingRoutine(WaitForBattle());
+        }
+
+        public void Exit()
+        {
+            _ship.StopWaitingRoutine();
         }
 
         private System.Collections.IEnumerator WaitForBattle()
@@ -50,11 +60,6 @@ namespace Core.Ship.States
                     yield break;
                 }
             }
-        }
-
-        public void Exit()
-        {
-            _ship.StopWaitingRoutine();
         }
     }
 }

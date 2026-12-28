@@ -8,6 +8,7 @@ namespace Galaxy.Infrastructure.UI.Presenters
     public class SoftCurrencyPresenter : IStartable, IDisposable
     {
         private readonly IReadOnlyList<SoftCurrencyView> _views;
+
         private readonly ISoftCurrencyService _softCurrencyService;
 
         public SoftCurrencyPresenter(IReadOnlyList<SoftCurrencyView> views, ISoftCurrencyService softCurrencyService)
@@ -34,7 +35,7 @@ namespace Galaxy.Infrastructure.UI.Presenters
             foreach (var view in _views)
                 _softCurrencyService.BalanceChanged -= view.OnBalanceChanged;
         }
-        
+
         private void Subscribe()
         {
             if (_softCurrencyService == null)

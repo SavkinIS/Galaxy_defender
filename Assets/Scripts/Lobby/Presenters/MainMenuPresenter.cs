@@ -17,14 +17,23 @@ namespace Galaxy.Lobby.Presenters
     public class MainMenuPresenter : IInitializable, IDisposable
     {
         private readonly MainMenuScreen _mainMenuScreen;
+
         private readonly LobbyStateMachine _lobbyStateMachine;
+
         private readonly IGlobalRouter _globalRouter;
+
         private readonly IBoosterPurchaseService _boosterPurchase;
+
         private readonly IBoosterInventoryService _boosterInventory;
+
         private readonly IGameLaunchContext _launchContext;
+
         private readonly ILevelProgressService _progressService;
+
         private readonly IInterstitialAdScheduler _interstitialAds;
+
         private readonly ITutorialProgress _tutorialProgress;
+
         private readonly IStorePurchaseService _store;
 
         public MainMenuPresenter(MainMenuScreen mainMenuScreen,
@@ -67,9 +76,6 @@ namespace Galaxy.Lobby.Presenters
             LocalizationService.Changed -= OnLanguageChanged;
         }
 
-        private void OnLanguageChanged(Language language)
-            => RefreshLevelInfo();
-
         public void Activate()
         {
             _interstitialAds?.TryShowAfterWin();
@@ -80,20 +86,6 @@ namespace Galaxy.Lobby.Presenters
         public void Deactivate()
         {
             _mainMenuScreen.Hide();
-        }
-
-        private void OnLevelChanged(int level)
-            => RefreshLevelInfo();
-
-        private void RefreshLevelInfo()
-        {
-            int level = _progressService.CurrentLevel;
-            LevelProfile profile = LevelBandResolver.Resolve(level);
-
-            string levelLabel = LocalizationService.Format(LocalizationKeys.Menu.LevelFormat, level);
-            string difficultyLabel = LocalizationService.Get(DifficultyKey(profile.Band));
-
-            _mainMenuScreen.SetLevelInfo(levelLabel, difficultyLabel, profile.Band);
         }
 
         private static string DifficultyKey(LevelBand band)
@@ -107,6 +99,23 @@ namespace Galaxy.Lobby.Presenters
                 default:
                     return LocalizationKeys.Difficulty.Normal;
             }
+        }
+
+        private void OnLanguageChanged(Language language)
+            => RefreshLevelInfo();
+
+        private void OnLevelChanged(int level)
+            => RefreshLevelInfo();
+
+        private void RefreshLevelInfo()
+        {
+            int level = _progressService.CurrentLevel;
+            LevelProfile profile = LevelBandResolver.Resolve(level);
+
+            string levelLabel = LocalizationService.Format(LocalizationKeys.Menu.LevelFormat, level);
+            string difficultyLabel = LocalizationService.Get(DifficultyKey(profile.Band));
+
+            _mainMenuScreen.SetLevelInfo(levelLabel, difficultyLabel, profile.Band);
         }
 
         private void ChangeToGame()

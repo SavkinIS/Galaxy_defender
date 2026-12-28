@@ -8,16 +8,24 @@ namespace Core.Boosts
     public class BoosterView : MonoBehaviour
     {
         [SerializeField] private BoosterType _boosterType;
+
         [SerializeField] private Button _button;
+
         [SerializeField] private GameObject _countRoot;
+
         [SerializeField] private TMPro.TextMeshProUGUI _countText;
+
         //[SerializeField] private TMPro.TextMeshProUGUI _nameText;
         [SerializeField] private GameObject _priceRoot;
+
         [SerializeField] private TMPro.TextMeshProUGUI _priceText;
+
         [SerializeField] private GameObject _activeRoot;
+
         [SerializeField, Min(0.05f)] private float _refreshInterval = 0.25f;
 
         private IBoosterPanel _panel;
+
         private float _nextRefreshTime;
 
         public BoosterType Type => _boosterType;
@@ -32,6 +40,15 @@ namespace Core.Boosts
 
             _nextRefreshTime = Time.unscaledTime + _refreshInterval;
             Refresh();
+        }
+
+        private void OnDestroy()
+        {
+            if (_button != null)
+                _button.onClick.RemoveListener(OnClick);
+
+            if (_panel != null)
+                _panel.StateChanged -= OnStateChanged;
         }
 
         public void Init(IBoosterPanel panel)
@@ -51,15 +68,6 @@ namespace Core.Boosts
                 _panel.StateChanged += OnStateChanged;
 
             Refresh();
-        }
-
-        private void OnDestroy()
-        {
-            if (_button != null)
-                _button.onClick.RemoveListener(OnClick);
-
-            if (_panel != null)
-                _panel.StateChanged -= OnStateChanged;
         }
 
         private void OnClick()

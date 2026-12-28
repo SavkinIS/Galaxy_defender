@@ -8,7 +8,7 @@ namespace Core.Ship.States
         {
             _ship = ship;
         }
-        
+
         public void Enter()
         {
             _ship.CompleteMission();

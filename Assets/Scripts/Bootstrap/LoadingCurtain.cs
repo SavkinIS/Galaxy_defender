@@ -5,15 +5,21 @@ using VContainer;
 
 public class LoadingCurtain : MonoBehaviour
 {
+   private const float SmoothStepCubicFactor = 3f;
+
+   private const float SmoothStepQuadraticFactor = 2f;
+
    [SerializeField] private CanvasGroup _canvasGroup;
+
    [SerializeField] private float _fadeDuration = 0.3f;
 
    private Coroutine _fadeRoutine;
-   private float _targetAlpha;
-   private IGlobalRouter _globalRouter;
-   private bool _isStarted;
 
-   public bool IsHidden => _canvasGroup.alpha <= 0f;
+   private float _targetAlpha;
+
+   private IGlobalRouter _globalRouter;
+
+   private bool _isStarted;
 
    private void OnEnable()
    {
@@ -68,7 +74,7 @@ public class LoadingCurtain : MonoBehaviour
          elapsed += Time.unscaledDeltaTime;
          float t = Mathf.Clamp01(elapsed / _fadeDuration);
 
-         float eased = t * t * (3f - 2f * t); 
+         float eased = t * t * (SmoothStepCubicFactor - SmoothStepQuadraticFactor * t); 
 
          _canvasGroup.alpha = Mathf.Lerp(startAlpha, _targetAlpha, eased);
          yield return null;

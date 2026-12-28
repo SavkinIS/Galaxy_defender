@@ -6,7 +6,10 @@ namespace Galaxy.Infrastructure.Platform
 {
     public sealed class GameReadyNotifier : IStartable, IDisposable
     {
+        private const string LogPrefix = "[GameReady]";
+
         private readonly IGlobalRouter _router;
+
         private readonly IPlatformService _platform;
 
         public GameReadyNotifier(IGlobalRouter router, IPlatformService platform)
@@ -22,6 +25,11 @@ namespace Galaxy.Infrastructure.Platform
            
         }
 
+        public void Dispose()
+        {
+            _router.OnSceneLoaded -= OnSceneLoaded;
+        }
+
         private void OnSceneLoaded(bool success)
         {
             if (success == false)
@@ -29,13 +37,8 @@ namespace Galaxy.Infrastructure.Platform
 
             _router.OnSceneLoaded -= OnSceneLoaded;
 
-            Log.Info("[GameReady] signal sent");
+            Log.Info($"{LogPrefix} signal sent");
             _platform.NotifyGameReady();
-        }
-
-        public void Dispose()
-        {
-            _router.OnSceneLoaded -= OnSceneLoaded;
         }
     }
 }

@@ -10,24 +10,22 @@ namespace Core.UI
     public sealed class ConfirmPopup : MonoBehaviour
     {
         [SerializeField] private GameObject _popupRoot;
+
         [SerializeField] private TMP_Text _messageText;
+
         [SerializeField] private Button _confirmButton;
+
         [SerializeField] private Button _declineButton;
 
         private IInputLockService _inputLock;
+
         private GamePauseService _pauseService;
+
         private Action _onConfirm;
+
         private Action _onDecline;
+
         private bool _isVisible;
-
-        public bool IsVisible => _isVisible;
-
-        [Inject]
-        public void Construct(IInputLockService inputLock, GamePauseService pauseService)
-        {
-            _inputLock = inputLock;
-            _pauseService = pauseService;
-        }
 
         private void Awake()
         {
@@ -50,6 +48,13 @@ namespace Core.UI
 
             if (_isVisible)
                 _pauseService?.Resume(this);
+        }
+
+        [Inject]
+        public void Construct(IInputLockService inputLock, GamePauseService pauseService)
+        {
+            _inputLock = inputLock;
+            _pauseService = pauseService;
         }
 
         public void Show(Action onConfirm, Action onDecline = null)

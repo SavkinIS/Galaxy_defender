@@ -11,20 +11,26 @@ namespace Core.Waiting
     public class WaitingZonesController : IWaitingZonesController
     {
         private WaitingZone[] _zones;
+
         private IGameSessionHandler _gameSession;
+
         private Dictionary<Transform, WaitingZone> _reservations =
             new Dictionary<Transform, WaitingZone>();
+
         private Dictionary<WaitingZoneView, WaitingZone> _viewToZone =
             new Dictionary<WaitingZoneView, WaitingZone>();
+
         private int _totalSlots;
+
         private AdUnlockZoneOffer _unlockZoneOffer;
+
         private AdOverflowOffer _overflowOffer;
+
         private IAdsService _ads;
+
         private IInputLockService _inputLock;
 
         public int Capacity => _totalSlots;
-
-        public int OccupiedCount => OccupiedShips.Count;
 
         public bool AreAllStarterZonesOccupied
         {
@@ -131,15 +137,6 @@ namespace Core.Waiting
                 _unlockZoneOffer.Show(() => UnlockZone(zone));
         }
 
-        private void UnlockZone(WaitingZone zone)
-        {
-            if (!zone.IsLocked)
-                return;
-
-            zone.SetLocked(false);
-            zone.View.SetLocked(false);
-        }
-
         public void TryReserve(Transform ship, Action<Transform> onReserved, Action onFailed = null)
         {
             if (ship == null)
@@ -197,6 +194,30 @@ namespace Core.Waiting
             _gameSession.HandleWaitingZoneOverflow();
         }
 
+        public void PlaceShip(Transform ship)
+        {
+            if (_reservations.TryGetValue(ship, out var zone))
+                zone.PlaceShip(ship);
+        }
+
+        public void ReleaseShip(Transform ship)
+        {
+            if (!_reservations.TryGetValue(ship, out var zone))
+                return;
+
+            zone.ReleaseShip(ship);
+            _reservations.Remove(ship);
+        }
+
+        private void UnlockZone(WaitingZone zone)
+        {
+            if (!zone.IsLocked)
+                return;
+
+            zone.SetLocked(false);
+            zone.View.SetLocked(false);
+        }
+
         private bool TryReserveInFreeZone(Transform ship, out Transform target)
         {
             target = null;
@@ -216,21 +237,6 @@ namespace Core.Waiting
             }
 
             return false;
-        }
-
-        public void PlaceShip(Transform ship)
-        {
-            if (_reservations.TryGetValue(ship, out var zone))
-                zone.PlaceShip(ship);
-        }
-
-        public void ReleaseShip(Transform ship)
-        {
-            if (!_reservations.TryGetValue(ship, out var zone))
-                return;
-
-            zone.ReleaseShip(ship);
-            _reservations.Remove(ship);
         }
     }
 }

@@ -5,6 +5,14 @@ namespace Core.Store
 {
     public sealed class EditorStorePlatform : IStorePlatform
     {
+        private const string LogPrefix = "[Store] ";
+
+        private const string SimulatedPurchaseRejectedMessage = "Simulated purchase rejected: real-money purchases are disabled";
+
+        private const string EmptyOfferMessage = "Simulated purchase rejected: offer is empty";
+
+        private const string SimulatedPurchasePrefix = "Simulated purchase: ";
+
         public bool IsReady => true;
 
         public bool TryGetPrice(StoreOfferSO offer, out string price)
@@ -23,19 +31,19 @@ namespace Core.Store
         {
             if (!StoreFeatureFlags.RealMoneyPurchasesEnabled)
             {
-                Log.Info("[Store] Simulated purchase rejected: real-money purchases are disabled");
+                Log.Info(LogPrefix + SimulatedPurchaseRejectedMessage);
                 onComplete?.Invoke(false);
                 return;
             }
 
             if (offer == null || !offer.HasReward)
             {
-                Log.Error("[Store] Simulated purchase rejected: offer is empty");
+                Log.Error(LogPrefix + EmptyOfferMessage);
                 onComplete?.Invoke(false);
                 return;
             }
 
-            Log.Info($"[Store] Simulated purchase: {offer.ProductId}");
+            Log.Info($"{LogPrefix}{SimulatedPurchasePrefix}{offer.ProductId}");
             onComplete?.Invoke(true);
         }
     }

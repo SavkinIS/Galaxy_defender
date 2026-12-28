@@ -6,13 +6,14 @@ namespace Galaxy.Lobby.States
     public class ShopState :  ILobbyState
     {
         private readonly ShopPresenter _presenter;
-        public LobbyStateId Id => LobbyStateId.Shop;
 
         public ShopState(ShopPresenter presenter)
         {
             _presenter = presenter;
         }
-        
+
+        public LobbyStateId Id => LobbyStateId.Shop;
+
         public void Enter()
         {
             _presenter.Activate();

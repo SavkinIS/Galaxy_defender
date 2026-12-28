@@ -19,36 +19,64 @@ namespace Galaxy.Game
 
     public class GameEntryPoint : IStartable, IDisposable
     {
+        private const string LogPrefix = "[Level]";
+
         private readonly GamePauseService _pauseService;
+
         private readonly IShipsController _shipsController;
+
         private readonly IWaitingZonesController _waitingZonesController;
+
         private readonly IGameSessionHandler _sessionHandler;
+
         private readonly PlayerInput _playerInput;
+
         private readonly GameOverPopup _gameOverPopup;
 
         private readonly WinPopup _winPopup;
+
         private readonly GameSessionSettingsSO _sessionSettings;
+
         private readonly ShipsPuzzle _puzzle;
+
         private readonly BattleShipMover _battleShipMover;
+
         private readonly EnemyCellConnector _enemyCellConnector;
+
         private readonly BoosterHolder _boosterHolder;
+
         private readonly EnemyMap _enemyMap;
+
         private readonly IBoosterInventoryService _boosterInventory;
+
         private readonly IBoosterPurchaseService _boosterPurchase;
+
         private readonly BoosterCatalogSO _boosterCatalog;
+
         private readonly BoosterBuyPopup _boosterBuyPopup;
+
         private readonly IGameLaunchContext _launchContext;
+
         private readonly ILevelProgressService _progressService;
+
         private readonly ILeaderboardService _leaderboard;
+
         private readonly IEnemySelector _enemySelector;
+
         private readonly LevelCatalogSO _levelCatalog;
+
         private readonly GenerationSettingsCatalogSO _generationSettingsCatalog;
+
         private readonly IAdsService _ads;
+
         private readonly IInputLockService _inputLock;
+
         private readonly ITutorialProgress _tutorialProgress;
+
         private readonly ITutorialService _tutorial;
 
         private BoosterUsageController _boostersController;
+
         private int _currentLevel = 1;
 
         public GameEntryPoint(IShipsController shipsController,
@@ -121,6 +149,15 @@ namespace Galaxy.Game
             Log.Info("GameEntryPoint Started");
         }
 
+        public void Dispose()
+        {
+            _tutorial?.Cancel();
+            _ads?.CancelPending();
+            _inputLock?.UnlockAll();
+            UnSubscribe();
+            Log.Info("GameEntryPoint Dispose");
+        }
+
         private void StartBoosterTutorial()
         {
             if (_tutorial == null || _boosterCatalog == null || _currentLevel <= 1)
@@ -166,7 +203,7 @@ namespace Galaxy.Game
 
             _tutorial.TryStartBlock(TutorialBlock.Core);
         }
-        
+
         private void ApplyLevel()
         {
             var hasLaunchLevel = _launchContext != null && _launchContext.HasLevel;
@@ -183,9 +220,9 @@ namespace Galaxy.Game
                 : profile.Difficulty;
 
             if (_launchContext != null && _launchContext.HasMapOverride)
-                Log.Info($"[Level] {profile} | cheat: map={_launchContext.MapOverride} difficulty={difficulty}");
+                Log.Info($"{LogPrefix} {profile} | cheat: map={_launchContext.MapOverride} difficulty={difficulty}");
             else
-                Log.Info($"[Level] {profile}");
+                Log.Info($"{LogPrefix} {profile}");
 
             ApplyEnemy(profile, seed);
             ApplyDifficulty(difficulty);
@@ -195,7 +232,7 @@ namespace Galaxy.Game
         {
             if (_levelCatalog == null || _levelCatalog.Count == 0)
             {
-                Log.Warn("[Level] Enemy catalog is empty, the layout from the scene is used");
+                Log.Warn(LogPrefix + " Enemy catalog is empty, the layout from the scene is used");
                 return;
             }
 
@@ -220,7 +257,7 @@ namespace Galaxy.Game
 
             if (levelData == null)
             {
-                Log.Error($"[Level] No level data at index {index}");
+                Log.Error($"{LogPrefix} No level data at index {index}");
                 return;
             }
 
@@ -233,8 +270,8 @@ namespace Galaxy.Game
                 _progressService.SetLastEnemyTypeIndex(profile.Level, index);
 
             Log.Info(hasMapOverride
-                ? $"[Level] enemy {index} '{levelData.name}' (cheat override)"
-                : $"[Level] enemy {index} '{levelData.name}'");
+                ? $"{LogPrefix} enemy {index} '{levelData.name}' (cheat override)"
+                : $"{LogPrefix} enemy {index} '{levelData.name}'");
         }
 
         private void ApplyDifficulty(PuzzleDifficulty difficulty)
@@ -244,12 +281,12 @@ namespace Galaxy.Game
             {
                 if (ReferenceEquals(_puzzle.CurrentGenerationSettings, preset))
                 {
-                    Log.Info($"[Level] difficulty {difficulty} already applied from '{preset.name}'");
+                    Log.Info($"{LogPrefix} difficulty {difficulty} already applied from '{preset.name}'");
                     return;
                 }
 
                 _puzzle.ApplyGenerationSettings(preset);
-                Log.Info($"[Level] difficulty {difficulty} from catalog preset '{preset.name}'");
+                Log.Info($"{LogPrefix} difficulty {difficulty} from catalog preset '{preset.name}'");
                 return;
             }
 
@@ -257,7 +294,7 @@ namespace Galaxy.Game
 
             if (current != null && current.Difficulty == difficulty)
             {
-                Log.Info($"[Level] difficulty {difficulty} from the scene settings");
+                Log.Info($"{LogPrefix} difficulty {difficulty} from the scene settings");
                 return;
             }
 
@@ -267,7 +304,7 @@ namespace Galaxy.Game
 
             _puzzle.ApplyGenerationSettings(baseline.CreateRuntimeCopy(difficulty));
 
-            Log.Info($"[Level] difficulty {difficulty} from a runtime copy");
+            Log.Info($"{LogPrefix} difficulty {difficulty} from a runtime copy");
         }
 
         private void InitBoosters()
@@ -327,9 +364,9 @@ namespace Galaxy.Game
             var isFirstCompletion = _progressService.CompleteLevel(_currentLevel);
 
             if (isFirstCompletion)
-                Log.Info($"[Level] completed {_currentLevel}, next is {_progressService.CurrentLevel}");
+                Log.Info($"{LogPrefix} completed {_currentLevel}, next is {_progressService.CurrentLevel}");
             else
-                Log.Info($"[Level] {_currentLevel} already completed, no reward");
+                Log.Info($"{LogPrefix} {_currentLevel} already completed, no reward");
 
             _leaderboard?.SubmitCompletedLevels(Math.Max(0, _progressService.CurrentLevel - 1));
 
@@ -340,15 +377,6 @@ namespace Galaxy.Game
                 : 0;
 
             _winPopup?.Show(reward);
-        }
-
-        public void Dispose()
-        {
-            _tutorial?.Cancel();
-            _ads?.CancelPending();
-            _inputLock?.UnlockAll();
-            UnSubscribe();
-            Log.Info("GameEntryPoint Dispose");
         }
     }
 }

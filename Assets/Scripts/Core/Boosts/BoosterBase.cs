@@ -6,6 +6,7 @@ namespace Core.Boosts
     public abstract class BoosterBase : IBooster
     {
         protected readonly BoosterConfigSO Config;
+
         protected readonly BoosterContext Context;
 
         protected BoosterBase(BoosterConfigSO config, BoosterContext context)

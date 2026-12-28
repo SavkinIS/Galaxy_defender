@@ -2,13 +2,25 @@ namespace Galaxy.Infrastructure.Localization
 {
     public static class LanguageExtensions
     {
+        private const string RussianCode = "ru";
+
+        private const string EnglishCode = "en";
+
+        private const string TurkishCode = "tr";
+
+        private const string RussianDisplayName = "Русский";
+
+        private const string EnglishDisplayName = "English";
+
+        private const string TurkishDisplayName = "Türkçe";
+
         public static string ToCode(this Language language)
         {
             switch (language)
             {
-                case Language.Ru: return "ru";
-                case Language.Tr: return "tr";
-                default: return "en";
+                case Language.Ru: return RussianCode;
+                case Language.Tr: return TurkishCode;
+                default: return EnglishCode;
             }
         }
 
@@ -16,9 +28,9 @@ namespace Galaxy.Infrastructure.Localization
         {
             switch (language)
             {
-                case Language.Ru: return "Русский";
-                case Language.Tr: return "Türkçe";
-                default: return "English";
+                case Language.Ru: return RussianDisplayName;
+                case Language.Tr: return TurkishDisplayName;
+                default: return EnglishDisplayName;
             }
         }
 
@@ -26,13 +38,13 @@ namespace Galaxy.Infrastructure.Localization
         {
             switch (code)
             {
-                case "ru":
+                case RussianCode:
                     language = Language.Ru;
                     return true;
-                case "en":
+                case EnglishCode:
                     language = Language.En;
                     return true;
-                case "tr":
+                case TurkishCode:
                     language = Language.Tr;
                     return true;
                 default:
@@ -48,10 +60,10 @@ namespace Galaxy.Infrastructure.Localization
 
             string normalized = platformCode.Trim().ToLowerInvariant();
 
-            if (normalized.StartsWith("ru"))
+            if (normalized.StartsWith(RussianCode))
                 return Language.Ru;
 
-            if (normalized.StartsWith("tr"))
+            if (normalized.StartsWith(TurkishCode))
                 return Language.Tr;
 
             return Language.En;

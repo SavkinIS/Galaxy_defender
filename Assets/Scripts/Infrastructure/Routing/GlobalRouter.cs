@@ -7,11 +7,16 @@ namespace Galaxy.Infrastructure.Routing
 {
     public class GlobalRouter : MonoBehaviour, IGlobalRouter
     {
+        private const float LoadingDelaySeconds = 1f;
+
         private bool _loadingInProcess;
+
         private bool _isSuccess;
 
         public event Action OnSceneStartLoading;
+
         public event Action<bool> OnSceneLoaded;
+
         public event Action<float> OnSceneProgressChanged;
 
         public void ChangeScene(SceneId sceneToLoad)
@@ -22,13 +27,24 @@ namespace Galaxy.Infrastructure.Routing
             StartCoroutine(ChangeSceneRoutine(sceneToLoad));
         }
 
+        private static IEnumerator WaitUnscaled(float seconds)
+        {
+            float elapsed = 0f;
+
+            while (elapsed < seconds)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+        }
+
         private IEnumerator ChangeSceneRoutine(SceneId sceneToLoad)
         {
             _loadingInProcess = true;
             _isSuccess = false;
 
             OnSceneStartLoading?.Invoke();
-            yield return WaitUnscaled(1f);
+            yield return WaitUnscaled(LoadingDelaySeconds);
 
             AsyncOperation operation = null;
 
@@ -57,23 +73,12 @@ namespace Galaxy.Infrastructure.Routing
                 }
 
                 _isSuccess = true;
-                yield return WaitUnscaled(1f);
+                yield return WaitUnscaled(LoadingDelaySeconds);
             }
 
             _loadingInProcess = false;
             OnSceneLoaded?.Invoke(_isSuccess);
             _isSuccess = false;
-        }
-
-        private static IEnumerator WaitUnscaled(float seconds)
-        {
-            float elapsed = 0f;
-
-            while (elapsed < seconds)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                yield return null;
-            }
         }
     }
 }

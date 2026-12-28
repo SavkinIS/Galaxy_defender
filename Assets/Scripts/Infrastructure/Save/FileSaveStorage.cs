@@ -7,12 +7,14 @@ public class FileSaveStorage : ISaveStorage
     private const string FileName = "save.json";
 
     private readonly string _path;
-    
+
     public FileSaveStorage()
     {
         _path = System.IO.Path.Combine(Application.persistentDataPath, FileName);
     }
-    
+
+    private string LogPrefix => $"[{GetType().Name}]";
+
     public bool Exists() =>
         File.Exists(_path);
 
@@ -30,7 +32,7 @@ public class FileSaveStorage : ISaveStorage
         }
         catch (Exception e)
         {
-            Log.Error($"[{this.GetType().Name}] Read failed: {_path} \n{e}");
+            Log.Error($"{LogPrefix} Read failed: {_path} \n{e}");
             return false;
         }
     }
@@ -54,7 +56,7 @@ public class FileSaveStorage : ISaveStorage
         }
         catch (Exception e)
         {
-            Log.Error($"[{this.GetType().Name}] Write failed: {_path} \n{e}");
+            Log.Error($"{LogPrefix} Write failed: {_path} \n{e}");
             return false;
         }
     }
@@ -71,7 +73,7 @@ public class FileSaveStorage : ISaveStorage
         }
         catch (Exception e)
         {
-            Log.Error($"[{this.GetType().Name}] Delete failed: {_path} \n{e}]");
+            Log.Error($"{LogPrefix} Delete failed: {_path} \n{e}]");
             return false;
         }
     }

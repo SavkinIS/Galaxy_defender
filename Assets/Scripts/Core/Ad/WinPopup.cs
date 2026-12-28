@@ -12,25 +12,64 @@ namespace Core.Ad
 {
     public class WinPopup : MonoBehaviour
     {
+        private const int DoubleRewardMultiplier = 2;
+
         [SerializeField] private GameObject _popupRoot;
+
         [SerializeField] private TMP_Text _rewardText;
+
         [SerializeField] private Button _finishButton;
+
         [SerializeField] private Button _doubleButton;
+
         [SerializeField] private float _doubleCloseDelay = 2f;
 
         private ISoftCurrencyService _currency;
+
         private IAdsService _ads;
+
         private IInputLockService _inputLock;
+
         private int _reward;
+
         private bool _hasReward;
+
         private bool _isDoubled;
+
         private bool _isShowing;
+
         private Action _returnToLobbyCallback;
+
         private Coroutine _closeRoutine;
 
         public event Action Finished;
 
         public bool IsShowing => _isShowing;
+
+        private void Awake()
+        {
+            if (_finishButton != null)
+                _finishButton.onClick.AddListener(Finish);
+
+            if (_doubleButton != null)
+                _doubleButton.onClick.AddListener(DoubleReward);
+
+            if (_popupRoot != null && _popupRoot != gameObject)
+                _popupRoot.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            StopCloseRoutine();
+
+            if (_finishButton != null)
+                _finishButton.onClick.RemoveListener(Finish);
+
+            if (_doubleButton != null)
+                _doubleButton.onClick.RemoveListener(DoubleReward);
+
+            _inputLock?.Unlock(this);
+        }
 
         [Inject]
         public void Construct(ISoftCurrencyService currency, IAdsService ads, IInputLockService inputLock)
@@ -63,31 +102,6 @@ namespace Core.Ad
         {
             _returnToLobbyCallback = callback;
         }        
-        
-        private void Awake()
-        {
-            if (_finishButton != null)
-                _finishButton.onClick.AddListener(Finish);
-
-            if (_doubleButton != null)
-                _doubleButton.onClick.AddListener(DoubleReward);
-
-            if (_popupRoot != null && _popupRoot != gameObject)
-                _popupRoot.SetActive(false);
-        }
-
-        private void OnDestroy()
-        {
-            StopCloseRoutine();
-
-            if (_finishButton != null)
-                _finishButton.onClick.RemoveListener(Finish);
-
-            if (_doubleButton != null)
-                _doubleButton.onClick.RemoveListener(DoubleReward);
-
-            _inputLock?.Unlock(this);
-        }
 
         private void DoubleReward()
         {
@@ -97,7 +111,6 @@ namespace Core.Ad
             _ads.ShowRewarded(OnDoubleRewardAccepted);
         }
 
-        
         private void OnDoubleRewardAccepted()
         {
             if (!_isShowing || _isDoubled)
@@ -169,7 +182,7 @@ namespace Core.Ad
 
             _rewardText.gameObject.SetActive(true);
 
-            int shownReward = _isDoubled ? _reward * 2 : _reward;
+            int shownReward = _isDoubled ? _reward * DoubleRewardMultiplier : _reward;
             _rewardText.text = LocalizationService.Format(LocalizationKeys.Popup.WinReward, shownReward);
         }
 

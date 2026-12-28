@@ -33,6 +33,19 @@ namespace Core.Boosts
             return true;
         }
 
+        private static bool AnyVolleyRunning(List<Core.Ship.Ship> targets)
+        {
+            for (var index = 0; index < targets.Count; index++)
+            {
+                var ship = targets[index];
+
+                if (ship != null && !ship.IsVolleyFinished)
+                    return true;
+            }
+
+            return false;
+        }
+
         private IEnumerator RunVolley()
         {
             var ships = Context.Ships;
@@ -63,19 +76,6 @@ namespace Core.Boosts
             Context.PauseService?.Resume(this);
             ships.SuspendBattleCompletion(false);
             ships.CheckBattleCompletion();
-        }
-
-        private static bool AnyVolleyRunning(List<Core.Ship.Ship> targets)
-        {
-            for (var index = 0; index < targets.Count; index++)
-            {
-                var ship = targets[index];
-
-                if (ship != null && !ship.IsVolleyFinished)
-                    return true;
-            }
-
-            return false;
         }
 
         private List<Core.Ship.Ship> CollectTargets(IShipsController ships)

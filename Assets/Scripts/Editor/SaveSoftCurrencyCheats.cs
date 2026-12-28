@@ -9,14 +9,22 @@ using UnityEngine;
 /// </summary>
 public static class SaveSoftCurrencyCheats
 {
+    private const int SmallAddAmount = 1000;
+
+    private const int LargeAddAmount = 10000;
+
+    private const string ResetActionName = "reset";
+
+    private const string LogPrefix = "[SaveCheat]";
+
     [MenuItem("Tools/Save/Soft Currency/+1000", false, 200)]
-    private static void Add1000() => Add(1000);
+    private static void Add1000() => Add(SmallAddAmount);
 
     [MenuItem("Tools/Save/Soft Currency/+10000", false, 201)]
-    private static void Add10000() => Add(10000);
+    private static void Add10000() => Add(LargeAddAmount);
 
     [MenuItem("Tools/Save/Soft Currency/Reset to 0", false, 202)]
-    private static void ResetBalance() => Apply(0, "reset");
+    private static void ResetBalance() => Apply(0, ResetActionName);
 
     private static void Add(int amount)
     {
@@ -42,7 +50,7 @@ public static class SaveSoftCurrencyCheats
 
         if (!storage.TryWrite(JsonConvert.SerializeObject(data)))
         {
-            Debug.LogError("[SaveCheat] Failed to write save file");
+            Debug.LogError(LogPrefix + " Failed to write save file");
             return;
         }
 
@@ -50,7 +58,7 @@ public static class SaveSoftCurrencyCheats
             ? " — Play уже запущен, при выходе файл будет перезаписан из памяти"
             : string.Empty;
 
-        Debug.Log($"[SaveCheat] Soft {action}: {before} -> {clamped}{note}");
+        Debug.Log($"{LogPrefix} Soft {action}: {before} -> {clamped}{note}");
     }
 
     private static bool TryLoad(out SaveData data, out ISaveStorage storage)
@@ -60,7 +68,7 @@ public static class SaveSoftCurrencyCheats
 
         if (!storage.TryRead(out string content) || string.IsNullOrEmpty(content))
         {
-            Debug.LogWarning("[SaveCheat] Save file not found. Запусти игру один раз, чтобы он создался.");
+            Debug.LogWarning(LogPrefix + " Save file not found. Запусти игру один раз, чтобы он создался.");
             return false;
         }
 
@@ -70,13 +78,13 @@ public static class SaveSoftCurrencyCheats
         }
         catch (Exception e)
         {
-            Debug.LogError($"[SaveCheat] Save file is broken: {e}");
+            Debug.LogError($"{LogPrefix} Save file is broken: {e}");
             return false;
         }
 
         if (data == null)
         {
-            Debug.LogWarning("[SaveCheat] Save file is empty");
+            Debug.LogWarning(LogPrefix + " Save file is empty");
             return false;
         }
 

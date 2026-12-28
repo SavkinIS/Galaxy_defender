@@ -7,18 +7,18 @@ namespace Core.Boosts
     public class BoosterBuyPopup : MonoBehaviour
     {
         [SerializeField] private GameObject _root;
+
         [SerializeField] private TMPro.TextMeshProUGUI _priceText;
+
         [SerializeField] private Button _buyButton;
+
         [SerializeField] private Button _cancelButton;
 
         private Action _onBuy;
-        private Action _onCancel;
-        private IInputLockService _inputLock;
 
-        public void SetInputLock(IInputLockService inputLock)
-        {
-            _inputLock = inputLock;
-        }
+        private Action _onCancel;
+
+        private IInputLockService _inputLock;
 
         private void Awake()
         {
@@ -40,6 +40,11 @@ namespace Core.Boosts
                 _cancelButton.onClick.RemoveListener(OnCancelClicked);
 
             _inputLock?.Unlock(this);
+        }
+
+        public void SetInputLock(IInputLockService inputLock)
+        {
+            _inputLock = inputLock;
         }
 
         public void Show(int price, bool canBuy, Action onBuy, Action onCancel = null)

@@ -17,13 +17,17 @@ namespace Galaxy.Infrastructure.Tutorial
         }
 
         public TutorialBlock Block { get; }
+
         public int Index { get; }
+
         public TutorialStepKind Kind { get; }
+
         public string TextKey { get; }
 
         public string Fallback { get; }
 
         public TutorialTargetId Target { get; }
+
         public TutorialAction WaitFor { get; }
 
         public bool PausesGame { get; }

@@ -5,6 +5,8 @@ namespace Core.Store
 {
     public interface IStorePurchaseService
     {
+        event Action<StoreOfferSO> Purchased;
+
         bool IsReady { get; }
 
         bool RealMoneyPurchasesEnabled { get; }
@@ -12,8 +14,6 @@ namespace Core.Store
         bool HasNoAds { get; }
 
         IReadOnlyList<StoreOfferSO> Offers { get; }
-
-        event Action<StoreOfferSO> Purchased;
 
         bool TryGetOffer(string productId, out StoreOfferSO offer);
 

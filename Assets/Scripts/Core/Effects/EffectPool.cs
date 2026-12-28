@@ -5,18 +5,32 @@ namespace Core.Effects
 {
     public sealed class EffectPool : MonoBehaviour
     {
+        private readonly Stack<PooledEffect> _idle = new();
+
+        private readonly List<PooledEffect> _created = new();
+
         [SerializeField] private PooledEffect _prefab;
+
         [SerializeField] private int _prewarm = 8;
 
-        private readonly Stack<PooledEffect> _idle = new();
-        private readonly List<PooledEffect> _created = new();
         private bool _initialized;
-
-        public bool HasPrefab => _prefab != null;
 
         private void Awake()
         {
             Initialize();
+        }
+
+        private void OnDestroy()
+        {
+            for (var index = 0; index < _created.Count; index++)
+            {
+                if (_created[index] != null)
+                    Destroy(_created[index].gameObject);
+            }
+
+            _created.Clear();
+            _idle.Clear();
+            _initialized = false;
         }
 
         public void Initialize()
@@ -96,19 +110,6 @@ namespace Core.Effects
             _created.Add(instance);
 
             return instance;
-        }
-
-        private void OnDestroy()
-        {
-            for (var index = 0; index < _created.Count; index++)
-            {
-                if (_created[index] != null)
-                    Destroy(_created[index].gameObject);
-            }
-
-            _created.Clear();
-            _idle.Clear();
-            _initialized = false;
         }
     }
 }

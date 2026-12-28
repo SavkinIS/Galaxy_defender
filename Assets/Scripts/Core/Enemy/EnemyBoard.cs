@@ -5,14 +5,14 @@ public class EnemyBoard
 {
     public const int Empty = LevelDataSO.CellData.Empty;
 
+    private const int MinBoardDimension = 1;
+
+    private const int StateKeyCapacityPadding = 16;
+
     private readonly int[,,] _cells;
+
     private readonly List<((int x, int y) start, (int x, int y) direction)> _firingLines =
         new List<((int x, int y) start, (int x, int y) direction)>();
-
-    public int Width { get; }
-    public int Height { get; }
-    public int Layers { get; }
-    public int RemainingTotal { get; private set; }
 
     private EnemyBoard(int width, int height, int layers)
     {
@@ -31,11 +31,19 @@ public class EnemyBoard
         }
     }
 
+    public int Width { get; }
+
+    public int Height { get; }
+
+    public int Layers { get; }
+
+    public int RemainingTotal { get; private set; }
+
     public static EnemyBoard FromLevel(LevelDataSO level,
         IReadOnlyList<PathPoint> battlePoints = null, EnemyCellConnector connector = null)
     {
-        int width = Mathf.Max(1, level.Width);
-        int height = Mathf.Max(1, level.Height);
+        int width = Mathf.Max(MinBoardDimension, level.Width);
+        int height = Mathf.Max(MinBoardDimension, level.Height);
         var board = new EnemyBoard(width, height, 1);
 
         if (battlePoints != null && connector != null)
@@ -104,7 +112,7 @@ public class EnemyBoard
 
     public string GetStateKey()
     {
-        var key = new System.Text.StringBuilder(Width * Height * Layers + 16);
+        var key = new System.Text.StringBuilder(Width * Height * Layers + StateKeyCapacityPadding);
         key.Append(RemainingTotal).Append('|');
 
         for (int z = 0; z < Layers; z++)
@@ -133,43 +141,6 @@ public class EnemyBoard
                 count++;
         }
         return count;
-    }
-
-    private HashSet<(int x, int y)> GetExposedCells()
-    {
-        var cells = new HashSet<(int x, int y)>();
-        for (int index = 0; index < _firingLines.Count; index++)
-        {
-            if (TryGetLineTarget(_firingLines[index], out var target))
-                cells.Add(target);
-        }
-        return cells;
-    }
-
-    private bool TryGetLineTarget(
-        ((int x, int y) start, (int x, int y) direction) line, out (int x, int y) target)
-    {
-        target = (-1, -1);
-        var start = line.start;
-        var direction = line.direction;
-        bool entersFromBoundary =
-            (direction == (1, 0) && start.x == 0) ||
-            (direction == (-1, 0) && start.x == Width - 1) ||
-            (direction == (0, 1) && start.y == 0) ||
-            (direction == (0, -1) && start.y == Height - 1);
-        if (!entersFromBoundary || !IsInside(start.x, start.y, 0))
-            return false;
-
-        for (int x = start.x, y = start.y; IsInside(x, y, 0);
-             x += direction.x, y += direction.y)
-        {
-            if (_cells[x, y, 0] == Empty)
-                continue;
-
-            target = (x, y);
-            return true;
-        }
-        return false;
     }
 
     public int RemainingCount(int colorIndex)
@@ -225,6 +196,43 @@ public class EnemyBoard
         while (fired && removed < count);
 
         return removed;
+    }
+
+    private HashSet<(int x, int y)> GetExposedCells()
+    {
+        var cells = new HashSet<(int x, int y)>();
+        for (int index = 0; index < _firingLines.Count; index++)
+        {
+            if (TryGetLineTarget(_firingLines[index], out var target))
+                cells.Add(target);
+        }
+        return cells;
+    }
+
+    private bool TryGetLineTarget(
+        ((int x, int y) start, (int x, int y) direction) line, out (int x, int y) target)
+    {
+        target = (-1, -1);
+        var start = line.start;
+        var direction = line.direction;
+        bool entersFromBoundary =
+            (direction == (1, 0) && start.x == 0) ||
+            (direction == (-1, 0) && start.x == Width - 1) ||
+            (direction == (0, 1) && start.y == 0) ||
+            (direction == (0, -1) && start.y == Height - 1);
+        if (!entersFromBoundary || !IsInside(start.x, start.y, 0))
+            return false;
+
+        for (int x = start.x, y = start.y; IsInside(x, y, 0);
+             x += direction.x, y += direction.y)
+        {
+            if (_cells[x, y, 0] == Empty)
+                continue;
+
+            target = (x, y);
+            return true;
+        }
+        return false;
     }
 
     private bool IsInside(int x, int y, int z)

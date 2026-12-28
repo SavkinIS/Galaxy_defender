@@ -5,34 +5,72 @@ using UnityEngine;
 
 public class MapParserWindow : EditorWindow
 {
-    private List<ColorMapping> _colorMappings = new List<ColorMapping>();
-    private Texture2D _sourceTexture;
-    private float _colorTolerance = 0.08f;
-    private Texture2D _previewTexture;
-    private Vector2 _scrollPosition;
+    private const string LogPrefix = "[MapParser]";
 
-    [MenuItem("Tools/Map Parser")]
-    public static void ShowWindow()
-    {
-        GetWindow<MapParserWindow>("Map Parser");
-    }
+    private const string MapDataFolder = "Assets/MapData";
+
+    private const string LevelDataAssetSuffix = "_LevelData.asset";
+
+    private const string WindowTitle = "Map Parser";
+
+    private const float DefaultColorTolerance = 0.08f;
+
+    private const float MinColorTolerance = 0.001f;
+
+    private const float MaxColorTolerance = 0.3f;
+
+    private const float BatchButtonHeight = 24f;
+
+    private const float SaveButtonHeight = 35f;
+
+    private const float ResetButtonWidth = 200f;
+
+    private const float PaletteLabelWidth = 80f;
+
+    private const float ColorFieldWidth = 50f;
+
+    private const float ArrowLabelWidth = 20f;
+
+    private const float PreviewSidePadding = 40f;
+
+    private const float MaxPreviewSize = 300f;
+
+    private const float ToolbarSpacing = 6f;
+
+    private const float ResetBelowSpacing = 5f;
+
+    private const float ScrollTopSpacing = 10f;
+
+    private const float PreviewTopSpacing = 15f;
+
+    private const float SaveTopSpacing = 10f;
+
+    private List<ColorMapping> _colorMappings = new List<ColorMapping>();
+
+    private Texture2D _sourceTexture;
+
+    private float _colorTolerance = DefaultColorTolerance;
+
+    private Texture2D _previewTexture;
+
+    private Vector2 _scrollPosition;
 
     private void OnGUI()
     {
         GUILayout.Label("Parser map from sprite", EditorStyles.boldLabel);
 
-        if (GUILayout.Button("Batch parse sprites...", GUILayout.Height(24)))
+        if (GUILayout.Button("Batch parse sprites...", GUILayout.Height(BatchButtonHeight)))
         {
             MapBatchParserWindow.ShowWindow();
         }
 
-        EditorGUILayout.Space(6);
+        EditorGUILayout.Space(ToolbarSpacing);
 
         EditorGUI.BeginChangeCheck();
         _sourceTexture = (Texture2D)EditorGUILayout.ObjectField("Map sprite", _sourceTexture, typeof(Texture2D), false);
 
         EditorGUI.BeginChangeCheck();
-        _colorTolerance = EditorGUILayout.Slider("Color tolerance", _colorTolerance, 0.001f, 0.3f);
+        _colorTolerance = EditorGUILayout.Slider("Color tolerance", _colorTolerance, MinColorTolerance, MaxColorTolerance);
         bool toleranceChanged = EditorGUI.EndChangeCheck();
 
         if ((EditorGUI.EndChangeCheck() || toleranceChanged) && _sourceTexture != null)
@@ -46,24 +84,30 @@ public class MapParserWindow : EditorWindow
             return;
         }
 
-        EditorGUILayout.Space(10);
+        EditorGUILayout.Space(ScrollTopSpacing);
 
         _scrollPosition = EditorGUILayout.BeginScrollView(_scrollPosition);
 
         DrawPaletteControls();
 
-        EditorGUILayout.Space(15);
+        EditorGUILayout.Space(PreviewTopSpacing);
 
         DrawPreviewGrid();
 
         EditorGUILayout.EndScrollView();
 
-        EditorGUILayout.Space(10);
+        EditorGUILayout.Space(SaveTopSpacing);
 
-        if (GUILayout.Button("Save LevelDataSO", GUILayout.Height(35)))
+        if (GUILayout.Button("Save LevelDataSO", GUILayout.Height(SaveButtonHeight)))
         {
             SaveLevelDataAsset();
         }
+    }
+
+    [MenuItem("Tools/Map Parser")]
+    public static void ShowWindow()
+    {
+        GetWindow<MapParserWindow>(WindowTitle);
     }
 
     private void ParsePalette()
@@ -92,12 +136,12 @@ public class MapParserWindow : EditorWindow
     {
         EditorGUILayout.LabelField($"Pallete Groups: {_colorMappings.Count}", EditorStyles.boldLabel);
 
-        if (GUILayout.Button("Reset", GUILayout.Width(200)))
+        if (GUILayout.Button("Reset", GUILayout.Width(ResetButtonWidth)))
         {
             ResetColors();
         }
 
-        EditorGUILayout.Space(5);
+        EditorGUILayout.Space(ResetBelowSpacing);
 
         for (int i = 0; i < _colorMappings.Count; i++)
         {
@@ -105,18 +149,18 @@ public class MapParserWindow : EditorWindow
 
             EditorGUILayout.BeginHorizontal();
 
-            EditorGUILayout.LabelField($"Color_{mapping.PixelCount}", GUILayout.Width(80));
+            EditorGUILayout.LabelField($"Color_{mapping.PixelCount}", GUILayout.Width(PaletteLabelWidth));
 
             EditorGUI.BeginDisabledGroup(true);
             EditorGUILayout.ColorField(GUIContent.none, mapping.OriginalColor, false, false, false,
-                GUILayout.Width(50));
+                GUILayout.Width(ColorFieldWidth));
             EditorGUI.EndDisabledGroup();
 
-            EditorGUILayout.LabelField("➔", GUILayout.Width(20));
+            EditorGUILayout.LabelField("➔", GUILayout.Width(ArrowLabelWidth));
 
             EditorGUI.BeginChangeCheck();
             mapping.TargetColor = EditorGUILayout.ColorField(GUIContent.none, mapping.TargetColor, false, false, false,
-                GUILayout.Width(50));
+                GUILayout.Width(ColorFieldWidth));
             if (EditorGUI.EndChangeCheck())
             {
                 UpdatePreview();
@@ -132,7 +176,7 @@ public class MapParserWindow : EditorWindow
 
         EditorGUILayout.LabelField("Preview:", EditorStyles.boldLabel);
 
-        float previewSize = Mathf.Min(EditorGUIUtility.currentViewWidth - 40, 300f);
+        float previewSize = Mathf.Min(EditorGUIUtility.currentViewWidth - PreviewSidePadding, MaxPreviewSize);
         Rect rect = GUILayoutUtility.GetRect(previewSize, previewSize, GUILayout.ExpandWidth(false));
 
         GUI.DrawTexture(rect, _previewTexture, ScaleMode.ScaleToFit);
@@ -142,11 +186,11 @@ public class MapParserWindow : EditorWindow
     {
         if (_sourceTexture == null)
         {
-            Debug.LogError("[MapParser] Отсутствует исходная текстура!");
+            Debug.LogError(LogPrefix + " Отсутствует исходная текстура!");
             return;
         }
 
-        string folderPath = "Assets/MapData";
+        string folderPath = MapDataFolder;
         if (!Directory.Exists(folderPath))
         {
             Directory.CreateDirectory(folderPath);
@@ -173,7 +217,7 @@ public class MapParserWindow : EditorWindow
         levelData.SetGridData(width, height, gridCells);
         levelData.SetTexture(_sourceTexture);
 
-        string assetPath = $"{folderPath}/{_sourceTexture.name}_LevelData.asset";
+        string assetPath = $"{folderPath}/{_sourceTexture.name}{LevelDataAssetSuffix}";
         assetPath = AssetDatabase.GenerateUniqueAssetPath(assetPath);
 
         AssetDatabase.CreateAsset(levelData, assetPath);

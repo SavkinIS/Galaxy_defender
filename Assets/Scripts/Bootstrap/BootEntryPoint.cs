@@ -7,8 +7,12 @@ namespace Galaxy.Bootstrap
 {
     public class BootEntryPoint : IStartable, IDisposable
     {
+        private const string LogPrefix = "[Boot]";
+
         private readonly IGlobalRouter _globalRouter;
+
         private readonly IPlatformService _platformService;
+
         private readonly ISaveService _saveServce;
 
         public BootEntryPoint(IGlobalRouter globalRouter, IPlatformService platformService, ISaveService saveService)
@@ -17,16 +21,21 @@ namespace Galaxy.Bootstrap
             _platformService = platformService;
             _saveServce = saveService;
         }
-    
+
         public void Start()
         {
             SaveData data = _saveServce.GetSaveData();
-            Log.Info($"[Boot] Save ready. Level {data.Level}, soft {data.SoftValue}");
+            Log.Info($"{LogPrefix} Save ready. Level {data.Level}, soft {data.SoftValue}");
 
             _platformService.Ready += ChangeScene;
             
             if (_platformService.IsReady)
                 ChangeScene();
+        }
+
+        public void Dispose()
+        {
+            _platformService.Ready -= ChangeScene;
         }
 
         private void ChangeScene()
@@ -38,11 +47,6 @@ namespace Galaxy.Bootstrap
             
             _globalRouter.ChangeScene(SceneId.Lobby);
             
-        }
-
-        public void Dispose()
-        {
-            _platformService.Ready -= ChangeScene;
         }
     }
 }

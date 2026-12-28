@@ -6,31 +6,49 @@ using UnityEngine;
 
 public class ShipView : MonoBehaviour
 {
+    private const string BulletsNameSuffix = "_bullets";
+
     [SerializeField] private int _size;
+
     [SerializeField] private BulletsCounterView _currentBullets;
+
     [SerializeField] private ShipDirectionArrow _directionArrow;
+
     [SerializeField] private ShipDisappearEffect _disappearEffect;
+
     [SerializeField] private ShipAnimator _shipAnimator;
+
     [SerializeField] private ShipColorChanger _colorChanger;
+
     [SerializeField] private TurbineFireEffect _turbineEffect;
+
     [SerializeField] private ShipBlockedFeedback _blockedFeedback;
+
     [SerializeField, Min(0.01f)] private float _waitingMoveDuration = 0.5f;
+
     [SerializeField, Min(0.01f)] private float _battleMoveDuration = 0.5f;
 
     private Coroutine _waitingMovement;
+
     private Coroutine _waitingRoutine;
+
     private Coroutine _volleyRoutine;
+
     private Tween _battleMovement;
+
     private bool _disappearing;
+
     private ShipData _shipData;
+
     private RimPlacement _placement;
 
     public int Size => _size;
+
     public Renderer VisualRenderer => _colorChanger.VisualRenderer;
+
     public ShipData Data => _shipData;
+
     public RimPlacement Placement => _placement;
-    public ShipColorChanger ColorChanger => _colorChanger;
-    public TurbineFireEffect TurbineEffect => _turbineEffect;
 
     private void Awake()
     {
@@ -55,12 +73,6 @@ public class ShipView : MonoBehaviour
             _shipAnimator = gameObject.AddComponent<ShipAnimator>();
     }
 
-    private void EnsureDisappearEffect()
-    {
-        if (_disappearEffect == null)
-            _disappearEffect = GetComponentInChildren<ShipDisappearEffect>(true);
-    }
-
     public void SetData(ShipData data)
     {
         _shipData = data;
@@ -68,7 +80,7 @@ public class ShipView : MonoBehaviour
         SetColor(_shipData.Color);
         SetEffectActive(false);
         StopBlockedFeedback();
-        gameObject.name = $"{gameObject.name}_bullets{_shipData.CurrentBullets}";
+        gameObject.name = $"{gameObject.name}{BulletsNameSuffix}{_shipData.CurrentBullets}";
         _currentBullets.SetCount(_shipData.CurrentBullets);
     }
 
@@ -110,11 +122,6 @@ public class ShipView : MonoBehaviour
     public void HideDirectionArrow()
     {
         _directionArrow?.Hide();
-    }
-
-    public void ShowDirectionArrow()
-    {
-        _directionArrow?.Show();
     }
 
     public void PlayShotRecoil()
@@ -204,6 +211,26 @@ public class ShipView : MonoBehaviour
         _waitingMovement = null;
     }
 
+    public void CompleteMission()
+    {
+        StopWaitingRoutine();
+        StopVolleyRoutine();
+        StopBattleMovement();
+        StopWaitingMovement();
+        PlayDisappear();
+    }
+
+    public void Hide()
+    {
+        CompleteMission();
+    }
+
+    private void EnsureDisappearEffect()
+    {
+        if (_disappearEffect == null)
+            _disappearEffect = GetComponentInChildren<ShipDisappearEffect>(true);
+    }
+
     private IEnumerator MoveToWaitingZoneRoutine(Transform target, Action onComplete)
     {
         var startPosition = transform.position;
@@ -224,20 +251,6 @@ public class ShipView : MonoBehaviour
         _waitingMovement = null;
         SetEffectActive(false);
         onComplete?.Invoke();
-    }
-
-    public void CompleteMission()
-    {
-        StopWaitingRoutine();
-        StopVolleyRoutine();
-        StopBattleMovement();
-        StopWaitingMovement();
-        PlayDisappear();
-    }
-
-    public void Hide()
-    {
-        CompleteMission();
     }
 
     private void PlayDisappear()

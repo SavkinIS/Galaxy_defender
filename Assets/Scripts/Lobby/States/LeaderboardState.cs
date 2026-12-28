@@ -7,12 +7,12 @@ namespace Galaxy.Lobby.States
     {
         private readonly LeaderboardPresenter _presenter;
 
-        public LobbyStateId Id => LobbyStateId.Leaderboard;
-
         public LeaderboardState(LeaderboardPresenter presenter)
         {
             _presenter = presenter;
         }
+
+        public LobbyStateId Id => LobbyStateId.Leaderboard;
 
         public void Enter()
         {

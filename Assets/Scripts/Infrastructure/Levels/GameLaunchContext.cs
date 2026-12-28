@@ -6,16 +6,23 @@ namespace Galaxy.Infrastructure.Levels
     public interface IGameLaunchContext
     {
         bool HasLevel { get; }
+
         int Level { get; }
+
         int Seed { get; }
 
         bool HasMapOverride { get; }
+
         int MapOverride { get; }
+
         bool HasDifficultyOverride { get; }
+
         PuzzleDifficulty DifficultyOverride { get; }
 
         void SetLevel(int level);
+
         void SetCheatOverrides(int mapIndex, PuzzleDifficulty difficulty);
+
         void ClearCheatOverrides();
     }
 
@@ -24,12 +31,17 @@ namespace Galaxy.Infrastructure.Levels
         private int _mapOverride = -1;
 
         public bool HasLevel { get; private set; }
+
         public int Level { get; private set; }
+
         public int Seed { get; private set; }
 
         public bool HasMapOverride => _mapOverride >= 0;
+
         public int MapOverride => _mapOverride;
+
         public bool HasDifficultyOverride { get; private set; }
+
         public PuzzleDifficulty DifficultyOverride { get; private set; }
 
         public void SetLevel(int level)

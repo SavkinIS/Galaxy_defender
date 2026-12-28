@@ -4,14 +4,31 @@ using UnityEngine;
 
 public sealed class TransformStepWindow : EditorWindow
 {
-    [SerializeField] private List<Transform> _transforms = new List<Transform>();
-    [SerializeField] private Vector3 _step = Vector3.right;
+    private const int MinTransformCount = 2;
 
-    [MenuItem("Tools/Transform Step")]
-    private static void OpenWindow()
-    {
-        GetWindow<TransformStepWindow>("Transform Step");
-    }
+    private const float SwapButtonWidth = 55f;
+
+    private const float RemoveButtonWidth = 65f;
+
+    private const string WindowTitle = "Transform Step";
+
+    private const string UndoGroupName = "Arrange Transforms with Step";
+
+    private const string AddSelectedButtonLabel = "Добавить выделенные";
+
+    private const string AddSlotButtonLabel = "Добавить слот";
+
+    private const string ArrangeButtonLabel = "Расставить с указанным шагом";
+
+    private const string MoveUpButtonLabel = "Вверх";
+
+    private const string MoveDownButtonLabel = "Вниз";
+
+    private const string RemoveButtonLabel = "Удалить";
+
+    [SerializeField] private List<Transform> _transforms = new List<Transform>();
+
+    [SerializeField] private Vector3 _step = Vector3.right;
 
     private void OnGUI()
     {
@@ -26,23 +43,29 @@ public sealed class TransformStepWindow : EditorWindow
             DrawTransformRow(index);
 
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Добавить выделенные"))
+        if (GUILayout.Button(AddSelectedButtonLabel))
             AddSelectedTransforms();
-        if (GUILayout.Button("Добавить слот"))
+        if (GUILayout.Button(AddSlotButtonLabel))
             _transforms.Add(null);
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.Space();
-        using (new EditorGUI.DisabledScope(_transforms.Count < 2 || HasMissingTransforms()))
+        using (new EditorGUI.DisabledScope(_transforms.Count < MinTransformCount || HasMissingTransforms()))
         {
-            if (GUILayout.Button("Расставить с указанным шагом"))
+            if (GUILayout.Button(ArrangeButtonLabel))
                 ArrangeTransforms();
         }
 
-        if (_transforms.Count < 2)
+        if (_transforms.Count < MinTransformCount)
             EditorGUILayout.HelpBox("Добавь минимум два объекта.", MessageType.Warning);
         else if (HasMissingTransforms())
             EditorGUILayout.HelpBox("Заполни или удали пустые слоты перед расстановкой.", MessageType.Warning);
+    }
+
+    [MenuItem("Tools/Transform Step")]
+    private static void OpenWindow()
+    {
+        GetWindow<TransformStepWindow>(WindowTitle);
     }
 
     private void DrawTransformRow(int index)
@@ -56,17 +79,17 @@ public sealed class TransformStepWindow : EditorWindow
 
         using (new EditorGUI.DisabledScope(index == 0))
         {
-            if (GUILayout.Button("Вверх", GUILayout.Width(55)))
+            if (GUILayout.Button(MoveUpButtonLabel, GUILayout.Width(SwapButtonWidth)))
                 SwapTransforms(index, index - 1);
         }
 
         using (new EditorGUI.DisabledScope(index == _transforms.Count - 1))
         {
-            if (GUILayout.Button("Вниз", GUILayout.Width(55)))
+            if (GUILayout.Button(MoveDownButtonLabel, GUILayout.Width(SwapButtonWidth)))
                 SwapTransforms(index, index + 1);
         }
 
-        if (GUILayout.Button("Удалить", GUILayout.Width(65)))
+        if (GUILayout.Button(RemoveButtonLabel, GUILayout.Width(RemoveButtonWidth)))
             _transforms.RemoveAt(index);
         EditorGUILayout.EndHorizontal();
     }
@@ -94,14 +117,14 @@ public sealed class TransformStepWindow : EditorWindow
 
     private void ArrangeTransforms()
     {
-        if (_transforms.Count < 2 || HasMissingTransforms())
+        if (_transforms.Count < MinTransformCount || HasMissingTransforms())
             return;
 
         var startPosition = _transforms[0].position;
         Undo.IncrementCurrentGroup();
-        Undo.SetCurrentGroupName("Arrange Transforms with Step");
+        Undo.SetCurrentGroupName(UndoGroupName);
         var undoGroup = Undo.GetCurrentGroup();
-        Undo.RecordObjects(_transforms.ToArray(), "Arrange Transforms with Step");
+        Undo.RecordObjects(_transforms.ToArray(), UndoGroupName);
 
         for (var index = 1; index < _transforms.Count; index++)
         {

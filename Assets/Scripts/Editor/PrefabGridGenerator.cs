@@ -7,13 +7,17 @@ using UnityEngine.Serialization;
 
 public class PrefabGridGenerator : MonoBehaviour
 {
-    [SerializeField] private Cell _prefab;
-    [SerializeField] private int _columns = 39;
-    [SerializeField] private int _rows = 30;
-    [SerializeField] private float _spacing = 1f;
-    [FormerlySerializedAs("_cellMap")] [SerializeField] private EnemyMap enemyMap;
-    
     public List <Cell> Prefabs = new  List<Cell>();
+
+    [SerializeField] private Cell _prefab;
+
+    [SerializeField] private int _columns = 39;
+
+    [SerializeField] private int _rows = 30;
+
+    [SerializeField] private float _spacing = 1f;
+
+    [FormerlySerializedAs("_cellMap")] [SerializeField] private EnemyMap enemyMap;
 
     [ContextMenu("Generate Grid")]
     private void GenerateGrid()

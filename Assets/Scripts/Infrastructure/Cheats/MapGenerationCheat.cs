@@ -12,6 +12,130 @@ public sealed class MapGenerationCheat : MonoBehaviour
 {
     private const float PanelWidth = 780f;
 
+    private const float PanelMargin = 8f;
+
+    private const float PanelPadding = 16f;
+
+    private const float ManualSectionSpacing = 6f;
+
+    private const float ScanSectionSpacing = 8f;
+
+    private const float ResultsSectionSpacing = 4f;
+
+    private const float DifficultyButtonWidth = 110f;
+
+    private const float MapLabelWidth = 48f;
+
+    private const float MapSliderWidth = 250f;
+
+    private const float MapStepButtonWidth = 44f;
+
+    private const float MapSingleStepButtonWidth = 38f;
+
+    private const float ActionButtonHeight = 24f;
+
+    private const float ProgressBarHeight = 18f;
+
+    private const float ProgressBarInset = 2f;
+
+    private const float ResultMapLabelWidth = 240f;
+
+    private const float ResultDifficultyLabelWidth = 85f;
+
+    private const float ResultSlotsLabelWidth = 30f;
+
+    private const float ResultErrorLabelWidth = 280f;
+
+    private const float ShowButtonWidth = 80f;
+
+    private const int MapIndexStep = 10;
+
+    private const int DefaultCampaignLevel = 1;
+
+    private const string HeaderTitle = "Генерация карт · дев-чит";
+
+    private const string CloseHintFormat = "{0} — закрыть";
+
+    private const string CampaignStateFormat = "Уровень кампании {0} (сложность {1}) · карт в каталоге: {2}";
+
+    private const string CheatOverrideFormat = "Чит-оверрайд: карта #{0}, сложность {1}";
+
+    private const string CheatOverrideOffText = "Чит-оверрайд выключен: карту и сложность выбирает игра";
+
+    private const string ManualSectionTitle = "Ручная проверка карты";
+
+    private const string MapCatalogEmptyText = "Каталог карт пуст — проверять нечего.";
+
+    private const string MapLabel = "Карта";
+
+    private const string MapDecreaseFormat = "-{0}";
+
+    private const string MapIncreaseFormat = "+{0}";
+
+    private const string MapDecreaseOneLabel = "-1";
+
+    private const string MapIncreaseOneLabel = "+1";
+
+    private const string ShowMapButton = "Показать эту карту";
+
+    private const string ResetOverrideButton = "Сбросить оверрайд";
+
+    private const string ResetAndRestartButton = "Сбросить и перезапустить";
+
+    private const string ScanSectionTitle = "Прогон всех карт";
+
+    private const string SelectedDifficultyPrefix = "+ ";
+
+    private const string RunButtonFormat = "Прогнать ({0})";
+
+    private const string StopButton = "Остановить";
+
+    private const string CopyReportButton = "Копировать отчёт";
+
+    private const string ScanProgressFormat = "Прогресс {0}/{1} · OK {2} · провалов {3}";
+
+    private const string FailuresHeaderFormat = "Провалы ({0}) — «Показать» открывает карту на этой сложности";
+
+    private const string WaitSlotsPrefix = "P";
+
+    private const string ShowButton = "Показать";
+
+    private const string MissingMapName = "null";
+
+    private const string StatusMapCatalogEmpty = "Каталог карт пуст — прогонять нечего.";
+
+    private const string StatusSelectDifficulty = "Выберите хотя бы одну сложность.";
+
+    private const string StatusLevelSceneRequired = "Прогон доступен только на сцене уровня: откройте игру и повторите.";
+
+    private const string StatusScanRunning = "Прогон...";
+
+    private const string StatusScanStoppedFormat = "Остановлено: проверено {0} из {1} (OK {2}, провалов {3}).";
+
+    private const string StatusScanAborted = "Прогон прерван: сцена уровня выгружена.";
+
+    private const string StatusScanDoneFormat = "Готово: OK {0}, провалов {1} из {2} проверок.";
+
+    private const string StatusNoDifficultySettings = "нет настроек сложности";
+
+    private const string StatusMapCatalogIsEmpty = "Каталог карт пуст.";
+
+    private const string StatusOverrideClearedRestart = "Оверрайд сброшен, запускаю обычный выбор карты.";
+
+    private const string StatusOverrideCleared = "Оверрайд сброшен, применится при следующем запуске уровня.";
+
+    private const string ApplyManualStatusFormat = "Запускаю карту #{0} · {1}";
+
+    private const string ReportHeaderFormat = "Проверка генерации карт: OK {0}, провалов {1} из {2}";
+
+    private const string ReportColumns = "mapIndex\tmap\tdifficulty\tresult\tships\tslots\terror";
+
+    private const string ReportOkToken = "OK";
+
+    private const string ReportFailToken = "FAIL";
+
+    private static readonly Color AccentColor = new Color(0.4f, 0.85f, 0.4f);
+
     private static readonly PuzzleDifficulty[] AllDifficulties =
     {
         PuzzleDifficulty.Training,
@@ -21,10 +145,10 @@ public sealed class MapGenerationCheat : MonoBehaviour
         PuzzleDifficulty.Hardcore
     };
 
-    [SerializeField] private KeyCode _toggleKey = KeyCode.M;
-
     private readonly List<ScanResult> _results = new();
+
     private readonly List<ScanResult> _failures = new();
+
     private readonly HashSet<PuzzleDifficulty> _scanDifficulties = new()
     {
         PuzzleDifficulty.Training,
@@ -33,40 +157,44 @@ public sealed class MapGenerationCheat : MonoBehaviour
         PuzzleDifficulty.Hard,
         PuzzleDifficulty.Hardcore
     };
+
     private readonly Dictionary<PuzzleDifficulty, PuzzleGenerationSettingsSO> _runtimeSettings = new();
 
+    [SerializeField] private KeyCode _toggleKey = KeyCode.M;
+
     private ILevelProgressService _progressService;
+
     private IGameLaunchContext _launchContext;
+
     private IGlobalRouter _router;
+
     private LevelCatalogSO _levelCatalog;
+
     private GenerationSettingsCatalogSO _generationSettingsCatalog;
 
     private bool _visible;
-    private Vector2 _scroll;
-    private int _manualMapIndex;
-    private PuzzleDifficulty _manualDifficulty = PuzzleDifficulty.Medium;
-    private bool _scanRunning;
-    private Coroutine _scanCoroutine;
-    private PuzzleGenerationSettingsSO _fallbackSettings;
-    private int _scanTotal;
-    private int _scanDone;
-    private int _scanOk;
-    private int _scanFailed;
-    private string _status = string.Empty;
 
-    [Inject]
-    public void Construct(ILevelProgressService progressService,
-        IGameLaunchContext launchContext,
-        IGlobalRouter router,
-        LevelCatalogSO levelCatalog,
-        GenerationSettingsCatalogSO generationSettingsCatalog)
-    {
-        _progressService = progressService;
-        _launchContext = launchContext;
-        _router = router;
-        _levelCatalog = levelCatalog;
-        _generationSettingsCatalog = generationSettingsCatalog;
-    }
+    private Vector2 _scroll;
+
+    private int _manualMapIndex;
+
+    private PuzzleDifficulty _manualDifficulty = PuzzleDifficulty.Medium;
+
+    private bool _scanRunning;
+
+    private Coroutine _scanCoroutine;
+
+    private PuzzleGenerationSettingsSO _fallbackSettings;
+
+    private int _scanTotal;
+
+    private int _scanDone;
+
+    private int _scanOk;
+
+    private int _scanFailed;
+
+    private string _status = string.Empty;
 
     private int MapCount => _levelCatalog != null ? _levelCatalog.Count : 0;
 
@@ -101,26 +229,15 @@ public sealed class MapGenerationCheat : MonoBehaviour
         _fallbackSettings = null;
     }
 
-    private static void DestroySettings(PuzzleGenerationSettingsSO settings)
-    {
-        if (settings == null)
-            return;
-
-        if (Application.isPlaying)
-            Destroy(settings);
-        else
-            DestroyImmediate(settings);
-    }
-
     private void OnGUI()
     {
         if (_visible == false)
             return;
 
-        Rect panel = new Rect(8f, 8f, PanelWidth, Screen.height - 16f);
+        Rect panel = new Rect(PanelMargin, PanelMargin, PanelWidth, Screen.height - PanelPadding);
         GUI.Box(panel, GUIContent.none);
 
-        GUILayout.BeginArea(new Rect(panel.x + 8f, panel.y + 8f, panel.width - 16f, panel.height - 16f));
+        GUILayout.BeginArea(new Rect(panel.x + PanelMargin, panel.y + PanelMargin, panel.width - PanelPadding, panel.height - PanelPadding));
 
         DrawHeader();
         DrawCurrentState();
@@ -132,74 +249,99 @@ public sealed class MapGenerationCheat : MonoBehaviour
         GUILayout.EndArea();
     }
 
+    [Inject]
+    public void Construct(ILevelProgressService progressService,
+        IGameLaunchContext launchContext,
+        IGlobalRouter router,
+        LevelCatalogSO levelCatalog,
+        GenerationSettingsCatalogSO generationSettingsCatalog)
+    {
+        _progressService = progressService;
+        _launchContext = launchContext;
+        _router = router;
+        _levelCatalog = levelCatalog;
+        _generationSettingsCatalog = generationSettingsCatalog;
+    }
+
+    private static void DestroySettings(PuzzleGenerationSettingsSO settings)
+    {
+        if (settings == null)
+            return;
+
+        if (Application.isPlaying)
+            Destroy(settings);
+        else
+            DestroyImmediate(settings);
+    }
+
     private void DrawHeader()
     {
         GUILayout.BeginHorizontal();
-        GUILayout.Label("Генерация карт · дев-чит");
+        GUILayout.Label(HeaderTitle);
         GUILayout.FlexibleSpace();
-        GUILayout.Label($"{_toggleKey} — закрыть");
+        GUILayout.Label(string.Format(CloseHintFormat, _toggleKey));
         GUILayout.EndHorizontal();
     }
 
     private void DrawCurrentState()
     {
-        int level = _progressService != null ? _progressService.CurrentLevel : 1;
-        GUILayout.Label($"Уровень кампании {level} (сложность {CampaignDifficulty()}) · карт в каталоге: {MapCount}");
+        int level = _progressService != null ? _progressService.CurrentLevel : DefaultCampaignLevel;
+        GUILayout.Label(string.Format(CampaignStateFormat, level, CampaignDifficulty(), MapCount));
 
         if (_launchContext == null)
             return;
 
         GUILayout.Label(_launchContext.HasMapOverride
-            ? $"Чит-оверрайд: карта #{_launchContext.MapOverride}, сложность {_launchContext.DifficultyOverride}"
-            : "Чит-оверрайд выключен: карту и сложность выбирает игра");
+            ? string.Format(CheatOverrideFormat, _launchContext.MapOverride, _launchContext.DifficultyOverride)
+            : CheatOverrideOffText);
     }
 
     private void DrawManualControls()
     {
-        GUILayout.Space(6);
-        GUILayout.Label("Ручная проверка карты");
+        GUILayout.Space(ManualSectionSpacing);
+        GUILayout.Label(ManualSectionTitle);
 
         GUILayout.BeginHorizontal();
         for (int i = 0; i < AllDifficulties.Length; i++)
         {
             PuzzleDifficulty difficulty = AllDifficulties[i];
-            if (DrawSelectable(difficulty.ToString(), _manualDifficulty == difficulty, 110f))
+            if (DrawSelectable(difficulty.ToString(), _manualDifficulty == difficulty, DifficultyButtonWidth))
                 _manualDifficulty = difficulty;
         }
         GUILayout.EndHorizontal();
 
         if (MapCount == 0)
         {
-            GUILayout.Label("Каталог карт пуст — проверять нечего.");
+            GUILayout.Label(MapCatalogEmptyText);
             return;
         }
 
         GUILayout.BeginHorizontal();
-        GUILayout.Label("Карта", GUILayout.Width(48));
+        GUILayout.Label(MapLabel, GUILayout.Width(MapLabelWidth));
 
-        if (GUILayout.Button("-10", GUILayout.Width(44)))
-            _manualMapIndex = Mathf.Clamp(_manualMapIndex - 10, 0, MapCount - 1);
-        if (GUILayout.Button("-1", GUILayout.Width(38)))
+        if (GUILayout.Button(string.Format(MapDecreaseFormat, MapIndexStep), GUILayout.Width(MapStepButtonWidth)))
+            _manualMapIndex = Mathf.Clamp(_manualMapIndex - MapIndexStep, 0, MapCount - 1);
+        if (GUILayout.Button(MapDecreaseOneLabel, GUILayout.Width(MapSingleStepButtonWidth)))
             _manualMapIndex = Mathf.Clamp(_manualMapIndex - 1, 0, MapCount - 1);
 
         _manualMapIndex = Mathf.RoundToInt(
-            GUILayout.HorizontalSlider(_manualMapIndex, 0, MapCount - 1, GUILayout.Width(250)));
+            GUILayout.HorizontalSlider(_manualMapIndex, 0, MapCount - 1, GUILayout.Width(MapSliderWidth)));
 
-        if (GUILayout.Button("+1", GUILayout.Width(38)))
+        if (GUILayout.Button(MapIncreaseOneLabel, GUILayout.Width(MapSingleStepButtonWidth)))
             _manualMapIndex = Mathf.Clamp(_manualMapIndex + 1, 0, MapCount - 1);
-        if (GUILayout.Button("+10", GUILayout.Width(44)))
-            _manualMapIndex = Mathf.Clamp(_manualMapIndex + 10, 0, MapCount - 1);
+        if (GUILayout.Button(string.Format(MapIncreaseFormat, MapIndexStep), GUILayout.Width(MapStepButtonWidth)))
+            _manualMapIndex = Mathf.Clamp(_manualMapIndex + MapIndexStep, 0, MapCount - 1);
 
         LevelDataSO level = _levelCatalog.Get(_manualMapIndex);
         GUILayout.Label($"#{_manualMapIndex}" + (level != null ? $" {level.name}" : " —"));
         GUILayout.EndHorizontal();
 
         GUILayout.BeginHorizontal();
-        if (GUILayout.Button("Показать эту карту", GUILayout.Height(24)))
+        if (GUILayout.Button(ShowMapButton, GUILayout.Height(ActionButtonHeight)))
             ApplyManual();
-        if (GUILayout.Button("Сбросить оверрайд", GUILayout.Height(24)))
+        if (GUILayout.Button(ResetOverrideButton, GUILayout.Height(ActionButtonHeight)))
             ClearOverride(false);
-        if (GUILayout.Button("Сбросить и перезапустить", GUILayout.Height(24)))
+        if (GUILayout.Button(ResetAndRestartButton, GUILayout.Height(ActionButtonHeight)))
             ClearOverride(true);
         GUILayout.EndHorizontal();
     }
@@ -209,7 +351,7 @@ public sealed class MapGenerationCheat : MonoBehaviour
         Color previous = GUI.backgroundColor;
 
         if (selected)
-            GUI.backgroundColor = new Color(0.4f, 0.85f, 0.4f);
+            GUI.backgroundColor = AccentColor;
 
         bool pressed = GUILayout.Button(title, GUILayout.Width(width));
         GUI.backgroundColor = previous;
@@ -218,8 +360,8 @@ public sealed class MapGenerationCheat : MonoBehaviour
 
     private void DrawScanControls()
     {
-        GUILayout.Space(8);
-        GUILayout.Label("Прогон всех карт");
+        GUILayout.Space(ScanSectionSpacing);
+        GUILayout.Label(ScanSectionTitle);
 
         GUILayout.BeginHorizontal();
         for (int i = 0; i < AllDifficulties.Length; i++)
@@ -227,7 +369,7 @@ public sealed class MapGenerationCheat : MonoBehaviour
             PuzzleDifficulty difficulty = AllDifficulties[i];
             bool selected = _scanDifficulties.Contains(difficulty);
 
-            if (DrawSelectable((selected ? "+ " : "") + difficulty, selected, 110f) == false)
+            if (DrawSelectable((selected ? SelectedDifficultyPrefix : "") + difficulty, selected, DifficultyButtonWidth) == false)
                 continue;
 
             if (selected)
@@ -240,15 +382,15 @@ public sealed class MapGenerationCheat : MonoBehaviour
         GUILayout.BeginHorizontal();
         GUI.enabled = _scanRunning == false;
 
-        if (GUILayout.Button($"Прогнать ({MapCount * _scanDifficulties.Count})", GUILayout.Height(24)))
+        if (GUILayout.Button(string.Format(RunButtonFormat, MapCount * _scanDifficulties.Count), GUILayout.Height(ActionButtonHeight)))
             StartScan();
 
         GUI.enabled = _scanRunning;
-        if (GUILayout.Button("Остановить", GUILayout.Height(24)))
+        if (GUILayout.Button(StopButton, GUILayout.Height(ActionButtonHeight)))
             StopScan();
         GUI.enabled = true;
 
-        if (GUILayout.Button("Копировать отчёт", GUILayout.Height(24)))
+        if (GUILayout.Button(CopyReportButton, GUILayout.Height(ActionButtonHeight)))
             GUIUtility.systemCopyBuffer = BuildReportText();
 
         GUILayout.EndHorizontal();
@@ -263,14 +405,15 @@ public sealed class MapGenerationCheat : MonoBehaviour
             return;
 
         float progress = _scanTotal > 0 ? (float)_scanDone / _scanTotal : 0f;
-        GUILayout.Label($"Прогресс {_scanDone}/{_scanTotal} · OK {_scanOk} · провалов {_scanFailed}");
+        GUILayout.Label(string.Format(ScanProgressFormat, _scanDone, _scanTotal, _scanOk, _scanFailed));
 
-        Rect rect = GUILayoutUtility.GetRect(0f, 18f, GUILayout.ExpandWidth(true));
+        Rect rect = GUILayoutUtility.GetRect(0f, ProgressBarHeight, GUILayout.ExpandWidth(true));
         GUI.Box(rect, GUIContent.none);
 
-        Rect fill = new Rect(rect.x + 2f, rect.y + 2f, (rect.width - 4f) * Mathf.Clamp01(progress), rect.height - 4f);
+        Rect fill = new Rect(rect.x + ProgressBarInset, rect.y + ProgressBarInset,
+            (rect.width - ProgressBarInset * 2f) * Mathf.Clamp01(progress), rect.height - ProgressBarInset * 2f);
         Color previous = GUI.color;
-        GUI.color = new Color(0.4f, 0.85f, 0.4f);
+        GUI.color = AccentColor;
         GUI.DrawTexture(fill, Texture2D.whiteTexture);
         GUI.color = previous;
     }
@@ -280,8 +423,8 @@ public sealed class MapGenerationCheat : MonoBehaviour
         if (_failures.Count == 0)
             return;
 
-        GUILayout.Space(4);
-        GUILayout.Label($"Провалы ({_failures.Count}) — «Показать» открывает карту на этой сложности");
+        GUILayout.Space(ResultsSectionSpacing);
+        GUILayout.Label(string.Format(FailuresHeaderFormat, _failures.Count));
 
         _scroll = GUILayout.BeginScrollView(_scroll);
 
@@ -290,12 +433,12 @@ public sealed class MapGenerationCheat : MonoBehaviour
             ScanResult failure = _failures[i];
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"#{failure.MapIndex} {failure.MapName}", GUILayout.Width(240));
-            GUILayout.Label(failure.Difficulty.ToString(), GUILayout.Width(85));
-            GUILayout.Label($"P{failure.WaitSlots}", GUILayout.Width(30));
-            GUILayout.Label(failure.Error ?? "-", GUILayout.Width(280));
+            GUILayout.Label($"#{failure.MapIndex} {failure.MapName}", GUILayout.Width(ResultMapLabelWidth));
+            GUILayout.Label(failure.Difficulty.ToString(), GUILayout.Width(ResultDifficultyLabelWidth));
+            GUILayout.Label($"{WaitSlotsPrefix}{failure.WaitSlots}", GUILayout.Width(ResultSlotsLabelWidth));
+            GUILayout.Label(failure.Error ?? "-", GUILayout.Width(ResultErrorLabelWidth));
 
-            if (GUILayout.Button("Показать", GUILayout.Width(80)))
+            if (GUILayout.Button(ShowButton, GUILayout.Width(ShowButtonWidth)))
             {
                 _manualMapIndex = failure.MapIndex;
                 _manualDifficulty = failure.Difficulty;
@@ -323,7 +466,7 @@ public sealed class MapGenerationCheat : MonoBehaviour
 
     private PuzzleDifficulty CampaignDifficulty()
     {
-        int level = _progressService != null ? _progressService.CurrentLevel : 1;
+        int level = _progressService != null ? _progressService.CurrentLevel : DefaultCampaignLevel;
         return LevelBandResolver.Resolve(level).Difficulty;
     }
 
@@ -370,13 +513,13 @@ public sealed class MapGenerationCheat : MonoBehaviour
 
         if (MapCount == 0)
         {
-            _status = "Каталог карт пуст — прогонять нечего.";
+            _status = StatusMapCatalogEmpty;
             return;
         }
 
         if (_scanDifficulties.Count == 0)
         {
-            _status = "Выберите хотя бы одну сложность.";
+            _status = StatusSelectDifficulty;
             return;
         }
 
@@ -384,7 +527,7 @@ public sealed class MapGenerationCheat : MonoBehaviour
 
         if (puzzle == null)
         {
-            _status = "Прогон доступен только на сцене уровня: откройте игру и повторите.";
+            _status = StatusLevelSceneRequired;
             return;
         }
 
@@ -396,7 +539,7 @@ public sealed class MapGenerationCheat : MonoBehaviour
         _scanOk = 0;
         _scanFailed = 0;
         _scanRunning = true;
-        _status = "Прогон...";
+        _status = StatusScanRunning;
 
         _scanCoroutine = StartCoroutine(ScanRoutine(puzzle));
     }
@@ -407,7 +550,7 @@ public sealed class MapGenerationCheat : MonoBehaviour
             return;
 
         _scanRunning = false;
-        _status = $"Остановлено: проверено {_scanDone} из {_scanTotal} (OK {_scanOk}, провалов {_scanFailed}).";
+        _status = string.Format(StatusScanStoppedFormat, _scanDone, _scanTotal, _scanOk, _scanFailed);
     }
 
     private IEnumerator ScanRoutine(ShipsPuzzle puzzle)
@@ -418,7 +561,7 @@ public sealed class MapGenerationCheat : MonoBehaviour
             {
                 _scanRunning = false;
                 _scanCoroutine = null;
-                _status = "Прогон прерван: сцена уровня выгружена.";
+                _status = StatusScanAborted;
                 yield break;
             }
 
@@ -439,11 +582,11 @@ public sealed class MapGenerationCheat : MonoBehaviour
                 if (TryGetSettings(difficulty, puzzle, out PuzzleGenerationSettingsSO settings))
                     ok = puzzle.TryBuildDiagnosticTape(level, settings, out shipCount, out waitSlots, out error);
                 else
-                    error = "нет настроек сложности";
+                    error = StatusNoDifficultySettings;
 
                 var result = new ScanResult(
                     mapIndex,
-                    level != null ? level.name : "null",
+                    level != null ? level.name : MissingMapName,
                     difficulty,
                     ok,
                     shipCount,
@@ -473,14 +616,14 @@ public sealed class MapGenerationCheat : MonoBehaviour
         _scanCoroutine = null;
 
         if (_scanDone >= _scanTotal)
-            _status = $"Готово: OK {_scanOk}, провалов {_scanFailed} из {_scanDone} проверок.";
+            _status = string.Format(StatusScanDoneFormat, _scanOk, _scanFailed, _scanDone);
     }
 
     private string BuildReportText()
     {
         var text = new StringBuilder();
-        text.AppendLine($"Проверка генерации карт: OK {_scanOk}, провалов {_scanFailed} из {_scanDone}");
-        text.AppendLine("mapIndex\tmap\tdifficulty\tresult\tships\tslots\terror");
+        text.AppendLine(string.Format(ReportHeaderFormat, _scanOk, _scanFailed, _scanDone));
+        text.AppendLine(ReportColumns);
 
         for (int i = 0; i < _results.Count; i++)
         {
@@ -488,7 +631,7 @@ public sealed class MapGenerationCheat : MonoBehaviour
             text.Append(result.MapIndex).Append('\t')
                 .Append(result.MapName).Append('\t')
                 .Append(result.Difficulty).Append('\t')
-                .Append(result.Ok ? "OK" : "FAIL").Append('\t')
+                .Append(result.Ok ? ReportOkToken : ReportFailToken).Append('\t')
                 .Append(result.Ships).Append('\t')
                 .Append(result.WaitSlots).Append('\t')
                 .Append(result.Error ?? string.Empty)
@@ -498,14 +641,61 @@ public sealed class MapGenerationCheat : MonoBehaviour
         return text.ToString();
     }
 
+    private void ApplyManual()
+    {
+        if (_launchContext == null || _router == null)
+            return;
+
+        if (MapCount == 0)
+        {
+            _status = StatusMapCatalogIsEmpty;
+            return;
+        }
+
+        _manualMapIndex = Mathf.Clamp(_manualMapIndex, 0, MapCount - 1);
+
+        StopScan();
+
+        int level = _progressService != null ? _progressService.CurrentLevel : DefaultCampaignLevel;
+        _launchContext.SetLevel(level);
+        _launchContext.SetCheatOverrides(_manualMapIndex, _manualDifficulty);
+        _router.ChangeScene(SceneId.Game);
+
+        _status = string.Format(ApplyManualStatusFormat, _manualMapIndex, _manualDifficulty);
+    }
+
+    private void ClearOverride(bool restartScene)
+    {
+        _launchContext?.ClearCheatOverrides();
+
+        if (restartScene && _router != null)
+        {
+            StopScan();
+
+            int level = _progressService != null ? _progressService.CurrentLevel : DefaultCampaignLevel;
+            _launchContext?.SetLevel(level);
+            _router.ChangeScene(SceneId.Game);
+            _status = StatusOverrideClearedRestart;
+            return;
+        }
+
+        _status = StatusOverrideCleared;
+    }
+
     private readonly struct ScanResult
     {
         public readonly int MapIndex;
+
         public readonly string MapName;
+
         public readonly PuzzleDifficulty Difficulty;
+
         public readonly bool Ok;
+
         public readonly int Ships;
+
         public readonly int WaitSlots;
+
         public readonly string Error;
 
         public ScanResult(int mapIndex, string mapName, PuzzleDifficulty difficulty,
@@ -519,47 +709,6 @@ public sealed class MapGenerationCheat : MonoBehaviour
             WaitSlots = waitSlots;
             Error = error;
         }
-    }
-
-    private void ApplyManual()
-    {
-        if (_launchContext == null || _router == null)
-            return;
-
-        if (MapCount == 0)
-        {
-            _status = "Каталог карт пуст.";
-            return;
-        }
-
-        _manualMapIndex = Mathf.Clamp(_manualMapIndex, 0, MapCount - 1);
-
-        StopScan();
-
-        int level = _progressService != null ? _progressService.CurrentLevel : 1;
-        _launchContext.SetLevel(level);
-        _launchContext.SetCheatOverrides(_manualMapIndex, _manualDifficulty);
-        _router.ChangeScene(SceneId.Game);
-
-        _status = $"Запускаю карту #{_manualMapIndex} · {_manualDifficulty}";
-    }
-
-    private void ClearOverride(bool restartScene)
-    {
-        _launchContext?.ClearCheatOverrides();
-
-        if (restartScene && _router != null)
-        {
-            StopScan();
-
-            int level = _progressService != null ? _progressService.CurrentLevel : 1;
-            _launchContext?.SetLevel(level);
-            _router.ChangeScene(SceneId.Game);
-            _status = "Оверрайд сброшен, запускаю обычный выбор карты.";
-            return;
-        }
-
-        _status = "Оверрайд сброшен, применится при следующем запуске уровня.";
     }
 }
 #endif

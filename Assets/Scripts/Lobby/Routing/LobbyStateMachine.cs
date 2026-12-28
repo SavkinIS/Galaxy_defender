@@ -6,6 +6,7 @@ namespace Galaxy.Lobby.Routing
     public class LobbyStateMachine
     {
         private readonly Dictionary<LobbyStateId, ILobbyState> _states =  new Dictionary<LobbyStateId, ILobbyState>();
+
         private ILobbyState _curreneState;
 
         public void RegisterState(ILobbyState  state)

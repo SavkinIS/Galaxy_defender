@@ -11,11 +11,18 @@ namespace Galaxy.Lobby.Presenters
 {
     public class ShopPresenter : IInitializable, IDisposable
     {
+        private const int DefaultLevel = 1;
+
         private readonly ShopScreen _screen;
+
         private readonly LobbyStateMachine _lobbyStateMachine;
+
         private readonly BoosterCatalogSO _catalog;
+
         private readonly ISoftCurrencyService _currency;
+
         private readonly IStorePurchaseService _store;
+
         private readonly ILevelProgressService _progress;
 
         public ShopPresenter(ShopScreen screen,
@@ -86,7 +93,7 @@ namespace Galaxy.Lobby.Presenters
         private void RefreshOfferCards()
         {
             var cards = _screen.Offers;
-            var currentLevel = _progress != null ? _progress.CurrentLevel : 1;
+            var currentLevel = _progress != null ? _progress.CurrentLevel : DefaultLevel;
             var purchasesEnabled = _store.RealMoneyPurchasesEnabled;
 
             _screen.ApplyPurchaseAvailability(purchasesEnabled);

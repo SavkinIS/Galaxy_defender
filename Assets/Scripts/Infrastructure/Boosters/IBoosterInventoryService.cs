@@ -9,9 +9,13 @@ namespace Galaxy.Infrastructure.Boosters
         event Action<BoosterType, int> Changed;
 
         bool TryGet(BoosterType type, out int count);
+
         int Get(BoosterType type);
+
         void Set(BoosterType type, int count);
+
         void Add(BoosterType type, int delta);
+
         bool TryConsume(BoosterType type);
     }
 }

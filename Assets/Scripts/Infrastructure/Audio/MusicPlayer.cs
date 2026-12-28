@@ -9,20 +9,25 @@ namespace Galaxy.Infrastructure.Audio
     {
         private const string RootName = "[Audio] Music";
 
+        private const string LogPrefix = "[MusicPlayer]";
+
         private readonly IAudioService _audio;
+
         private readonly AudioClip _clip;
 
         private Transform _root;
-        private AudioSource _source;
-        private bool _disposed;
 
-        public bool IsPlaying => _source != null && _source.isPlaying;
+        private AudioSource _source;
+
+        private bool _disposed;
 
         public MusicPlayer(IAudioService audio, AudioClip clip)
         {
             _audio = audio;
             _clip = clip;
         }
+
+        public bool IsPlaying => _source != null && _source.isPlaying;
 
         public void Start()
         {
@@ -31,7 +36,7 @@ namespace Galaxy.Infrastructure.Audio
 
             if (_clip == null)
             {
-                Debug.LogWarning("[MusicPlayer] Background music clip is not assigned");
+                Debug.LogWarning($"{LogPrefix} Background music clip is not assigned");
                 return;
             }
 

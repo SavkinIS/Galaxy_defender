@@ -5,33 +5,58 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class ShipAnimator : MonoBehaviour
 {
-    private static readonly int ColorPropertyId = Shader.PropertyToID("_Color");
-    private static readonly int EmissionColorPropertyId = Shader.PropertyToID("_EmissionColor");
-
     private const float MinAlpha = 0.001f;
+
     private const float FlashColorWhiten = 0.9f;
+
     private const float FadeColorDarken = 0.6f;
+
     private const float FlashEmissionWhiten = 0.85f;
+
     private const float FlashEmissionIntensity = 2f;
+
     private const float PunchScaleMultiplier = 1.12f;
+
     private const float PunchDuration = 0.07f;
+
     private const float ShrinkDuration = 0.17f;
+
     private const float LiftHeightFactor = 0.8f;
+
     private const float DefaultRadius = 0.5f;
+
     private const float MinRadius = 0.05f;
+
     private const float RadiusPerSize = 0.5f;
 
     private const float RecoilPunchMultiplier = 0.04f;
+
     private const float RecoilMinPunch = 0.04f;
+
     private const float RecoilPunchThreshold = 0.0000001f;
+
     private const float RecoilDuration = 0.18f;
+
     private const int RecoilVibrato = 6;
+
     private const float RecoilElasticity = 0.5f;
 
+    private const string ColorPropertyName = "_Color";
+
+    private const string EmissionColorPropertyName = "_EmissionColor";
+
+    private static readonly int ColorPropertyId = Shader.PropertyToID(ColorPropertyName);
+
+    private static readonly int EmissionColorPropertyId = Shader.PropertyToID(EmissionColorPropertyName);
+
     private MaterialPropertyBlock _properties;
+
     private Sequence _sequence;
+
     private Tween _recoilTween;
+
     private Vector3 _recoilBaseScale;
+
     private bool _recoilBaseScaleCaptured;
 
     public bool IsPlaying { get; private set; }
@@ -77,15 +102,6 @@ public sealed class ShipAnimator : MonoBehaviour
         var recoil = _recoilTween;
         _recoilTween = null;
         recoil.Kill();
-    }
-
-    private void CaptureBaseScale()
-    {
-        if (_recoilBaseScaleCaptured)
-            return;
-
-        _recoilBaseScale = transform.localScale;
-        _recoilBaseScaleCaptured = true;
     }
 
     public void Play(Renderer renderer, Color startColor, Vector3 startScale, Action onComplete)
@@ -150,6 +166,25 @@ public sealed class ShipAnimator : MonoBehaviour
         });
     }
 
+    private static float GetRadius(Renderer renderer)
+    {
+        if (renderer == null)
+            return DefaultRadius;
+
+        var size = renderer.bounds.size;
+        var largestSide = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
+        return Mathf.Max(MinRadius, largestSide * RadiusPerSize);
+    }
+
+    private void CaptureBaseScale()
+    {
+        if (_recoilBaseScaleCaptured)
+            return;
+
+        _recoilBaseScale = transform.localScale;
+        _recoilBaseScaleCaptured = true;
+    }
+
     private void ApplyTint(Renderer renderer, Color color, Color emission, bool hasEmission)
     {
         if (renderer == null)
@@ -170,15 +205,5 @@ public sealed class ShipAnimator : MonoBehaviour
 
         transform.SetPositionAndRotation(startPosition, transform.rotation);
         transform.localScale = startScale;
-    }
-
-    private static float GetRadius(Renderer renderer)
-    {
-        if (renderer == null)
-            return DefaultRadius;
-
-        var size = renderer.bounds.size;
-        var largestSide = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
-        return Mathf.Max(MinRadius, largestSide * RadiusPerSize);
     }
 }

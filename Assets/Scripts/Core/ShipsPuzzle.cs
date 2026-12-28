@@ -3,34 +3,62 @@ using UnityEngine;
 
 public class ShipsPuzzle : MonoBehaviour
 {
+    private const int UnconfiguredWaitingSlots = -1;
+
+    private const int MinimumWaitingSlots = 0;
+
+    private const string MissingLevelDataMessage = "нет LevelDataSO";
+
+    private const string MissingParkingCreatorMessage = "ShipParkingCreator не назначен";
+
+    private const string SolverNoSolutionMessage = "solver не нашёл решение";
+
+    private const string EmptyMapMessage = "на карте нет блоков";
+
+    private const string LaunchTapeNotCreatedMessage = "Гарантированная лента штурмовиков не создана.";
+
+    private const string VisualPlacementFailedMessage = "Solver вернул ленту, но визуальная укладка не прошла.";
+
     [SerializeField] private ShipView _shipViewS1;
+
     [SerializeField] private ShipView _shipViewS2;
+
     [SerializeField] private ShipView _shipViewS3;
+
     [SerializeField] private ShipParkingCreator _parkingCreator;
+
     [SerializeField] private ParkingGrid _parkingGrid;
+
     [SerializeField] private LevelDataSO _levelData;
+
     [SerializeField] private PuzzleGenerationSettingsSO _generationSettings;
+
     [SerializeField] private bool _debugLogs = true;
 
     private Dictionary<int, ShipView> _shipsById;
+
     private List<ShipData> _launchTape;
-    private int _nextIndex;
-    private int _availableWaitingSlots = -1;
+
+    private int _availableWaitingSlots = UnconfiguredWaitingSlots;
+
     private IReadOnlyList<PathPoint> _battlePoints;
+
     private EnemyCellConnector _connector;
+
     private PuzzleGenerationSettingsSO _runtimeSettings;
+
+    public Dictionary<ShipData, ShipView> CreatedShips => _parkingGrid.CreatedShips;
+
+    public int RequestedWaitingSlots => GenerationSettings.ResolvedWaitingSlots;
+
+    public LevelDataSO LevelData => _levelData;
+
+    public PuzzleGenerationSettingsSO CurrentGenerationSettings => GenerationSettings;
 
     private PuzzleGenerationSettingsSO GenerationSettings => _generationSettings != null
         ? _generationSettings
         : _runtimeSettings ?? (_runtimeSettings = PuzzleGenerationSettingsSO.CreateRuntimeDefault());
 
-    public List<ShipData> LaunchTape  => _launchTape;
-    public Dictionary<ShipData, ShipView> CreatedShips => _parkingGrid.CreatedShips;
-    public int RequestedWaitingSlots => GenerationSettings.ResolvedWaitingSlots;
-    public LevelDataSO LevelData => _levelData;
-    public PuzzleGenerationSettingsSO CurrentGenerationSettings => GenerationSettings;
-
-    
     public void ApplyLevelData(LevelDataSO levelData)
     {
         if (levelData != null)
@@ -42,15 +70,15 @@ public class ShipsPuzzle : MonoBehaviour
         if (settings != null)
             _generationSettings = settings;
     }
-    
+
     public void ConfigureGeneration(int availableWaitingSlots,
         IReadOnlyList<PathPoint> battlePoints, EnemyCellConnector connector)
     {
-        _availableWaitingSlots = Mathf.Max(0, availableWaitingSlots);
+        _availableWaitingSlots = Mathf.Max(MinimumWaitingSlots, availableWaitingSlots);
         _battlePoints = battlePoints;
         _connector = connector;
     }
-    
+
     public void Initialize()
     {
         Log.Enabled = _debugLogs && Debug.isDebugBuild;
@@ -76,20 +104,17 @@ public class ShipsPuzzle : MonoBehaviour
 
         if (_launchTape == null || _launchTape.Count == 0)
         {
-            Log.Warn("Гарантированная лента штурмовиков не создана.");
-            _nextIndex = -1;
+            Log.Warn(LaunchTapeNotCreatedMessage);
             return;
         }
 
         if (_parkingGrid.TryPlaceTapeReverse(_launchTape, GetPrefabBySize) == false)
         {
-            Log.Error("Solver вернул ленту, но визуальная укладка не прошла.");
+            Log.Error(VisualPlacementFailedMessage);
             _launchTape = null;
-            _nextIndex = -1;
             return;
         }
 
-        _nextIndex = _launchTape.Count - 1;
         Log.Info($"Гарантированная лента размещена. Кораблей={_launchTape.Count}, слотов={solver.WaitSlots}.");
     }
 
@@ -112,13 +137,13 @@ public class ShipsPuzzle : MonoBehaviour
 
         if (level == null)
         {
-            error = "нет LevelDataSO";
+            error = MissingLevelDataMessage;
             return false;
         }
 
         if (_parkingCreator == null)
         {
-            error = "ShipParkingCreator не назначен";
+            error = MissingParkingCreatorMessage;
             return false;
         }
 
@@ -142,13 +167,13 @@ public class ShipsPuzzle : MonoBehaviour
 
             if (tape == null)
             {
-                error = "solver не нашёл решение";
+                error = SolverNoSolutionMessage;
                 return false;
             }
 
             if (tape.Count == 0)
             {
-                error = "на карте нет блоков";
+                error = EmptyMapMessage;
                 return false;
             }
 
@@ -169,31 +194,5 @@ public class ShipsPuzzle : MonoBehaviour
     private ShipView GetPrefabBySize(int size)
     {
         return _shipsById.TryGetValue(size, out ShipView prefab) ? prefab : null;
-    }
-
-    private void PlaceNextShip()
-    {
-        if (_launchTape == null || _nextIndex < 0)
-        {
-            Log.Warn("Больше кораблей нет.");
-            return;
-        }
-
-        ShipData data = _launchTape[_nextIndex];
-        
-        if (_shipsById.TryGetValue(data.Size, out ShipView prefab) == false || prefab == null)
-        {
-            Log.Error($"Нет префаба для size={data.Size}");
-            _nextIndex--;
-            return;
-        }
-
-        Log.Info($"Клик: кладу S{_nextIndex + 1}/{_launchTape.Count} size={data.Size} цвет={data.ColorIndex}");
-
-        if (_parkingGrid.TryPlaceOne(data, prefab, _nextIndex) == false)
-            Log.Error($"Не удалось поставить S{_nextIndex + 1}");
-
-        _nextIndex--;
-        Log.Info(_nextIndex >= 0 ? $"Осталось кликов: {_nextIndex + 1}" : "Лента закончилась.");
     }
 }

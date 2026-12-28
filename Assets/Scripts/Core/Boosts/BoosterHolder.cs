@@ -12,12 +12,19 @@ using UnityEngine;
 public class BoosterHolder : MonoBehaviour
 {
     [SerializeField] private List<BoosterView> _boosters = new List<BoosterView>();
+
     [SerializeField] private BoosterBuyPopup _buyPopup;
 
     private BoosterUsageController _controller;
+
     private IBoosterPanel _panel;
 
     public BoosterUsageController Controller => _controller;
+
+    private void OnDestroy()
+    {
+        UnbindPanel();
+    }
 
     public void Init(IShipsController ships, IWaitingZonesController waitingZones,
         EnemyMap enemyMap, GamePauseService pauseService,
@@ -34,7 +41,7 @@ public class BoosterHolder : MonoBehaviour
 
         BindPanel(_controller);
     }
-    
+
     public void InitShop(IBoosterPurchaseService purchase, IBoosterInventoryService inventory,
         BoosterBuyPopup buyPopup = null, ITutorialProgress tutorialProgress = null)
     {
@@ -64,11 +71,6 @@ public class BoosterHolder : MonoBehaviour
 
         for (var index = 0; index < _boosters.Count; index++)
             _boosters[index]?.Init(_panel);
-    }
-
-    private void OnDestroy()
-    {
-        UnbindPanel();
     }
 
     private void UnbindPanel()

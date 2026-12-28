@@ -5,12 +5,13 @@ using UnityEngine;
 public sealed class ShipColorChanger : MonoBehaviour
 {
     [SerializeField] private MeshRenderer _shipRenderer;
+
     [SerializeField] private TurbineFireEffect _turbineEffect;
 
     private Color _currentColor = Color.white;
+
     private Material _baseVisualMaterial;
 
-    public Color CurrentColor => _currentColor;
     public Renderer VisualRenderer => _shipRenderer;
 
     private void Awake()

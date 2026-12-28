@@ -20,14 +20,48 @@ using VContainer.Unity;
 
 public class RootLifetimeScope : LifetimeScope
 {
+    private const string LogPrefix = "[RootLifetimeScope]";
+
+    private const string BoosterCatalogResourceName = "BoosterCatalog";
+
+    private const string StoreCatalogResourceName = "StoreCatalog";
+
+    private const string LocalizationCatalogResourceName = "LocalizationCatalog";
+
+    private const string LevelCatalogResourceName = "LevelCatalog";
+
+    private const string GenerationSettingsCatalogResourceName = "GenerationSettingsCatalog";
+
+    private const string GlobalRouterObjectName = "GlobalRouter";
+
+    private const string BoosterCatalogAssetPath = "Assets/Resources/BoosterCatalog.asset";
+
+    private const string StoreCatalogAssetPath = "Assets/Resources/StoreCatalog.asset";
+
+    private const string LocalizationTableAssetPath = "Assets/Resources/LocalizationTable.asset";
+
+    private const string LevelCatalogAssetPath = "Assets/Resources/LevelCatalog.asset";
+
+    private const string GenerationSettingsCatalogAssetPath = "Assets/Resources/GenerationSettingsCatalog.asset";
+
+    private const string TutorialOverlayPrefabPath = "Assets/Prefabs/Tutorial/TutorialOverlay.prefab";
+
     [SerializeField] private LoadingCurtain _loadingCurtain;
+
     [SerializeField] private TutorialOverlay _tutorialOverlay;
+
     [SerializeField] private BoosterCatalogSO _boosterCatalog;
+
     [SerializeField] private StoreCatalogSO _storeCatalog;
+
     [SerializeField] private AudioMixer _audioMixer;
+
     [SerializeField] private AudioClip _backgroundMusic;
+
     [SerializeField] private LocalizationTableSO _localizationTable;
+
     [SerializeField] private LevelCatalogSO _levelCatalog;
+
     [SerializeField] private GenerationSettingsCatalogSO _generationSettingsCatalog;
 
     protected override void Configure(IContainerBuilder builder)
@@ -41,7 +75,7 @@ public class RootLifetimeScope : LifetimeScope
         builder.Register<InputLockService>(Lifetime.Singleton).AsSelf().As<IInputLockService>();
         builder.Register<TutorialProgress>(Lifetime.Singleton).AsSelf().As<ITutorialProgress>();
         builder.Register<SoftCurrencyService>(Lifetime.Singleton).As<ISoftCurrencyService>();
-        builder.RegisterComponentOnNewGameObject<GlobalRouter>(Lifetime.Singleton, "GlobalRouter")
+        builder.RegisterComponentOnNewGameObject<GlobalRouter>(Lifetime.Singleton, GlobalRouterObjectName)
             .DontDestroyOnLoad()
             .As<IGlobalRouter>();
         builder.Register<FileSaveStorage>(Lifetime.Singleton).AsSelf().As<ISaveStorage>();
@@ -61,18 +95,18 @@ public class RootLifetimeScope : LifetimeScope
 
         builder.RegisterEntryPoint<GameReadyNotifier>();
 
-        builder.RegisterComponentOnNewGameObject<SaveOnExitHandler>(Lifetime.Singleton, "SaveOnExitHandler")
+        builder.RegisterComponentOnNewGameObject<SaveOnExitHandler>(Lifetime.Singleton, typeof(SaveOnExitHandler).ToString())
             .DontDestroyOnLoad();
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        builder.RegisterComponentOnNewGameObject<SoftCurrencyCheat>(Lifetime.Singleton, "SoftCurrencyCheat")
+        builder.RegisterComponentOnNewGameObject<SoftCurrencyCheat>(Lifetime.Singleton, typeof(SoftCurrencyCheat).ToString())
             .DontDestroyOnLoad();
 
         builder.RegisterComponentOnNewGameObject<LocalizationDebugOverlay>(Lifetime.Singleton,
-                "LocalizationDebugOverlay")
+                typeof(LocalizationDebugOverlay).ToString())
             .DontDestroyOnLoad();
 
-        builder.RegisterComponentOnNewGameObject<MapGenerationCheat>(Lifetime.Singleton, "MapGenerationCheat")
+        builder.RegisterComponentOnNewGameObject<MapGenerationCheat>(Lifetime.Singleton, typeof(MapGenerationCheat).ToString())
             .DontDestroyOnLoad();
 #endif
 
@@ -98,12 +132,12 @@ public class RootLifetimeScope : LifetimeScope
     {
         BoosterCatalogSO catalog = _boosterCatalog != null
             ? _boosterCatalog
-            : Resources.Load<BoosterCatalogSO>("BoosterCatalog");
+            : Resources.Load<BoosterCatalogSO>(BoosterCatalogResourceName);
 
         if (catalog == null)
         {
-            Log.Error("[RootLifetimeScope] BoosterCatalogSO is missing. Assign it in the inspector " +
-                      "or place the asset at Assets/Resources/BoosterCatalog.asset");
+            Log.Error($"{LogPrefix} BoosterCatalogSO is missing. Assign it in the inspector " +
+                      $"or place the asset at {BoosterCatalogAssetPath}");
             catalog = ScriptableObject.CreateInstance<BoosterCatalogSO>();
         }
 
@@ -114,12 +148,12 @@ public class RootLifetimeScope : LifetimeScope
     {
         StoreCatalogSO catalog = _storeCatalog != null
             ? _storeCatalog
-            : Resources.Load<StoreCatalogSO>("StoreCatalog");
+            : Resources.Load<StoreCatalogSO>(StoreCatalogResourceName);
 
         if (catalog == null)
         {
-            Log.Error("[RootLifetimeScope] StoreCatalogSO is missing. Assign it in the inspector " +
-                      "or place the asset at Assets/Resources/StoreCatalog.asset");
+            Log.Error($"{LogPrefix} StoreCatalogSO is missing. Assign it in the inspector " +
+                      $"or place the asset at {StoreCatalogAssetPath}");
             catalog = ScriptableObject.CreateInstance<StoreCatalogSO>();
         }
 
@@ -158,7 +192,7 @@ public class RootLifetimeScope : LifetimeScope
             .AsSelf().As<IMusicPlayer>().As<IStartable>();
 
         if (_audioMixer == null)
-            Log.Info("[RootLifetimeScope] AudioMixer is not assigned. " +
+            Log.Info($"{LogPrefix} AudioMixer is not assigned. " +
                      "Volumes will be stored but not applied to mixer groups.");
     }
 
@@ -166,13 +200,13 @@ public class RootLifetimeScope : LifetimeScope
     {
         LocalizationTableSO table = _localizationTable != null
             ? _localizationTable
-            : Resources.Load<LocalizationTableSO>("LocalizationTable");
+            : Resources.Load<LocalizationTableSO>(LocalizationCatalogResourceName);
 
         if (table == null)
         {
-            Log.Info("[RootLifetimeScope] LocalizationTableSO is missing. " +
+            Log.Info($"{LogPrefix} LocalizationTableSO is missing. " +
                      "Texts will fall back to their keys. Place the asset at " +
-                     "Assets/Resources/LocalizationTable.asset");
+                     $"{LocalizationTableAssetPath}");
             table = ScriptableObject.CreateInstance<LocalizationTableSO>();
         }
 
@@ -196,8 +230,8 @@ public class RootLifetimeScope : LifetimeScope
 
         if (_tutorialOverlay == null)
         {
-            Log.Error("[RootLifetimeScope] TutorialOverlay prefab is missing. Assign " +
-                      "Assets/Prefabs/Tutorial/TutorialOverlay.prefab in the inspector");
+            Log.Error($"{LogPrefix} TutorialOverlay prefab is missing. Assign " +
+                      $"{TutorialOverlayPrefabPath} in the inspector");
             return;
         }
 
@@ -210,26 +244,27 @@ public class RootLifetimeScope : LifetimeScope
     {
         LevelCatalogSO catalog = _levelCatalog != null
             ? _levelCatalog
-            : Resources.Load<LevelCatalogSO>("LevelCatalog");
+            : Resources.Load<LevelCatalogSO>(LevelCatalogResourceName);
 
         if (catalog == null)
         {
-            Log.Error("[RootLifetimeScope] LevelCatalogSO is missing. Assign it in the inspector " +
-                      "or place the asset at Assets/Resources/LevelCatalog.asset");
+            Log.Error($"{LogPrefix} LevelCatalogSO is missing. Assign it in the inspector " +
+                      $"or place the asset at {LevelCatalogAssetPath}");
             catalog = ScriptableObject.CreateInstance<LevelCatalogSO>();
         }
 
         builder.RegisterInstance(catalog);
 
+        
         GenerationSettingsCatalogSO generationSettings = _generationSettingsCatalog != null
             ? _generationSettingsCatalog
-            : Resources.Load<GenerationSettingsCatalogSO>("GenerationSettingsCatalog");
+            : Resources.Load<GenerationSettingsCatalogSO>(GenerationSettingsCatalogResourceName);
 
         if (generationSettings == null)
         {
-            Log.Warn("[RootLifetimeScope] GenerationSettingsCatalogSO is missing. " +
+            Log.Warn($"{LogPrefix} GenerationSettingsCatalogSO is missing. " +
                      "Run Tools/Galaxy/Rebuild Generation Settings Catalog, then place the asset at " +
-                     "Assets/Resources/GenerationSettingsCatalog.asset");
+                     $"{GenerationSettingsCatalogAssetPath}");
             generationSettings = ScriptableObject.CreateInstance<GenerationSettingsCatalogSO>();
         }
 

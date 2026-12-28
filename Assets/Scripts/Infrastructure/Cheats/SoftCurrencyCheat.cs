@@ -10,16 +10,13 @@ using VContainer;
 /// </summary>
 public sealed class SoftCurrencyCheat : MonoBehaviour
 {
+    private const string LogPrefix = "[Cheat]";
+
     [SerializeField] private KeyCode _addKey = KeyCode.F1;
+
     [SerializeField] private int _addAmount = 1000;
 
     private ISoftCurrencyService _currency;
-
-    [Inject]
-    public void Construct(ISoftCurrencyService currency)
-    {
-        _currency = currency;
-    }
 
     private void Update()
     {
@@ -27,7 +24,13 @@ public sealed class SoftCurrencyCheat : MonoBehaviour
             return;
 
         _currency.Add(_addAmount);
-        Log.Info($"[Cheat] +{_addAmount} soft, balance = {_currency.Balance}");
+        Log.Info($"{LogPrefix} +{_addAmount} soft, balance = {_currency.Balance}");
+    }
+
+    [Inject]
+    public void Construct(ISoftCurrencyService currency)
+    {
+        _currency = currency;
     }
 }
 #endif

@@ -7,10 +7,18 @@ namespace Core.Store
 {
     public sealed class StorePurchaseService : IStorePurchaseService
     {
+        private const string LogPrefix = "[Store] ";
+
+        private const string PurchaseRejectedMessage = "Purchase rejected: real-money purchases are disabled";
+
         private readonly StoreCatalogSO _catalog;
+
         private readonly IStorePlatform _platform;
+
         private readonly ISaveService _saveService;
+
         private readonly ISoftCurrencyService _currency;
+
         private readonly IBoosterInventoryService _inventory;
 
         public StorePurchaseService(StoreCatalogSO catalog,
@@ -74,7 +82,7 @@ namespace Core.Store
         {
             if (!RealMoneyPurchasesEnabled)
             {
-                Log.Info("[Store] Purchase rejected: real-money purchases are disabled");
+                Log.Info(LogPrefix + PurchaseRejectedMessage);
                 onComplete?.Invoke(false);
                 return;
             }
@@ -87,7 +95,7 @@ namespace Core.Store
 
             if (IsOwned(offer))
             {
-                Log.Info($"[Store] '{offer.ProductId}' is already owned");
+                Log.Info($"{LogPrefix}'{offer.ProductId}' is already owned");
                 onComplete?.Invoke(false);
                 return;
             }
@@ -123,7 +131,7 @@ namespace Core.Store
 
             _saveService.Save();
 
-            Log.Info($"[Store] Granted '{offer.ProductId}': soft +{offer.SoftAmount}, " +
+            Log.Info($"{LogPrefix}Granted '{offer.ProductId}': soft +{offer.SoftAmount}, " +
                      $"boosters {offer.Boosters.Count}, noAds {offer.GrantNoAds}");
 
             Purchased?.Invoke(offer);

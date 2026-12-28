@@ -5,17 +5,18 @@ namespace Core.Waiting
 {
     public class WaitingZoneView : MonoBehaviour
     {
-        [SerializeField] private GameObject _adBtn;
         [SerializeField] private Transform _shipPosition;
-        [SerializeField] private GameObject _lockedOverlay;
-        
-        private Transform _transform;
 
-        public Transform Transform => _transform;
-        public Transform ShipPosition => _shipPosition;
+        [SerializeField] private GameObject _lockedOverlay;
+
+        private Transform _transform;
 
         /// <summary>Зона включилась или отключилась (объект или сам компонент).</summary>
         public static event Action<WaitingZoneView, bool> VisibilityChanged;
+
+        public Transform Transform => _transform;
+
+        public Transform ShipPosition => _shipPosition;
 
         private void Awake()
         {

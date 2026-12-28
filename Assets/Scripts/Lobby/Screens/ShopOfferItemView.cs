@@ -12,24 +12,40 @@ namespace Galaxy.Lobby.Screens
 {
     public class ShopOfferItemView : MonoBehaviour
     {
+        private readonly List<BoosterRewardView> _boosterRewards = new List<BoosterRewardView>();
+
         [SerializeField] private string _productId;
+
         [SerializeField] private PanelType _panel = PanelType.Packs;
+
         [SerializeField] private Image _background;
+
         [SerializeField] private Sprite _basicSprite;
+
         [SerializeField] private Sprite _goldSprite;
+
         [SerializeField] private Sprite _eliteSprite;
+
         [SerializeField] private Image _icon;
+
         [SerializeField] private TMP_Text _titleText;
+
         [SerializeField] private TMP_Text _priceText;
+
         [SerializeField] private Button _buyButton;
+
         [SerializeField] private BoosterRewardView _boosterRewardViewPrefab;
+
         [SerializeField] private Transform _boosterRewardsHolder;
+
         [SerializeField] private Transform _grantNoAdsPanel;
+
         [SerializeField] private SoftRewardView _softRewardView;
 
-        private readonly List<BoosterRewardView> _boosterRewards = new List<BoosterRewardView>();
         private StoreOfferSO _offer;
+
         private Action<StoreOfferSO> _onBuy;
+
         private bool _canBuy;
 
         public string ProductId => _productId;

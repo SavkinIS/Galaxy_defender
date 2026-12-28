@@ -7,12 +7,12 @@ namespace Galaxy.Infrastructure.Boosters
     {
         private readonly ISaveService _saveService;
 
-        public event Action<BoosterType, int> Changed;
-
         public BoosterInventoryService(ISaveService saveService)
         {
             _saveService = saveService;
         }
+
+        public event Action<BoosterType, int> Changed;
 
         public bool TryGet(BoosterType type, out int count)
         {

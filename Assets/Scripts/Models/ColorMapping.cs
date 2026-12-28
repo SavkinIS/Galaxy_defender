@@ -5,6 +5,8 @@ using UnityEngine;
 public class ColorMapping
 {
     public Color OriginalColor;
+
     public Color TargetColor;
+
     public int PixelCount;
 }

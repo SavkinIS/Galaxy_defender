@@ -6,6 +6,7 @@ namespace Galaxy.Lobby.Screens.Shop
     public class OffersPanels : MonoBehaviour
     {
         [SerializeField] private PanelType _panelType;
+
         [SerializeField] private List<ShopOfferItemView> _offers = new List<ShopOfferItemView>();
 
         public PanelType PanelType => _panelType;

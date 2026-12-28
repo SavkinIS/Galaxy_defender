@@ -8,12 +8,19 @@ namespace Galaxy.Lobby.Screens.Shop
     public class SelectedButtons : MonoBehaviour
     {
         [SerializeField] private PanelType _panelType;
+
         [SerializeField] private Button _button;
+
         [SerializeField] private TMP_Text _text;
+
         [SerializeField] private Image _image;
+
         [SerializeField] private Sprite _spriteActive;
+
         [SerializeField] private Sprite _spriteInactive;
+
         [SerializeField] private Color _colorActive = Color.white;
+
         [SerializeField] private Color _colorInactive = Color.white;
 
         private bool _isActive;

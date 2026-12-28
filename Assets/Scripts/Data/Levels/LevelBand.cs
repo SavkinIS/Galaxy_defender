@@ -10,9 +10,13 @@ namespace Galaxy.Data.Levels
     public readonly struct LevelProfile
     {
         public readonly int Level;
+
         public readonly int CycleIndex;
+
         public readonly LevelBand Band;
+
         public readonly PuzzleDifficulty Difficulty;
+
         public readonly int Seed;
 
         public LevelProfile(int level, int cycleIndex, LevelBand band, PuzzleDifficulty difficulty, int seed)
@@ -24,8 +28,6 @@ namespace Galaxy.Data.Levels
             Seed = seed;
         }
 
-        public bool IsHard => Band != LevelBand.Normal;
-
         public override string ToString()
             => $"level={Level} cycle={CycleIndex} band={Band} difficulty={Difficulty} seed={Seed}";
     }
@@ -33,16 +35,30 @@ namespace Galaxy.Data.Levels
     public static class LevelBandResolver
     {
         public const int CycleLength = 10;
-      
+
+        private const int MinLevel = 1;
+
+        private const int SeedMultiplier = 7919;
+
+        private const int SeedOffset = 17;
+
+        private const int HardCycleIndex = 5;
+
+        private const int VeryHardCycleIndex = CycleLength;
+
+        private const int TrainingMaxCycleIndex = 2;
+
+        private const int EasyMaxCycleIndex = 4;
+
         public static int SeedFor(int level)
         {
-            var safeLevel = level < 1 ? 1 : level;
-            return unchecked(safeLevel * 7919 + 17);
+            var safeLevel = level < MinLevel ? MinLevel : level;
+            return unchecked(safeLevel * SeedMultiplier + SeedOffset);
         }
 
         public static LevelProfile Resolve(int level)
         {
-            var safeLevel = level < 1 ? 1 : level;
+            var safeLevel = level < MinLevel ? MinLevel : level;
             var cycleIndex = (safeLevel - 1) % CycleLength + 1;
 
             LevelBand band;
@@ -50,12 +66,12 @@ namespace Galaxy.Data.Levels
 
             switch (cycleIndex)
             {
-                case 5:
+                case HardCycleIndex:
                     band = LevelBand.Hard;
                     difficulty = PuzzleDifficulty.Hard;
                     break;
 
-                case 10:
+                case VeryHardCycleIndex:
                     band = LevelBand.VeryHard;
                     difficulty = PuzzleDifficulty.Hardcore;
                     break;
@@ -63,9 +79,9 @@ namespace Galaxy.Data.Levels
                 default:
                     band = LevelBand.Normal;
 
-                    if (cycleIndex <= 2)
+                    if (cycleIndex <= TrainingMaxCycleIndex)
                         difficulty = PuzzleDifficulty.Training;
-                    else if (cycleIndex <= 4)
+                    else if (cycleIndex <= EasyMaxCycleIndex)
                         difficulty = PuzzleDifficulty.Easy;
                     else
                         difficulty = PuzzleDifficulty.Medium;

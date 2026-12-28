@@ -3,6 +3,8 @@ using UnityEngine;
 
 public static class SpriteMapParser
 {
+    private const float MinimumPixelAlpha = 0.1f;
+
     public static List<ColorMapping> ParsePalette(Texture2D texture, float tolerance)
     {
         var mappings = new List<ColorMapping>();
@@ -12,7 +14,7 @@ public static class SpriteMapParser
 
         foreach (var pixel in pixels)
         {
-            if (pixel.a < 0.1f) continue;
+            if (pixel.a < MinimumPixelAlpha) continue;
 
             ColorMapping existing = FindSimilarColor(mappings, pixel, tolerance);
 
@@ -57,7 +59,7 @@ public static class SpriteMapParser
         for (int i = 0; i < pixels.Length; i++)
         {
             Color current = pixels[i];
-            if (current.a < 0.1f)
+            if (current.a < MinimumPixelAlpha)
             {
                 updatedPixels[i] = Color.clear;
                 continue;
@@ -89,7 +91,7 @@ public static class SpriteMapParser
 
                 int colorIdx = LevelDataSO.CellData.Empty;
 
-                if (currentPixel.a >= 0.1f)
+                if (currentPixel.a >= MinimumPixelAlpha)
                 {
                     ColorMapping mapping = FindSimilarColor(mappings, currentPixel, tolerance);
                     if (mapping != null)

@@ -7,8 +7,30 @@ using UnityEngine;
 public static class GenerationSettingsCatalogTools
 {
     private const string SettingsFolder = "Assets/Data/GenerationSettings";
+
     private const string CatalogFolder = "Assets/Resources";
+
     private const string CatalogPath = CatalogFolder + "/GenerationSettingsCatalog.asset";
+
+    private const string AssetExtension = ".asset";
+
+    private const string EntriesPropertyName = "_entries";
+
+    private const string DifficultyPropertyName = "_difficulty";
+
+    private const string SettingsPropertyName = "_settings";
+
+    private const string TrainingSettingsName = "Training";
+
+    private const string EasySettingsName = "Easy";
+
+    private const string NormalSettingsName = "Normal";
+
+    private const string HardSettingsName = "Hard";
+
+    private const string HardcoreSettingsName = "Hardcore";
+
+    private const string LogPrefix = "[GenerationSettings]";
 
     [MenuItem("Tools/Galaxy/Rebuild Generation Settings Catalog")]
     public static void Rebuild()
@@ -26,23 +48,23 @@ public static class GenerationSettingsCatalogTools
 
         var known = new Dictionary<PuzzleDifficulty, string>
         {
-            { PuzzleDifficulty.Training, "Training" },
-            { PuzzleDifficulty.Easy, "Easy" },
-            { PuzzleDifficulty.Medium, "Normal" },
-            { PuzzleDifficulty.Hard, "Hard" },
-            { PuzzleDifficulty.Hardcore, "Hardcore" }
+            { PuzzleDifficulty.Training, TrainingSettingsName },
+            { PuzzleDifficulty.Easy, EasySettingsName },
+            { PuzzleDifficulty.Medium, NormalSettingsName },
+            { PuzzleDifficulty.Hard, HardSettingsName },
+            { PuzzleDifficulty.Hardcore, HardcoreSettingsName }
         };
 
         var entries = new List<GenerationSettingsEntry>();
 
         foreach (var pair in known)
         {
-            string path = $"{SettingsFolder}/{pair.Value}.asset";
+            string path = $"{SettingsFolder}/{pair.Value}{AssetExtension}";
             var settings = AssetDatabase.LoadAssetAtPath<PuzzleGenerationSettingsSO>(path);
 
             if (settings == null)
             {
-                Debug.LogWarning($"[GenerationSettings] Not found: {path}");
+                Debug.LogWarning($"{LogPrefix} Not found: {path}");
                 continue;
             }
 
@@ -50,14 +72,14 @@ public static class GenerationSettingsCatalogTools
         }
 
         var serialized = new SerializedObject(catalog);
-        var array = serialized.FindProperty("_entries");
+        var array = serialized.FindProperty(EntriesPropertyName);
         array.arraySize = entries.Count;
 
         for (int i = 0; i < entries.Count; i++)
         {
             var element = array.GetArrayElementAtIndex(i);
-            element.FindPropertyRelative("_difficulty").intValue = (int)entries[i].Difficulty;
-            element.FindPropertyRelative("_settings").objectReferenceValue = entries[i].Settings;
+            element.FindPropertyRelative(DifficultyPropertyName).intValue = (int)entries[i].Difficulty;
+            element.FindPropertyRelative(SettingsPropertyName).objectReferenceValue = entries[i].Settings;
         }
 
         serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -65,6 +87,6 @@ public static class GenerationSettingsCatalogTools
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
-        Debug.Log($"[GenerationSettings] Catalog rebuilt: {entries.Count} entries at {CatalogPath}");
+        Debug.Log($"{LogPrefix} Catalog rebuilt: {entries.Count} entries at {CatalogPath}");
     }
 }

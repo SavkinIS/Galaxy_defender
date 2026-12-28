@@ -6,6 +6,7 @@ namespace Core.Currency
     public class SoftCurrencyView : MonoBehaviour
     {
         [SerializeField] private TMP_Text _balanceText;
+
         [SerializeField] private string _format = "{0}";
 
         public void OnBalanceChanged(int balance)

@@ -19,10 +19,15 @@ namespace Core.Boosts
         }
 
         public IShipsController Ships { get; }
+
         public IWaitingZonesController WaitingZones { get; }
+
         public EnemyMap EnemyMap { get; }
+
         public GamePauseService PauseService { get; }
+
         public MonoBehaviour CoroutineRunner { get; }
+
         public IInputLockService InputLock { get; }
     }
 }

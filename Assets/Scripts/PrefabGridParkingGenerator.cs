@@ -6,22 +6,57 @@ using UnityEngine;
 
 public class PrefabGridParkingGenerator : MonoBehaviour
 {
-    [Header("Источники")]
+    private const string SourcesHeader = "Источники";
+
+    private const string GridHeader = "Сетка";
+
+    private const string CellSizeTooltip = "Размер ячейки (масштаб префаба)";
+
+    private const string CellSpacingTooltip = "Отступ между ячейками: X — вправо, Y — вперёд";
+
+    private const string CenterTooltip = "Строить сетку вокруг позиции объекта, а не от нуля";
+
+    private const string ApplyHeader = "Применение";
+
+    private const string AutoApplyTooltip = "Перестраивать сетку сразу при изменении параметров выше";
+
+    private const string GenerateGridMenu = "Generate Grid";
+
+    private const string ClearGridMenu = "Clear Grid";
+
+    private const string UndoGroupName = "Generate Parking Grid";
+
+    private const string CellNameFormat = "Cell_{0}_{1}";
+
+    private const string PrefabMissingError = "Prefab не назначен!";
+
+    private const string GridMissingError = "ParkingGrid не найден на объекте!";
+
+    private const float SyncTolerance = 0.001f;
+
+    private const float CenterOffsetFactor = 0.5f;
+
+    [Header(SourcesHeader)]
     [SerializeField] private ParkingCell _prefab;
+
     [SerializeField] private ParkingGrid _grid;
 
-    [Header("Сетка")]
+    [Header(GridHeader)]
     [SerializeField, Min(1)] private int _columns = 10;
+
     [SerializeField, Min(1)] private int _rows = 10;
-    [Tooltip("Размер ячейки (масштаб префаба)")]
+
+    [Tooltip(CellSizeTooltip)]
     [SerializeField, Min(0.01f)] private float _size = 2.5f;
-    [Tooltip("Отступ между ячейками: X — вправо, Y — вперёд")]
+
+    [Tooltip(CellSpacingTooltip)]
     [SerializeField] private Vector2 _spacing = Vector2.zero;
-    [Tooltip("Строить сетку вокруг позиции объекта, а не от нуля")]
+
+    [Tooltip(CenterTooltip)]
     [SerializeField] private bool _center;
 
-    [Header("Применение")]
-    [Tooltip("Перестраивать сетку сразу при изменении параметров выше")]
+    [Header(ApplyHeader)]
+    [Tooltip(AutoApplyTooltip)]
     [SerializeField] private bool _autoApply = true;
 
     private void Reset()
@@ -42,20 +77,7 @@ public class PrefabGridParkingGenerator : MonoBehaviour
         EditorApplication.delayCall += ApplyDelayed;
     }
 
-    private void ApplyDelayed()
-    {
-        EditorApplication.delayCall -= ApplyDelayed;
-
-        if (this == null || Application.isPlaying)
-            return;
-
-        if (IsGridInSync())
-            return;
-
-        GenerateGrid();
-    }
-
-    [ContextMenu("Generate Grid")]
+    [ContextMenu(GenerateGridMenu)]
     public void GenerateGrid()
     {
         if (Application.isPlaying)
@@ -66,18 +88,18 @@ public class PrefabGridParkingGenerator : MonoBehaviour
 
         if (_prefab == null)
         {
-            Debug.LogError("Prefab не назначен!", this);
+            Debug.LogError(PrefabMissingError, this);
             return;
         }
 
         if (_grid == null)
         {
-            Debug.LogError("ParkingGrid не найден на объекте!", this);
+            Debug.LogError(GridMissingError, this);
             return;
         }
 
         Undo.IncrementCurrentGroup();
-        Undo.SetCurrentGroupName("Generate Parking Grid");
+        Undo.SetCurrentGroupName(UndoGroupName);
         int undoGroup = Undo.GetCurrentGroup();
 
         ClearGrid();
@@ -95,13 +117,13 @@ public class PrefabGridParkingGenerator : MonoBehaviour
                 if (instance == null)
                     continue;
 
-                Undo.RegisterCreatedObjectUndo(instance.gameObject, "Generate Parking Grid");
+                Undo.RegisterCreatedObjectUndo(instance.gameObject, UndoGroupName);
 
                 instance.SetIndex(x, y);
                 instance.transform.localPosition = new Vector3(offset.x + x * stepX, 0f, offset.y + y * stepY);
                 instance.transform.localRotation = Quaternion.identity;
                 instance.transform.localScale = Vector3.one * _size;
-                instance.name = $"Cell_{x}_{y}";
+                instance.name = string.Format(CellNameFormat, x, y);
 
                 prefabs.Add(instance);
             }
@@ -120,7 +142,7 @@ public class PrefabGridParkingGenerator : MonoBehaviour
         Undo.CollapseUndoOperations(undoGroup);
     }
 
-    [ContextMenu("Clear Grid")]
+    [ContextMenu(ClearGridMenu)]
     public void ClearGrid()
     {
         for (int i = transform.childCount - 1; i >= 0; i--)
@@ -134,6 +156,19 @@ public class PrefabGridParkingGenerator : MonoBehaviour
 
         if (_grid != null)
             _grid.SetCells(new List<ParkingCell>());
+    }
+
+    private void ApplyDelayed()
+    {
+        EditorApplication.delayCall -= ApplyDelayed;
+
+        if (this == null || Application.isPlaying)
+            return;
+
+        if (IsGridInSync())
+            return;
+
+        GenerateGrid();
     }
 
     private bool IsGridInSync()
@@ -156,10 +191,10 @@ public class PrefabGridParkingGenerator : MonoBehaviour
                 return false;
 
             Vector3 expected = new Vector3(offset.x + cell.X * stepX, 0f, offset.y + cell.Y * stepY);
-            if (Vector3.Distance(cell.transform.localPosition, expected) > 0.001f)
+            if (Vector3.Distance(cell.transform.localPosition, expected) > SyncTolerance)
                 return false;
 
-            if (Mathf.Abs(cell.transform.localScale.x - _size) > 0.001f)
+            if (Mathf.Abs(cell.transform.localScale.x - _size) > SyncTolerance)
                 return false;
         }
 
@@ -184,8 +219,8 @@ public class PrefabGridParkingGenerator : MonoBehaviour
             return Vector2.zero;
 
         return new Vector2(
-            -(_columns - 1) * stepX * 0.5f,
-            -(_rows - 1) * stepY * 0.5f
+            -(_columns - 1) * stepX * CenterOffsetFactor,
+            -(_rows - 1) * stepY * CenterOffsetFactor
         );
     }
 }
