@@ -38,6 +38,8 @@ namespace Galaxy.Infrastructure.Localization
             public const string WaitingZoneOverflow = "waiting_zone.overflow";
 
             public const string ExitConfirm = "popup.exit.confirm";
+
+            public const string BoosterBuy = "popup.booster.buy";
         }
 
         public static class Menu

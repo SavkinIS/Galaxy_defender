@@ -1,4 +1,6 @@
 using System;
+using Galaxy.Data.Infrastructure;
+using Galaxy.Infrastructure.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +11,8 @@ namespace Core.Boosts
         [SerializeField] private GameObject _root;
 
         [SerializeField] private TMPro.TextMeshProUGUI _priceText;
+        
+        [SerializeField] private TMPro.TextMeshProUGUI _headerTxt;
 
         [SerializeField] private Button _buyButton;
 
@@ -20,6 +24,10 @@ namespace Core.Boosts
 
         private IInputLockService _inputLock;
 
+        private int _price;
+
+        private BoosterType _boosterType;
+
         private void Awake()
         {
             if (_buyButton != null)
@@ -29,6 +37,24 @@ namespace Core.Boosts
                 _cancelButton.onClick.AddListener(OnCancelClicked);
 
             Hide();
+        }
+
+        private void OnEnable()
+        {
+            LocalizationService.Changed += OnLanguageChanged;
+            RefreshPrice();
+            RefreshHeader();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationService.Changed -= OnLanguageChanged;
+        }
+
+        private void OnLanguageChanged(Language language)
+        {
+            RefreshPrice();
+            RefreshHeader();
         }
 
         private void OnDestroy()
@@ -47,19 +73,52 @@ namespace Core.Boosts
             _inputLock = inputLock;
         }
 
-        public void Show(int price, bool canBuy, Action onBuy, Action onCancel = null)
+        public void Show(BoosterType boosterType, int price, bool canBuy, Action onBuy, Action onCancel = null)
         {
             _onBuy = onBuy;
             _onCancel = onCancel;
             _inputLock?.Lock(this);
 
-            if (_priceText != null)
-                _priceText.text = price.ToString();
+            _boosterType = boosterType;
+            _price = price;
+            RefreshHeader();
+            RefreshPrice();
 
             if (_buyButton != null)
                 _buyButton.interactable = canBuy;
 
             SetVisible(true);
+        }
+
+        private void RefreshPrice()
+        {
+            if (_priceText != null)
+                _priceText.text = LocalizationService.Format(LocalizationKeys.Popup.BoosterBuy, _price);
+        }
+
+        private void RefreshHeader()
+        {
+            if (_headerTxt == null)
+                return;
+
+            var key = NameKey(_boosterType);
+
+            if (string.IsNullOrEmpty(key))
+                return;
+
+            _headerTxt.text = LocalizationService.Get(key);
+        }
+
+        private static string NameKey(BoosterType type)
+        {
+            switch (type)
+            {
+                case BoosterType.EscapeSelected: return LocalizationKeys.Shop.BoosterEscape;
+                case BoosterType.DeleteColor: return LocalizationKeys.Shop.BoosterDeleteColor;
+                case BoosterType.ExtraSlot: return LocalizationKeys.Shop.BoosterExtraSlot;
+                case BoosterType.Volley: return LocalizationKeys.Shop.BoosterVolley;
+                default: return string.Empty;
+            }
         }
 
         public void Hide()

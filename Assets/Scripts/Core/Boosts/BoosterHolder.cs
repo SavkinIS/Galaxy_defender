@@ -94,7 +94,7 @@ public class BoosterHolder : MonoBehaviour
             return;
         }
 
-        _buyPopup.Show(_panel.GetPrice(type), _panel.CanClick(type),
+        _buyPopup.Show(type, _panel.GetPrice(type), _panel.CanClick(type),
             () => _panel?.TryPurchase(type));
     }
 }

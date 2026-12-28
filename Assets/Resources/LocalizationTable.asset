@@ -282,3 +282,7 @@ MonoBehaviour:
     Ru: "\u0410\u043D\u043E\u043D\u0438\u043C\u043D\u044B\u0439 \u0438\u0433\u0440\u043E\u043A"
     En: Anonymous player
     Tr: Anonim oyuncu
+  - Key: popup.booster.buy
+    Ru: "\u041A\u0443\u043F\u0438\u0442\u044C \u0437\u0430 {0}?"
+    En: "Buy for {0}?"
+    Tr: "{0} kar\u015F\u0131l\u0131\u011F\u0131nda sat\u0131n al?"

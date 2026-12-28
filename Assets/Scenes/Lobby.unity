@@ -1062,11 +1062,11 @@ RectTransform:
   - {fileID: 77161107}
   - {fileID: 145406454}
   - {fileID: 944530100}
-  - {fileID: 1333405616}
   - {fileID: 1168514325}
   - {fileID: 1354310182}
   - {fileID: 185828559}
   - {fileID: 1861000077}
+  - {fileID: 1333405616}
   m_Father: {fileID: 1410757843}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -4060,6 +4060,10 @@ PrefabInstance:
     - target: {fileID: 2866417338657632208, guid: 600016ba7b38b46729dd4e608e22b8b3, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3255101802701625684, guid: 600016ba7b38b46729dd4e608e22b8b3, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -47
       objectReference: {fileID: 0}
     - target: {fileID: 4244554134237915962, guid: 600016ba7b38b46729dd4e608e22b8b3, type: 3}
       propertyPath: m_Pivot.x
@@ -8023,6 +8027,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78a561c8f9d14a0f8084168e449a8a91, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1991547301 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8198524678602817978, guid: b942e1b6671504110ad256f34606fc13, type: 3}
+  m_PrefabInstance: {fileID: 386089664}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55450322e14b4848a600e1d179aff8f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2027634329
 GameObject:
   m_ObjectHideFlags: 0
@@ -8625,17 +8640,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2f94df11de39c4535a80945d76d84729, type: 3}
---- !u!114 &1991547301 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8198524678602817978, guid: b942e1b6671504110ad256f34606fc13, type: 3}
-  m_PrefabInstance: {fileID: 386089664}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55450322e14b4848a600e1d179aff8f7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
